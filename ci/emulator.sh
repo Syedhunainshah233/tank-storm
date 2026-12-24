@@ -60,7 +60,7 @@ fire_test() {
 fire_test swiftshader
 if grep -q "STOPPED after: firing" shots/alive.txt; then
   ADB emu kill || true; kill -9 $EMU 2>/dev/null; sleep 6
-  GPU=swangle_indirect; start_phone && { run; sleep 45; tap 975 57; sleep 4; shot d0_swangle; fire_test swangle; }
+  GPU=swangle_indirect; start_phone && { run; for t in 1 2 3 4 5 6; do sleep 12; tap 955 52; done; shot d0_swangle; tap 190 560; sleep 6; tap 640 760; for t in 1 2 3; do sleep 9; tap 975 57; done; sleep 8; shot d0_swangle_battle; fire_test swangle; }
 fi
 ADB emu kill || true
 cat shots/alive.txt; grep -q "GAME RUNNING: after firing" shots/alive.txt

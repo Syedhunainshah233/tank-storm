@@ -246,15 +246,14 @@ func _make_chunks() -> void:
 		_build_chunk(c)
 
 
+## Pehli dafa mesh banta hai, us ke baad sirf us ke number badalte hain (GPU par har dhamake par naya mesh nahi banta: phone par smooth)
 func _build_chunk(c: int) -> void:
 	var rows := DEPTH.size()
-	var v := PackedVector2Array()
-	var uv := PackedVector2Array()
-	var col := PackedColorArray()
 	var total := (CHUNK + 1) * rows
+	var v := PackedVector2Array()
 	v.resize(total)
-	uv.resize(total)
-	col.resize(total)
+	var paint := PackedByteArray()          # har nuqta: rang (4 byte) + texture ki jagah (2 float)
+	paint.resize(total * 12)
 	var last := heights.size() - 1
 	var k := 0
 	for j in CHUNK + 1:
@@ -263,26 +262,37 @@ func _build_chunk(c: int) -> void:
 		var y := heights[i]
 		var bn := burn[i]
 		for r in rows:
-			var p := Vector2(x, y + DEPTH[r])
-			v[k] = p
-			uv[k] = p / 420.0
-			var q := _clean[r].lerp(_burnt[r], bn)
-			col[k] = Color(q.r * 1.18, q.g * 1.18, q.b * 1.18)
+			var py: float = y + DEPTH[r]
+			v[k] = Vector2(x, py)
+			var q := _clean[r].lerp(_burnt[r], bn) if bn > 0.0 else _clean[r]
+			paint.encode_u32(k * 12, Color(minf(q.r * 1.18, 1.0), minf(q.g * 1.18, 1.0), minf(q.b * 1.18, 1.0)).to_abgr32())
+			paint.encode_float(k * 12 + 4, x / 420.0)
+			paint.encode_float(k * 12 + 8, py / 420.0)
 			k += 1
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_COLOR] = col
-	arr[Mesh.ARRAY_INDEX] = _index
 	var mesh: ArrayMesh = _chunks[c].mesh
-	mesh.clear_surfaces()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if mesh.get_surface_count() == 0:
+		var uv := PackedVector2Array()
+		uv.resize(total)
+		var col := PackedColorArray()
+		col.resize(total)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_COLOR] = col
+		arr[Mesh.ARRAY_INDEX] = _index
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_FLAG_USE_DYNAMIC_UPDATE)
+		mesh.custom_aabb = AABB(Vector3(X0 + c * CHUNK * STEP, -400, 0), Vector3((CHUNK + 1) * STEP, 3200, 1))
+	else:
+		mesh.surface_update_vertex_region(0, 0, v.to_byte_array())
+	mesh.surface_update_attribute_region(0, 0, paint)
 	if map.blades:
 		_build_grass(c)
 
 
 func _build_grass(c: int) -> void:
+	var mesh: ArrayMesh = _grass[c].mesh
+	var fresh := mesh.get_surface_count() == 0
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
@@ -293,22 +303,27 @@ func _build_grass(c: int) -> void:
 		var id := c * CHUNK * 2 + n
 		var h := absf(sin(id * 12.9898) * 43758.5453)
 		h -= floorf(h)
-		var x := start + n * 4.0 + h * 4.0
-		if h < 0.2 or burn[mini(int((x - X0) / STEP), burn.size() - 1)] > 0.22 + h * 0.25:
+		if h < 0.2:
 			continue
+		var x := start + n * 4.0 + h * 4.0
 		var root := Vector2(x, height_at(x) + 2.5)
-		var tall := 5.0 + h * 11.0
-		var tint := g0.lerp(g1, h)
-		v.append_array([root + Vector2(-1.5, 0), root + Vector2(1.5, 0), root + Vector2((h - 0.5) * 7.0, -tall)])
-		uv.append_array([Vector2.ZERO, Vector2.ZERO, Vector2(0, 1)])
-		col.append_array([tint.darkened(0.2), tint.darkened(0.2), tint])
-	var mesh: ArrayMesh = _grass[c].mesh
-	mesh.clear_surfaces()
-	if v.size() < 3:
+		if burn[mini(int((x - X0) / STEP), burn.size() - 1)] > 0.22 + h * 0.25:
+			v.append_array([root, root, root])        # jali hui ghaas: teeno konay ek jagah = nazar nahi aati
+		else:
+			v.append_array([root + Vector2(-1.5, 0), root + Vector2(1.5, 0), root + Vector2((h - 0.5) * 7.0, -5.0 - h * 11.0)])
+		if fresh:
+			var tint := g0.lerp(g1, h)
+			uv.append_array([Vector2.ZERO, Vector2.ZERO, Vector2(0, 1)])
+			col.append_array([tint.darkened(0.2), tint.darkened(0.2), tint])
+	if not fresh:
+		mesh.surface_update_vertex_region(0, 0, v.to_byte_array())
+		return
+	if v.is_empty():
 		return
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_COLOR] = col
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_FLAG_USE_DYNAMIC_UPDATE)
+	mesh.custom_aabb = AABB(Vector3(start - 40, -420, 0), Vector3((CHUNK + 1) * STEP + 80, 3200, 1))
