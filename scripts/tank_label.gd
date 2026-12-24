@@ -3,6 +3,7 @@ extends Node2D
 ## Tank ke upar chhota HP bar. Zoom kuch bhi ho, screen par size wahi rehta hai.
 
 var tank: Node2D
+var ally := false                    # aap ka dost: hara nishan
 var _shown := 1.0
 var _ghost := 1.0
 
@@ -28,7 +29,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-35, -3, 70 * _shown, 7), HealthBar.health_color(_shown))
 	# is bari tank par kya asar hai (EMP, barf, aag): bar ke upar likha rehta hai
 	var x := -37.0
-	for pair: Array in [["AIM", tank.jammed, Color("6ff0ff")], ["ICE", tank.frozen, Color("bfeaff")], ["FIRE", tank.burn_turns > 0, Color("ff9a4a")]]:
+	for pair: Array in [["ALLY", ally, Color("9be36a")], ["AIM", tank.jammed, Color("6ff0ff")], ["ICE", tank.frozen, Color("bfeaff")], ["FIRE", tank.burn_turns > 0, Color("ff9a4a")]]:
 		if pair[1]:
 			var w := UI.F8.get_string_size(pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 8.0
 			draw_rect(Rect2(x, -23, w, 16), Color(0.05, 0.06, 0.05, 0.85))

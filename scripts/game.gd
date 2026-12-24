@@ -355,6 +355,17 @@ func enemy_for(lv: int, n := 0) -> Dictionary:
 		"error": maxf(15.5 - lv * 0.42, 6.0)}
 
 
+## Dost tank: aap ke level jitna taaqatwar, tank har dafa alag
+func ally_for(lv: int) -> Dictionary:
+	const NAMES := ["EAGLE", "GUARDIAN", "THUNDER", "FALCON", "BRAVO"]
+	var skin := (selected + randi_range(1, TANKS.size() - 1)) % TANKS.size()
+	var on := {}
+	for slot: Dictionary in SLOTS:
+		on[slot.id] = clampi(lv / 4, 0, MAX_TIER)
+	return {"skin": skin, "name": NAMES.pick_random(), "parts": on, "hp": roundf(minf(72.0 + lv * 6.0, 260.0)),
+		"damage": minf(0.72 + lv * 0.022, 1.3), "speed": 1.0, "fuel": 1.0, "aim": 1.0, "block": 0.0, "grip": 1.0, "error": maxf(12.5 - lv * 0.35, 5.0)}
+
+
 func map_for(lv: int) -> Dictionary:
 	return MAPS[(lv - 1) % MAPS.size()]
 

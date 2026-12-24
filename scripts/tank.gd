@@ -15,10 +15,13 @@ signal limit_hit
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
 const ACCEL := 170.0
-const HALF_LENGTH := 46.0           # agle aur pichle pahiye ka fasla / 2
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
-const GRAVITY := 900.0
+const GRAVITY := 470.0
+const BRAKE := 380.0                 # drive chhorne par kitni jaldi rukta hai
+const TRACK := 50.0                  # chain zameen par kitni door tak lagi hai (/ 2)
+const SPRING := 900.0                # suspension ka zor
+const DAMP := 58.0
 const GUN := Vector2(100.0, -344.0) # barrel ka jor (rig ke andar)
 
 var terrain: Terrain = null         # null = seedha farsh (garage)
@@ -54,7 +57,14 @@ var last_side := 1.0
 var autopilot := 1.0                # 1 se zyada = aage ke ilaqe tak tez safar (fuel aur had nahi lagti)
 
 var speed := 0.0
-var fall_speed := 0.0
+var fall_speed := 0.0               # upar neeche ki raftaar (neeche = musbat)
+var in_air := 0.0                    # kitni der se hawa mein hai (0 = zameen par)
+var _spin := 0.0                     # hawa mein ghoomne ki raftaar
+var _rush := 0.0                     # chalte chalte raftaar banti hai: 0 -> 1
+var _vx := 0.0
+var _asleep := false
+var _sleep_x := 0.0
+var _seen := -1
 var _time := 0.0
 var _pitch := 0.0                   # body ka jhatka (spring)
 var _pitch_v := 0.0
@@ -241,9 +251,17 @@ func _move(delta: float) -> void:
 	if fast:
 		want = drive * BASE_SPEED * autopilot
 	if terrain and want != 0.0:                 # charhai par dheema, dhalan par tez
-		want *= clampf(1.0 - sin(rotation) * -signf(want) * (0.75 / grip), 0.45, 1.3)
+		want *= clampf(1.0 - sin(rotation) * -signf(want) * (0.8 / grip), 0.45, 1.5)
 	var old := speed
-	speed = move_toward(speed, want, ACCEL * delta * (1.0 if want != 0.0 else 1.5))
+	# chalte raho to raftaar banti jati hai (1.75 guna tak), rukne par toot jati hai
+	if want == 0.0 or signf(want) != signf(speed):
+		_rush = 0.0
+	else:
+		_rush = minf(_rush + delta / 1.7, 1.0)
+	if not fast:
+		want *= 1.0 + 0.75 * _rush
+	if in_air < 0.05:                           # hawa mein na race lagti hai na brake
+		speed = move_toward(speed, want, delta * (ACCEL if want != 0.0 else BRAKE))
 	# speed badalne par body aage/peeche jhukti hai
 	var dv := (speed - old) * facing
 	_pitch_v -= dv * 0.0105
@@ -254,7 +272,7 @@ func _move(delta: float) -> void:
 	if terrain:
 		# bohat khari charhai par nahi charh sakta
 		var climb := position.y - terrain.height_at(position.x + signf(speed) * 40.0)
-		if climb > 46.0 * minf(grip, 1.3) and speed != 0.0 and not fast:
+		if climb > 46.0 * minf(grip, 1.3) and speed != 0.0 and not fast and in_air < 0.05:
 			speed = move_toward(speed, 0.0, 900.0 * delta)
 		var new_x := position.x + speed * delta * cos(rotation)
 		var stay := clampf(new_x, limits.x, limits.y)
@@ -266,6 +284,7 @@ func _move(delta: float) -> void:
 		elif drive == 0.0 or absf(new_x - limits.x) > 6.0 and absf(new_x - limits.y) > 6.0:
 			_at_limit = false
 		_roll += stay - position.x
+		_vx = (stay - position.x) / maxf(delta, 0.001)
 		if drive != 0.0 and not fast:
 			fuel = maxf(fuel - absf(stay - position.x) * 0.19, 0.0)
 		position.x = stay
@@ -274,31 +293,111 @@ func _move(delta: float) -> void:
 		_roll += speed * delta
 
 
+## Tank zameen par kaise tika hai: chain ke 9 nuqte dekh kar sab se oonche sahare.
+## Wapas: x = y ki jagah, y = dhalan (tan), z = sirf beech tika hai to kinare kitne hawa mein
+func _support() -> Vector3:
+	var c := maxf(cos(rotation), 0.7) * TRACK
+	var x := PackedFloat32Array()
+	var h := PackedFloat32Array()
+	for i in 9:
+		x.append((i - 4) * 0.25 * c)
+		h.append(terrain.height_at(position.x + x[i]))
+	var top := h[4]
+	var slope := 0.0
+	var wide := 0.0
+	for l in 4:
+		for r in range(5, 9):
+			var m := (h[r] - h[l]) / (x[r] - x[l])
+			var y0 := h[l] - m * x[l]
+			if y0 < top:
+				top = y0
+				slope = m
+				wide = (x[r] - x[l]) / (2.0 * c)
+	var even := (h[8] + h[7] - h[0] - h[1]) / (x[8] + x[7] - x[0] - x[1])
+	slope = lerpf(even, slope, smoothstep(0.3, 0.75, wide))
+	top = INF
+	for i in 9:
+		top = minf(top, h[i] - slope * x[i])
+	var hang := maxf(maxf(h[0] - slope * x[0], h[8] - slope * x[8]) - top, 0.0)
+	return Vector3(top + clampf(hang * 0.5, 0.0, 6.0), slope, hang)
+
+
+## WAZAN: tank apni suspension par khara hai. Zameen sirf dhakelti hai, khenchti nahi:
+## tez raftaar mein kinare se nikal jaye ya neeche gadha ho to hawa mein jata hai aur zor se girta hai.
 func _stick_to_ground(delta: float) -> void:
 	if terrain == null or airborne:
 		return
-	var front := terrain.height_at(position.x + HALF_LENGTH)
-	var back := terrain.height_at(position.x - HALF_LENGTH)
-	var mid := terrain.height_at(position.x)
-	var ground := lerpf(minf((front + back) * 0.5, mid + 6.0), mid, 0.25)
-	if position.y < ground - 3.0:          # hawa mein: girna
-		fall_speed += GRAVITY * delta
-		position.y = minf(position.y + fall_speed * delta, ground)
-		if position.y >= ground:
-			_bob_v += minf(fall_speed, 420.0) * 1.5
-			if fall_speed > 130.0:
-				FX.dust(global_position, 14, terrain.map.dust)
-				FX.shake(0.22)
-				Sfx.play("land", global_position, -5.0)
-			fall_speed = 0.0
-	elif fall_speed < 0.0:                 # dhamake ne upar uchala
-		position.y += fall_speed * delta
-		fall_speed += GRAVITY * delta
-	else:
-		position.y = lerpf(position.y, ground, 1.0 - exp(-22.0 * delta))
+	if _asleep and terrain.version == _seen and absf(position.x - _sleep_x) < 0.01 and absf(speed) < 0.5 and fall_speed == 0.0:
+		return                                            # khara hai aur zameen nahi badli: koi hisab nahi
+	_asleep = false
+	_seen = terrain.version
+	var s := _support()
+	if s.z > 7.0 and in_air <= 0.0 and alive:             # nok par khara hai: mitti dab jati hai
+		terrain.press(position.x, s.x, s.y, TRACK, 45.0 * delta)
+	var ground_v := s.y * (_vx if alive else 0.0)
+	var angle := atan(s.y)
+	var hit := fall_speed - ground_v
+	if position.y > s.x + 7.0:                            # zameen achanak upar aa gayi: tank us ke upar hi rehta hai
+		position.y = s.x + 7.0
+	var n := maxi(ceili(delta / 0.004), 1)
+	var h := delta / n
+	for i in n:
+		var push := maxf(SPRING * (position.y - s.x) + GRAVITY + DAMP * (fall_speed - ground_v), 0.0) if position.y > s.x - 1.5 else 0.0
+		fall_speed += (GRAVITY - push) * h
+		if push > 0.0:                                    # suspension rokti hai, tank ko uchhalti nahi
+			fall_speed = maxf(fall_speed, minf(ground_v, 0.0) - 30.0)
+		position.y += fall_speed * h
+		# chain jitni zameen ke qareeb, utna zameen ka rukh. Poora hawa mein: naak bhaari, aage ko jhukti hai
+		var touch := clampf(1.0 - (s.x - position.y - 2.0) / 9.0, 0.0, 1.0)
+		_spin += (angle_difference(rotation, angle) * 210.0 - _spin * 29.0) * touch * h
+		_spin += (signf(speed) * minf(absf(speed) / 160.0, 1.4) * 1.5 - _spin * 1.2) * (1.0 - touch) * h
+		rotation += _spin * h
+	rotation = angle + clampf(angle_difference(angle, rotation), -0.6, 0.6)
+	if position.y < s.x - 2.5:
+		if in_air <= 0.0 and alive:                       # tez raftaar mein kinare se nikla: chhalang
+			fall_speed -= clampf((absf(speed) - 160.0) * 0.6, 0.0, 95.0)
+		in_air += delta
+	elif in_air > 0.0:
+		if in_air > 0.05 and hit > 60.0:
+			_land(hit, angle)
+		in_air = 0.0
+	if position.y > s.x + 9.0:                            # zameen ke andar kabhi nahi
+		position.y = s.x + 9.0
+		fall_speed = minf(fall_speed, ground_v)
+	# bilkul ruk gaya: nishana zara bhi na hile
+	if absf(speed) < 0.5 and in_air == 0.0 and absf(position.y - s.x) < 0.12 and absf(fall_speed) < 4.0 and absf(_spin) < 0.02 and absf(angle_difference(rotation, angle)) < 0.002:
+		position.y = s.x
+		rotation = angle
 		fall_speed = 0.0
-	var slope := atan2(front - back, HALF_LENGTH * 2.0)
-	rotation = lerp_angle(rotation, slope, 1.0 - exp(-10.0 * delta))
+		_spin = 0.0
+		_asleep = s.z <= 7.0
+		_sleep_x = position.x
+
+
+## Bhaari tank wapas zameen par: jitni zor se gira utna jhatka, dhoor aur dhamak
+func _land(hit: float, angle: float) -> void:
+	_bob_v += minf(hit, 420.0) * 1.7
+	_pitch_v += clampf(angle_difference(rotation, angle) * 9.0, -2.2, 2.2) * facing
+	if hit < 95.0:
+		return
+	var k := clampf(hit / 320.0, 0.3, 1.0)
+	for side: float in [-1.0, 1.0]:
+		FX.dust(global_position + Vector2(side * 38.0, 0), int(6 + 12 * k), terrain.map.dust)
+	FX.shake(0.10 + 0.26 * k)
+	Sfx.play("land_heavy" if hit > 210.0 else "land", global_position, -9.0 + 8.0 * k, randf_range(0.9, 1.04))
+
+
+## Dhamake ne neeche se uchala
+func toss(up: float) -> void:
+	_asleep = false
+	fall_speed = -up
+	in_air = maxf(in_air, 0.001)
+	position.y -= 3.0
+
+
+## Is raftaar par rukne mein kitni jagah lagegi
+func stop_gap() -> float:
+	return speed * speed / (2.0 * BRAKE) + 6.0
 
 
 # ------------------------------------------------------------- ANIMATION
@@ -365,7 +464,7 @@ func _wheels(delta: float, px: float, s: float, run: float) -> void:
 		w.rotation = px / 60.0
 		var base: Vector2 = _base[w]
 		var lift := 0.0
-		if airborne:
+		if airborne or in_air > 0.04:
 			lift = 24.0                       # hawa mein pahiye latakte hain
 		elif terrain:
 			var p := to_global(Vector2(base.x * s * signf(_flip), 0.0))
@@ -631,8 +730,8 @@ func take_damage(amount: float, from: Vector2, zone := "", pierce := false) -> f
 	_pitch_v += side * facing * minf(amount, 45.0) * 0.036
 	_bob_v -= minf(amount, 45.0) * 7.0
 	_antenna_v += side * facing * 6.0
-	if terrain and from.y > global_position.y - 26.0 and amount > 12.0 and fall_speed >= 0.0:
-		fall_speed = -minf(amount, 45.0) * 3.4      # neeche dhamaka: tank uchhalta hai
+	if terrain and from.y > global_position.y - 26.0 and amount > 12.0 and in_air <= 0.0:
+		toss(minf(amount, 45.0) * 3.2)      # neeche dhamaka: tank uchhalta hai
 		position.y -= 0.1
 	hurts.hit(rig.to_local(from), amount / max_hp, zone)
 	hurt.emit(real)
@@ -703,6 +802,11 @@ func revive() -> void:
 	fuel = max_fuel
 	speed = 0.0
 	fall_speed = 0.0
+	in_air = 0.0
+	_asleep = false
+	_spin = 0.0
+	_rush = 0.0
+	_vx = 0.0
 	rig.modulate = Color.WHITE
 	_tint = Color.WHITE
 	frozen = false

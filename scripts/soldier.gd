@@ -10,7 +10,7 @@ const GUNS := {
 	"g_rifle": {"fore": Vector2(40, 8), "muzzle": Vector2(132, -8), "rest": Vector2(34, 12), "sound": "rifle", "shots": 4, "gap": 0.13, "damage": 0.5},
 	"g_smg": {"fore": Vector2(28, 14), "muzzle": Vector2(68, -7), "rest": Vector2(34, 14), "sound": "rifle", "shots": 6, "gap": 0.08, "damage": 0.3},
 	"g_lmg": {"fore": Vector2(30, 16), "muzzle": Vector2(158, -8), "rest": Vector2(34, 12), "sound": "mg", "shots": 8, "gap": 0.08, "damage": 0.45},
-	"g_sniper": {"fore": Vector2(46, 4), "muzzle": Vector2(182, -8), "rest": Vector2(38, 12), "sound": "sniper", "shots": 1, "gap": 0.5, "damage": 3.0},
+	"g_sniper": {"fore": Vector2(46, 4), "muzzle": Vector2(182, -8), "rest": Vector2(38, 12), "sound": "sniper", "shots": 1, "gap": 0.5, "damage": 4.5},
 	"g_rpg": {"fore": Vector2(34, 16), "muzzle": Vector2(142, -6), "rest": Vector2(26, 0), "sound": "rpg", "shots": 1, "gap": 0.5, "damage": 0.0},
 }
 const HIP := Vector2(0, -80)
@@ -24,6 +24,17 @@ var alive := true
 var aim := 0.0                       # gun ka angle (radian, upar = manfi)
 var want_aim := 0.12
 var velocity := Vector2.ZERO
+var hp := 10.0
+var post := 0.0                      # kahan khara hona hai (dasta)
+var pace := 170.0
+var mark := Color.TRANSPARENT        # sar par chhota nishan: hara = aap ka, narangi = dushman
+var prone := false                   # sniper: zameen par lait kar nishana leta hai
+var tilt := 0.0                      # pairon ke neeche ki dhalan
+var laser := Vector2.INF             # sniper ka laal laser kahan tak (duniya mein)
+var _lie := 0.0                      # 0 = khara, 1 = poora laita hua
+var _run := 0.0                      # 0 = khara, 1 = daur raha hai
+var _step := 0.0
+var _puff := 0.0
 var terrain: Node2D
 var _spin := 0.0
 var _time := randf() * 10.0
@@ -55,6 +66,29 @@ func setup(uniform: String, weapon: String) -> void:
 	scale = Vector2(SIZE * facing, SIZE)
 
 
+## Dasta: apni jagah tak daurna. Zameen ke sath upar neeche
+func walk(delta: float) -> void:
+	var gap := post - position.x
+	var going := absf(gap) > 3.0
+	_run = move_toward(_run, 1.0 if going else 0.0, delta * 5.0)
+	if going:
+		position.x += signf(gap) * minf(pace * delta, absf(gap))
+		_step += pace * delta / 9.5
+		scale.x = SIZE * signf(gap)
+		_puff -= delta
+		if _puff <= 0.0:
+			_puff = randf_range(0.16, 0.3)
+			FX.dust(position, 1, terrain.map.dust)
+	else:
+		scale.x = SIZE * facing
+	position.y = lerpf(position.y, terrain.height_at(position.x) + 1.0, 1.0 - exp(-22.0 * delta))
+	prone = gun == "g_sniper" and not going
+	# laita hua: jism zameen ki dhalan ke sath
+	var slope := atan2(terrain.height_at(position.x + 16.0) - terrain.height_at(position.x - 16.0), 32.0)
+	tilt = clampf(tan(slope), -1.0, 1.0) * signf(scale.x)
+	rotation = lerp_angle(rotation, slope * _lie, 1.0 - exp(-12.0 * delta))
+
+
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	_time += delta
@@ -63,26 +97,34 @@ func _process(delta: float) -> void:
 	aim = lerp_angle(aim, want_aim, 1.0 - exp(-6.0 * delta))
 	_recoil = lerpf(_recoil, 0.0, 1.0 - exp(-16.0 * delta))
 	_scared = maxf(_scared - delta, 0.0)
-	_crouch = lerpf(_crouch, 1.0 if _scared > 0.0 else 0.0, 1.0 - exp(-9.0 * delta))
+	_lie = move_toward(_lie, 1.0 if prone and alive else 0.0, delta * 2.6)
+	if mark.a > 0.0 or gun == "g_sniper":
+		queue_redraw()
+	_crouch = lerpf(_crouch, 1.0 if _scared > 0.0 and _lie < 0.5 else 0.0, 1.0 - exp(-9.0 * delta))
 	_pose()
 
 
 func _pose() -> void:
 	var breath := sin(_time * 2.4) * 1.4
 	var drop := _crouch * 30.0
-	var hip := HIP + Vector2(0, drop)
-	var lean := _crouch * 0.35 + 0.05 - _recoil * 0.05
+	var hip := HIP + Vector2(0, drop - absf(sin(_step)) * 7.0 * _run)
+	var lean := _crouch * 0.35 + 0.05 - _recoil * 0.05 + _run * 0.26
+	var lie := smoothstep(0.0, 1.0, _lie)
+	if lie > 0.0:                             # lait jana: jism aage gir kar zameen ke barabar, tangein peeche seedhi
+		hip = hip.lerp(Vector2(-58, -17), lie)
+		lean = lerpf(lean, 1.33 - _recoil * 0.05, lie)
+		breath *= 1.0 - lie * 0.75
 	if not alive:
 		lean = sin(_time * 11.0) * 0.4
 	# tangein: paon zameen par, ghutne khud murte hain
-	_leg("thigh_b", "shin_b", hip + Vector2(5, 0), Vector2(20, -6), 1.0)
-	_leg("thigh_f", "shin_f", hip + Vector2(-4, 0), Vector2(-14, -6), 1.0)
+	_leg("thigh_b", "shin_b", hip + Vector2(5, 0), Vector2(20, -6 + 20.0 * tilt).lerp(_foot(_step), _run).lerp(Vector2(-133, -9), lie), 1.0)
+	_leg("thigh_f", "shin_f", hip + Vector2(-4, 0), Vector2(-14, -6 - 14.0 * tilt).lerp(_foot(_step + PI), _run).lerp(Vector2(-126, -4), lie), 1.0)
 	var up := Transform2D(lean, hip)
 	_p.torso.position = hip + Vector2(0, breath * 0.4)
 	_p.torso.rotation = lean
 	var neck := up * (NECK - HIP) + Vector2(0, breath)
 	_p.head.position = neck
-	_p.head.rotation = lean * 0.4 + clampf(aim * 0.5, -0.4, 0.3)
+	_p.head.rotation = lerpf(lean * 0.4, 0.16, lie) + clampf(aim * 0.5, -0.4, 0.3)
 	var shoulder := up * (SHOULDER - HIP) + Vector2(0, breath)
 	var g: Dictionary = GUNS[gun]
 	var turn := Transform2D(aim, shoulder)
@@ -92,6 +134,11 @@ func _pose() -> void:
 	var hold := Transform2D(_p.gun.rotation, grip)
 	_arm("arm_f", "fore_f", shoulder + Vector2(-2, 0), grip + hold.basis_xform(Vector2(-2, 7)))
 	_arm("arm_b", "fore_b", shoulder + Vector2(7, 2), grip + hold.basis_xform(g.fore * GUN_SCALE))
+
+
+## Daurte hue paon ka chakkar: zameen par peeche, hawa mein aage
+func _foot(a: float) -> Vector2:
+	return Vector2(cos(a) * 34.0 + 4.0, -6.0 - maxf(-sin(a), 0.0) * 30.0)
 
 
 ## Do hisson wala bazu jo haath ko thik jagah pohanchata hai
@@ -132,8 +179,8 @@ func muzzle() -> Vector2:
 
 
 func look_at_point(p: Vector2) -> void:
-	var d := p - to_global(SHOULDER)
-	want_aim = clampf(atan2(d.y, d.x * facing), -1.1, 0.7)
+	var d := to_local(p) - (Vector2(5, -31) if _lie > 0.5 else SHOULDER)
+	want_aim = clampf(d.angle(), -1.1, 0.7) if _lie < 0.5 else clampf(d.angle(), -0.55, 0.22)
 
 
 func kick() -> void:
@@ -145,11 +192,17 @@ func scare(seconds: float) -> void:
 	_scared = maxf(_scared, seconds)
 
 
+## Jism ka dabba (duniya ke hisab se): khara = lamba, laita hua = chaura
+func body_box() -> Rect2:
+	return Rect2(-30, -15, 56, 17) if _lie > 0.5 else Rect2(-11, -36, 22, 38)
+
+
 ## Dhamake ne ura diya
 func die(from: Vector2) -> void:
 	if not alive:
 		return
 	alive = false
+	laser = Vector2.INF
 	var out := (global_position + Vector2(0, -20) - from).normalized()
 	velocity = Vector2(out.x * randf_range(120, 260), -randf_range(190, 340))
 	_spin = signf(velocity.x) * randf_range(5.0, 10.0)
@@ -176,3 +229,19 @@ func _ragdoll(delta: float) -> void:
 	modulate.a = clampf(_life, 0.0, 1.0)
 	if _life <= 0.0:
 		queue_free()
+
+
+## Sar par chhota teer (hara = aap ka soldier). Sniper ka laser aur scope ki chamak
+func _draw() -> void:
+	if not alive:
+		return
+	if mark.a > 0.0:
+		var y := lerpf(-246.0, -112.0, _lie) + sin(_time * 3.0) * 5.0
+		draw_primitive(PackedVector2Array([Vector2(-27, y - 14), Vector2(27, y - 14), Vector2(0, y + 22)]), PackedColorArray([mark, mark, mark]), PackedVector2Array())
+	if laser != Vector2.INF:
+		var a := to_local(muzzle())
+		var b := to_local(laser)
+		var glow := 0.55 + 0.25 * sin(_time * 40.0)
+		draw_line(a, b, Color(1.0, 0.18, 0.12, glow * 0.35), 16.0)
+		draw_line(a, b, Color(1.0, 0.35, 0.25, glow), 5.0)
+		draw_circle(b, 16.0, Color(1.0, 0.3, 0.2, glow))

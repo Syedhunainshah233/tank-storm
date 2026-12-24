@@ -7,9 +7,12 @@ signal ammo_pressed(index: int)
 signal repair_pressed
 signal zoom_pressed(dir: int)
 signal go(where: String)            # "next", "again", "menu"
+signal help_pressed
 signal _revive_choice(what: String)
+signal _help_choice(what: String)
 
 const CREAM := UI.CREAM
+const SQUAD_PIC := preload("res://assets/portraits/squad.png")
 var held := {}
 var labels := {}
 var player_bar: HealthBar
@@ -20,6 +23,13 @@ var repair_button: TouchBtn
 var ammo_buttons: Array[TouchBtn] = []
 var controls: Array[TouchBtn] = []   # sirf aap ki bari mein chalte hain
 var paused := false
+var helping := false                 # HELP ka panel khula hai
+var help_button: TouchBtn
+var _help_box: Control
+var _help_info: Label
+var _clock := -1.0
+var _clock_box: Control
+var _clock_icon: Texture2D
 var _root: Control
 var _power_bar: Control
 var _power := 60.0
@@ -29,6 +39,8 @@ var _shown_wind := 0.0
 var _banner: Label
 var _banner_tw: Tween
 var _hint: Label
+var _note: Label                     # banner ke neeche chhoti line
+var _note_tw: Tween
 var _hint_time := 0.0
 var _pause_box: Control
 var _earned := 0.0
@@ -92,31 +104,47 @@ func setup(player: Tank, t: Terrain) -> void:
 	ammo_buttons[0].icon = UI.piece(load("res://assets/tanks/%s.png" % Game.TANKS[player.skin].id), r)
 
 
-## Naye marhale ke dushman: har ek ka apna bar
-func set_foes(foes: Array[Node2D]) -> void:
+## Mare hue dushman ke patle bar hatana (jab bohat sare hon)
+func tidy_foes(foes: Array[Node2D]) -> void:
+	if foe_bars.size() > 2 and foe_bars.any(func(b: HealthBar) -> bool: return not b.tank.alive):
+		set_foes(foes, false)
+
+
+## Dushmanon ke bars. fresh = naya marhala. 2 se zyada dushman hon to patle bar, taake maidan chhupe nahi
+func set_foes(foes: Array[Node2D], fresh := true) -> void:
 	for b in foe_bars:
 		b.queue_free()
 	foe_bars.clear()
 	map.foes = foes
 	map.set_area(get_parent().stage, 2600.0)
-	for i in foes.size():
-		var f := foes[i]
+	var shown: Array[Node2D] = []
+	shown.assign(foes.filter(func(f: Node2D) -> bool: return fresh or f.alive))
+	var small := shown.size() > 2
+	var step := 38.0 if small else 80.0
+	for i in shown.size():
+		var f := shown[i]
 		var b := HealthBar.new()
 		b.mirrored = true
-		UI.place(_top, b, Vector2(-390, 12 + i * 80), Vector2(376, 74), 1, 0)
+		b.compact = small
+		UI.place(_top, b, Vector2(-276 if small else -390, 12 + i * step), Vector2(262, 34) if small else Vector2(376, 74), 1, 0)
 		b.tank = f
 		if f is Tank:
 			b.title = f.foe_name
 			b.portrait = load("res://assets/portraits/%s.png" % Game.TANKS[f.skin].id)
+		elif f is Squad:
+			b.title = f.data.name
+			b.portrait = SQUAD_PIC
 		else:
 			b.title = f.data.name
 			b.portrait = load("res://assets/icons/base.png")
 		f.hurt.connect(b.hit)
 		foe_bars.append(b)
-	var y := 94.0 + (foes.size() - 1) * 80.0
+	var y := 14.0 + shown.size() * step
 	for c: Control in [labels.coin_box, labels.pause]:
 		c.offset_bottom += y - c.offset_top
 		c.offset_top = y
+	if not fresh:
+		return
 	_info_time = 9.0
 	labels.goal.text = "STAGE %d / %d   %s" % [get_parent().stage + 1, get_parent().stages.size(),
 		"DESTROY THE BASE" if foes[0] is EnemyBase else ("DESTROY THE ENEMY TANK" if foes.size() == 1 else "DESTROY BOTH TANKS")]
@@ -176,6 +204,13 @@ func _make_top() -> void:
 	_wind_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	w.add_child(_wind_box)
 	_wind_box.draw.connect(_draw_wind)
+	# ghari: is se pehle ilaqa saaf karo
+	_clock_box = Control.new()
+	_clock_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_top, _clock_box, Vector2(138, 74), Vector2(96, 34), 0.5, 0)
+	_clock_icon = load("res://assets/icons/clock.png")
+	_clock_box.draw.connect(_draw_clock)
+	_clock_box.visible = false
 	labels.goal = UI.center(UI.outline(UI.label("", 18, UI.YELLOW), 8))
 	UI.place(_top, labels.goal, Vector2(-300, 110), Vector2(600, 26), 0.5, 0)
 	# is jang ki kamai + pause
@@ -214,6 +249,25 @@ func _draw_parts() -> void:
 		_parts.draw_rect(Rect2(r.position + Vector2(4, 32), Vector2(30 * (1.0 - bad), 3)), col)
 		_parts.draw_texture_rect(_part_icons[i], Rect2(r.position + Vector2(7, 4), Vector2(24, 24)), false, col.lightened(0.15))
 		i += 1
+
+
+## Baaqi waqt. Manfi = ghari ghayab
+func show_clock(t: float) -> void:
+	_clock_box.visible = t >= 0.0
+	if ceili(t) != ceili(_clock) or t < 31.0:
+		_clock = t
+		_clock_box.queue_redraw()
+
+
+func _draw_clock() -> void:
+	var low := _clock <= 30.5
+	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.018 if _clock <= 10.0 else 0.008))
+	var back := Color(0.62, 0.1, 0.06, 0.9).lerp(UI.PANEL, beat * 0.8) if low else UI.PANEL
+	_clock_box.draw_style_box(UI.box(back, 10), Rect2(Vector2.ZERO, _clock_box.size))
+	var c := Color("ffb09a") if low else CREAM
+	_clock_box.draw_texture_rect(_clock_icon, Rect2(7, 5, 24, 24), false, c)
+	var t := ceili(_clock)
+	_clock_box.draw_string(UI.F8, Vector2(36, 25), "%d:%02d" % [t / 60, t % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, c)
 
 
 func _draw_wind() -> void:
@@ -311,6 +365,11 @@ func _make_controls() -> void:
 	zo.down.connect(func() -> void: zoom_pressed.emit(-1))
 	controls.append_array([zi, zo])
 	_hold(_look_box, "eye", "look", Vector2(162, 160), 56, 0, 0)
+	# HELP: soldier ya dost tank bulana (pehli mission mein nahi)
+	help_button = _btn(_look_box, "help", Vector2(234, 160), 56, 0, 0)
+	help_button.down.connect(func() -> void: help_pressed.emit())
+	controls.append(help_button)
+	help_button.visible = not Game.first_time()
 	for b: TouchBtn in _look_box.get_children():
 		b.grow = 6.0
 	_view_note = UI.panel(Color(0.05, 0.16, 0.22, 0.85), 14)
@@ -458,6 +517,9 @@ func _make_texts() -> void:
 	UI.place(_root, _banner, Vector2(-500, 160), Vector2(1000, 84), 0.5, 0)
 	_banner.pivot_offset = Vector2(500, 42)
 	_banner.modulate.a = 0.0
+	_note = UI.center(UI.outline(UI.label("", 30, UI.YELLOW), 12))
+	UI.place(_root, _note, Vector2(-450, 236), Vector2(900, 40), 0.5, 0)
+	_note.modulate.a = 0.0
 	_hint = UI.center(UI.outline(UI.label("", 25, Color("ffd9a8"))))
 	UI.place(_root, _hint, Vector2(-450, -148), Vector2(900, 36), 0.5, 1)
 	_hint.modulate.a = 0.0
@@ -496,6 +558,18 @@ func banner(text: String, color := CREAM) -> void:
 	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.3)
 
 
+## Banner ke neeche ek line (jaise "+4 SOLDIERS")
+func note(text: String, seconds := 2.2) -> void:
+	_note.text = text
+	if _note_tw:
+		_note_tw.kill()
+	_note_tw = create_tween()
+	_note_tw.tween_interval(0.25)
+	_note_tw.tween_property(_note, "modulate:a", 1.0, 0.2)
+	_note_tw.tween_interval(seconds)
+	_note_tw.tween_property(_note, "modulate:a", 0.0, 0.3)
+
+
 func hint(text: String, seconds := 1.6) -> void:
 	_hint.text = text
 	_hint_time = seconds
@@ -532,7 +606,7 @@ func mission_card(level: int, place_name: String, goals: Array) -> void:
 
 # ------------------------------------------------------------- PAUSE
 func toggle_pause() -> void:
-	if _pause_box == null and get_tree().paused:
+	if helping or (_pause_box == null and get_tree().paused):
 		return
 	paused = not paused
 	get_tree().paused = paused
@@ -647,6 +721,85 @@ func offer_revive(can_ad: bool, can_more: bool, free := false) -> String:
 	var what: String = await _revive_choice
 	dim.queue_free()
 	return what
+
+
+# ------------------------------------------------------------- HELP: SAATHI BULANA
+## "man_coins", "man_ad", "tank_coins", "tank_gems", "tank_ad" ya "" (band). Panel close_help() tak khula rehta hai
+func offer_help(men: int, most: int, has_tank: bool) -> String:
+	if not helping:
+		helping = true
+		_help_box = _overlay(Vector2(900, 470))
+		var box: Control = _help_box.get_node("Box")
+		_title(box, "CALL FOR HELP", 42, UI.YELLOW, 10)
+		var full := men >= most
+		var a := _help_card(box, 24, "SOLDIER", "man_%s" % ["rpg", "sniper", "rifle", "lmg"].pick_random(),
+			"Random weapon: RPG, sniper\nor machine gun", "SQUAD FULL" if full else "IN YOUR SQUAD: %d / %d" % [men, most])
+		_help_buy(a, 16, 188, "%d" % get_parent().SOLDIER_COINS, "coin", "orange", "man_coins", full, not Game.can_pay(get_parent().SOLDIER_COINS, 0))
+		_help_buy(a, 212, 188, "FREE", "ad", "green", "man_ad", full)
+		var b := _help_card(box, 456, "FRIEND TANK", Game.TANKS[(Game.selected + 3) % Game.TANKS.size()].id,
+			"Fights beside you until\nhe is destroyed", "ALREADY WITH YOU" if has_tank else "READY")
+		_help_buy(b, 14, 130, "%d" % get_parent().TANK_COINS, "coin", "orange", "tank_coins", has_tank, not Game.can_pay(get_parent().TANK_COINS, 0))
+		_help_buy(b, 152, 108, "%d" % get_parent().TANK_GEMS, "diamond", "blue", "tank_gems", has_tank, not Game.can_pay(0, get_parent().TANK_GEMS))
+		_help_buy(b, 268, 138, "FREE", "ad", "green", "tank_ad", has_tank)
+		_help_info = _title(box, "", 21, UI.SOFT, 424)
+		help_note("Green button = watch a short ad.   Damage grows with your level.   You have %d coins, %d diamonds" % [Game.coins, Game.diamonds], UI.SOFT)
+		var x := UI.icon_button("back", "steel", func() -> void: _help_choice.emit(""))
+		box.add_child(x)
+		x.position = Vector2(18, 12)
+		x.size = Vector2(64, 60)
+	return await _help_choice
+
+
+func _help_card(box: Control, x: float, title: String, pic: String, about: String, status: String) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", UI.skin("card", 18))
+	box.add_child(p)
+	p.position = Vector2(x, 84)
+	p.size = Vector2(420, 328)
+	var im := UI.image("res://assets/portraits/%s.png" % pic, Vector2(170, 150))
+	im.position = Vector2(14, 18)
+	p.add_child(im)
+	var l := UI.label(title, 32, UI.YELLOW)
+	l.position = Vector2(196, 24)
+	p.add_child(l)
+	var t := UI.label(about, 20, CREAM, false)
+	t.position = Vector2(196, 70)
+	p.add_child(t)
+	var s := UI.center(UI.label(status, 19, Color("9be36a")))
+	p.add_child(s)
+	s.position = Vector2(14, 182)
+	s.size = Vector2(392, 28)
+	return p
+
+
+func _help_buy(card: Panel, x: float, w: float, text: String, icon: String, kind: String, what: String, off: bool, poor := false) -> void:
+	var b := UI.button(text, 26, kind, func() -> void: _help_choice.emit(what))
+	UI.with_icon(b, icon, 34)
+	card.add_child(b)
+	b.position = Vector2(x, 224)
+	b.size = Vector2(w, 82)
+	b.disabled = off
+	if poor and not off:                     # paise kam: button dabta hai aur wajah batata hai
+		b.add_theme_color_override("font_color", Color("ffb09a"))
+		b.modulate = Color(0.8, 0.8, 0.8)
+
+
+func help_note(text: String, color := Color("ffb09a")) -> void:
+	if is_instance_valid(_help_info):
+		_help_info.text = text
+		_help_info.add_theme_color_override("font_color", color)
+
+
+func cancel_help() -> void:
+	if helping:
+		_help_choice.emit("")
+
+
+func close_help() -> void:
+	helping = false
+	if is_instance_valid(_help_box):
+		_help_box.queue_free()
+	_help_box = null
 
 
 # ------------------------------------------------------------- NATEEJA

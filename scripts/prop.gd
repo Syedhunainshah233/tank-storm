@@ -13,8 +13,13 @@ var _fall_v := 0.0
 var _time := randf() * 9.0
 var _life := 5.0
 var _sway := 0.02
+var _seen := -1
+var _rest := Vector2.ZERO
+var _foot := 8.0                   # neeche se kitna chaura (/ 2)
+var _lie := false                  # pathar, bori, drum: dhalan ke sath jhukte hain. Darakht seedha rehta hai
 signal exploded(p: Prop)
 
+const FOOT := {"rock": 62.0, "rock_desert": 62.0, "rock_snow": 62.0, "sandbags": 78.0, "bush": 52.0, "barrel": 30.0, "sign": 7.0, "tree": 20.0, "dead_tree": 19.0, "cactus": 20.0}
 const SIZE := {"tree": 0.52, "pine": 0.56, "pine_snow": 0.56, "cactus": 0.46, "dead_tree": 0.5, "bush": 0.42,
 	"rock": 0.42, "rock_desert": 0.42, "rock_snow": 0.42, "barrel": 0.40, "sandbags": 0.42, "sign": 0.42}
 
@@ -29,7 +34,11 @@ func setup(k: String, t: Terrain, x: float, grow := 1.0) -> void:
 	tall = k in ["tree", "pine", "pine_snow", "cactus", "dead_tree"]
 	solid = k == "barrel"
 	_sway = 0.022 if k in ["tree", "pine", "pine_snow"] else (0.012 if k == "bush" else 0.0)
-	position = Vector2(x, t.height_at(x) + 3.0)
+	_foot = FOOT.get(k, 14.0) * scale.x
+	_lie = k.begins_with("rock") or k in ["sandbags", "bush", "barrel"]
+	var r := t.rest(x, -_foot, _foot, 1.0 if _lie else 0.0)
+	position = Vector2(x, r.x + 2.0)
+	rotation = r.y
 	flip_h = randf() < 0.5 and k != "sign"
 
 
@@ -53,7 +62,12 @@ func _process(delta: float) -> void:
 				_state = 2
 		return
 	# zameen dhanse to neeche girna
-	var ground := terrain.height_at(position.x) + 3.0
+	if _seen != terrain.version:             # zameen badli ho tabhi dobara naapna
+		_seen = terrain.version
+		_rest = terrain.rest(position.x, -_foot, _foot, 1.0 if _lie else 0.0)
+	var ground := _rest.x + 2.0
+	if _lie and _state == 0:
+		rotation = lerp_angle(rotation, _rest.y, 1.0 - exp(-14.0 * delta))
 	if position.y < ground - 2.0:
 		_fall_v += 900.0 * delta
 		position.y = minf(position.y + _fall_v * delta, ground)

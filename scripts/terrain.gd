@@ -18,6 +18,7 @@ var heights := PackedFloat32Array()
 var goal := PackedFloat32Array()    # gadha banne ke baad ki shakal (heights dheere yahan aati hai)
 var burn := PackedFloat32Array()    # 0 = saaf, 1 = jali hui
 var wind := 0.0
+var version := 0                     # zameen kitni dafa badli: jo cheez khari hai wo tabhi dobara hisab karti hai
 var map: Dictionary = Game.MAPS[0]
 var _chunks: Array[MeshInstance2D] = []
 var _grass: Array[MeshInstance2D] = []
@@ -83,6 +84,7 @@ func generate(seed_value: int, new_map: Dictionary = Game.MAPS[0], areas := 1, f
 	_slide_hi = -1
 	_make_colors()
 	_make_chunks()
+	version += 1
 	changed.emit()
 
 
@@ -96,6 +98,33 @@ func height_at(x: float) -> float:
 ## Zameen ka seedha upar wala rukh (malba isi se uchalta hai)
 func normal_at(x: float) -> Vector2:
 	return Vector2(height_at(x + 10.0) - height_at(x - 10.0), -20.0).normalized()
+
+
+## Kisi cheez ko zameen par rakhna. a..b = us ke paon (x se fasla), most = zyada se zyada jhukao.
+## Wapas: x = y ki jagah, y = jhukao. sink 1 = koi hissa hawa mein nahi, 0.5 = aadha andar aadha bahar
+func rest(x: float, a: float, b: float, most := 0.6, sink := 1.0) -> Vector2:
+	var m := clampf((height_at(x + b) - height_at(x + a)) / maxf(b - a, 1.0), -most, most)
+	var n := clampi(int((b - a) / 9.0), 2, 14)
+	var low := -INF
+	var high := INF
+	for i in n + 1:
+		var u := lerpf(a, b, float(i) / n)
+		var y := height_at(x + u) - m * u
+		low = maxf(low, y)
+		high = minf(high, y)
+	return Vector2(lerpf(high, low, sink), atan(m))
+
+
+## Bhaari tank apne neeche ki nokeeli mitti daba deta hai. line = tank ka farsh
+func press(x: float, y: float, slope: float, half: float, amount: float) -> void:
+	var a := clampi(ceili((x - half - X0) / STEP), 1, goal.size() - 2)
+	var b := clampi(floori((x + half - X0) / STEP), 1, goal.size() - 2)
+	for i in range(a, b + 1):
+		var floor_y := y + slope * (X0 + i * STEP - x) - 2.0
+		if goal[i] < floor_y - 0.5:
+			goal[i] = minf(goal[i] + amount, floor_y)
+			_lo = mini(_lo, i) if _lo >= 0 else i
+			_hi = maxi(_hi, i)
 
 
 # ------------------------------------------------------------- GADHA
@@ -198,6 +227,7 @@ func _process(delta: float) -> void:
 		_hi = -1
 	for c in range(maxi((a - 1) / CHUNK, 0), mini(b / CHUNK, _chunks.size() - 1) + 1):
 		_build_chunk(c)
+	version += 1
 	changed.emit()
 
 

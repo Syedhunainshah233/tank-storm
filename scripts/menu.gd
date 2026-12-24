@@ -651,20 +651,22 @@ func _make_help(c: Control) -> void:
 		["right", "MOVE", "Hold the arrows. Moving uses fuel, and broken wheels make you slower."],
 		["zoom_in", "LOOK", "Pinch or use the zoom buttons to look around. Tap the blue button to go back to aiming."],
 		["repair", "REPAIR", "A repair kit gives 35% HP and fixes every broken part."],
-		["base", "MISSION", "Destroy the tanks, drive forward, then destroy the enemy base."]]
+		["base", "MISSION", "Destroy the tanks, drive forward, then destroy the enemy base."],
+		["clock", "TIMER", "Clear each area in 2:30, or enemy tanks and soldiers arrive as backup."],
+		["help", "CALL HELP", "Call a soldier or a friend tank with coins, diamonds or an ad. They fire after your shot."]]
 	if not Game.mobile:
 		rows[2][2] = "A / D to move, W / S angle, Q / E power, Space to fire, 1 2 3 to change rocket."
 	for i in rows.size():
-		var y := 18.0 + i * 84.0
-		var ic := UI.image("res://assets/icons/%s.png" % rows[i][0], Vector2(56, 56))
-		ic.position = Vector2(28, y + 8)
+		var y := 14.0 + i * 64.0
+		var ic := UI.image("res://assets/icons/%s.png" % rows[i][0], Vector2(46, 46))
+		ic.position = Vector2(34, y + 8)
 		p.add_child(ic)
 		var a := UI.label(rows[i][1], 27, UI.YELLOW)
-		a.position = Vector2(104, y + 18)
+		a.position = Vector2(104, y + 11)
 		p.add_child(a)
-		var b := UI.label(rows[i][2], 22, UI.CREAM, false)
-		b.position = Vector2(262, y + 4)
-		b.size = Vector2(690, 66)
+		var b := UI.label(rows[i][2], 21, UI.CREAM, false)
+		b.position = Vector2(262, y + 1)
+		b.size = Vector2(690, 60)
 		b.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		p.add_child(b)

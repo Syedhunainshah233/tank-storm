@@ -8,6 +8,7 @@ var title := ""
 var portrait: Texture2D
 var mirrored := false              # dushman ke liye ulta
 var show_fuel := false
+var compact := false                # bohat dushman hon to patla bar
 var _shown := 1.0                  # asli bar
 var _ghost := 1.0                  # peeche wala pila hissa
 var _wait := 0.0
@@ -63,6 +64,9 @@ static func health_color(r: float) -> Color:
 func _draw() -> void:
 	if not is_instance_valid(tank):
 		return
+	if compact:
+		_draw_small()
+		return
 	var jit := Vector2(sin(_time * 71.0), cos(_time * 57.0)) * 6.0 * _shake * _shake
 	var flip := -1.0 if mirrored else 1.0
 	var origin := Vector2(size.x if mirrored else 0.0, 0.0) + jit
@@ -101,3 +105,19 @@ func _draw() -> void:
 	else:
 		draw_string(font, Vector2(x + 10, 27), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("b9da6c"))
 		draw_string(font, Vector2(x, 27), num, HORIZONTAL_ALIGNMENT_RIGHT, W + 6, 21, UI.CREAM)
+
+
+## Patla bar (3 ya zyada dushman): naam, HP aur chhoti tasveer ek hi line mein
+func _draw_small() -> void:
+	var right := size.x + sin(_time * 71.0) * 5.0 * _shake * _shake
+	draw_set_transform(Vector2(right, 0), 0.0, Vector2(-1, 1))
+	_quad(0, size.x - 8, 0, size.y, UI.PANEL, 7)
+	if portrait:
+		draw_texture_rect(portrait, Rect2(6, 4, 52, 26), false, Color(1, 1, 1) if tank.alive else Color(0.35, 0.3, 0.3))
+	var w := size.x - 82.0
+	_quad(62, 62 + w, 22, 8, Color("0d100b"), 3)
+	_quad(62, 62 + w * _ghost, 22, 8, Color("fff1b8"), 3)
+	_quad(62, 62 + w * _shown, 22, 8, health_color(_shown), 3)
+	draw_set_transform(Vector2(right, 0))
+	draw_string(UI.F8, Vector2(-62 - w, 18), "%d / %d" % [ceili(tank.hp), roundi(tank.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UI.CREAM)
+	draw_string(UI.F8, Vector2(-62 - w, 18), title, HORIZONTAL_ALIGNMENT_RIGHT, w, 16, Color("f0c27e"))

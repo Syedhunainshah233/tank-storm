@@ -5,6 +5,7 @@ extends Control
 var terrain: Terrain
 var player: Tank
 var foes: Array[Node2D] = []
+var allies: Array[Node2D] = []
 var zones: Array[Vector2] = []
 var shells: Node2D
 var last_hit := Vector2.INF
@@ -79,8 +80,17 @@ func _draw() -> void:
 		draw_line(h + Vector2(4, -4), h + Vector2(-4, 4), Color("ffd34d"), 2.0)
 	if is_instance_valid(player):
 		_dot(_spot(player.position), Color("b9da6c") if player.alive else Color(0.3, 0.3, 0.3))
+	for f in allies:
+		if is_instance_valid(f) and f.alive:
+			if f is Squad:
+				_men(f, Color("7ee04a"))
+			else:
+				_dot(_spot(f.position), Color("7ee04a"))
 	for f in foes:
 		if not is_instance_valid(f):
+			continue
+		if f is Squad:
+			_men(f, Color("ff9b52"))
 			continue
 		var c := Color("ff9b52") if f.alive else Color(0.3, 0.3, 0.3)
 		if f is EnemyBase:
@@ -94,6 +104,15 @@ func _draw() -> void:
 			if s is Projectile:
 				var p := _spot(s.position)
 				draw_circle(Vector2(p.x, maxf(p.y, 5.0)), 3.0, Color.WHITE)
+
+
+## Soldiers: chhote nuqte
+func _men(s: Squad, c: Color) -> void:
+	for m in s.men:
+		if m.alive:
+			var p := _spot(m.position) - Vector2(0, 3)
+			draw_circle(p, 3.4, Color("12150f"))
+			draw_circle(p, 2.3, c)
 
 
 func _dot(p: Vector2, c: Color) -> void:
