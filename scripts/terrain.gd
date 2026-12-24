@@ -127,6 +127,23 @@ func crater(pos: Vector2, radius: float) -> void:
 	_slide_lo = mini(_slide_lo, maxi(a - 2, 0)) if _slide_lo >= 0 else maxi(a - 2, 0)
 	_slide_hi = maxi(_slide_hi, mini(b + 2, goal.size() - 2))
 	_slide(30)
+	_soften(12)
+
+
+## Nokeeli jagah gol karna: do gadhe mil kar "V" na banayein, na koi tez kinara rahe
+const MAX_BEND := 0.85
+func _soften(passes: int) -> void:
+	var a := maxi(_lo - 10, 1)
+	var b := mini(_hi + 10, goal.size() - 2)
+	for pass_no in passes:
+		var calm := true
+		for i in range(a, b + 1):
+			var bend := (goal[i - 1] + goal[i + 1]) * 0.5 - goal[i]
+			if absf(bend) > MAX_BEND:
+				goal[i] += bend * 0.6
+				calm = false
+		if calm:
+			return
 
 
 ## Zyada khari mitti khisak kar naram dhalan ban jati hai (har frame thora thora)
@@ -163,6 +180,7 @@ func _process(delta: float) -> void:
 	_slide(16)
 	if _lo < 0:
 		return
+	_soften(3)
 	# zameen jhatke se nahi, 0.3 second mein dhansti hai
 	var k := 1.0 - exp(-13.0 * delta)
 	var a := maxi(_lo - 14, 0)

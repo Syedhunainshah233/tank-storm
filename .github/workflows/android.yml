@@ -134,12 +134,19 @@ jobs:
         run: |
           v=$(grep -oE 'config/version="[^"]+"' project.godot | cut -d'"' -f2)
           printf 'Tank Storm %s, build %s\n\nDownload **TankStorm.apk** on your Android phone and open it to install.\n' "$v" "$GITHUB_RUN_NUMBER" > notes.md
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          sleep 3
           gh release delete test-unlocked --yes --cleanup-tag 2>/dev/null || true
           sleep 3
           printf 'For testing only: all tanks, parts, missions, coins and diamonds are open. Installs next to the normal game as "Tank Storm TEST".\n' > notes-test.md
           gh release create test-unlocked unlocked/TankStorm-Unlocked.apk --prerelease --target "$GITHUB_SHA" --title "Tank Storm TEST, everything unlocked (build $GITHUB_RUN_NUMBER)" --notes-file notes-test.md
+          if grep -q "TEST key" signing.txt; then
+            # not signed with the private key: kept apart from the public download
+            gh release delete ci-build --yes --cleanup-tag 2>/dev/null || true
+            sleep 3
+            gh release create ci-build build/TankStorm.apk --prerelease --target "$GITHUB_SHA" --title "Build $GITHUB_RUN_NUMBER, test signature" --notes "Unsigned-for-release build. Please use the download on the website."
+            exit 0
+          fi
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          sleep 3
           gh release create latest --latest build/TankStorm.* --target "$GITHUB_SHA" --title "Tank Storm $v (build $GITHUB_RUN_NUMBER)" --notes-file notes.md
 
       - name: Save the log in the build-log branch

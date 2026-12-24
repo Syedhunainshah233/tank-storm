@@ -298,13 +298,6 @@ func _home(c: Control) -> void:
 	w.position = Vector2(58, 29)
 	lv.add_child(w)
 	_movers.append([lv, Vector2(-320, 0), 0.1])
-	if Game.unlocked:                     # test APK: koi bhi mission chuno
-		for d: int in [-1, 1]:
-			var pick := UI.icon_button("left" if d < 0 else "right", "steel", func() -> void:
-				Game.level = clampi(Game.level + d, 1, 99)
-				Game.save_game()
-				Loader.go("menu"))
-			UI.place(c, pick, Vector2(496 if d < 0 else 576, 14), Vector2(72, 72), 0, 0.5)
 	var gear := UI.icon_button("gear", "steel", func() -> void: _open("settings"))
 	UI.place(c, gear, Vector2(-88, 12), Vector2(72, 72), 1, 0)
 	# BATTLE

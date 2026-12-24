@@ -23,6 +23,7 @@ var _note: Label
 var _pic: Control
 var _places: Array = PLACES
 var _started := false
+var _clock := 0.0                    # asli waqt - game ka apna timer
 
 
 func _ready() -> void:
@@ -74,6 +75,8 @@ func _check() -> void:
 		if _http.request(p[0], ["Cache-Control: no-cache"]) == OK:
 			var r: Array = await _http.request_completed
 			ok = r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == p[1]
+			if ok:
+				_read_clock(r[2])
 		if ok:
 			break
 	_busy = false
@@ -92,6 +95,28 @@ func _check() -> void:
 			_block()
 	if blocked and _note:
 		_note.text = "Still offline. Turn on Wi-Fi or mobile data"
+
+
+## Server ke jawab mein asli waqt hota hai:  Date: Thu, 24 Dec 2026 13:05:09 GMT
+func _read_clock(headers: PackedStringArray) -> void:
+	for h in headers:
+		if h.to_lower().begins_with("date:"):
+			var w := h.substr(5).strip_edges().split(" ", false)
+			if w.size() < 5:
+				return
+			var month := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].find(w[2]) + 1
+			if month > 0 and int(w[3]) >= 2026:
+				var unix := Time.get_unix_time_from_datetime_string("%s-%02d-%02dT%s" % [w[3], month, int(w[1]), w[4]])
+				_clock = float(unix) - _now()
+			return
+
+
+## Aaj ki tareekh. Internet ka waqt na mila ho to phone ka
+func today() -> String:
+	var bias := clampi(int(Time.get_time_zone_from_system().bias), -720, 840) * 60
+	if _clock <= 0.0:
+		return Time.get_date_string_from_system()
+	return Time.get_date_string_from_unix_time(int(_clock + _now()) + bias)
 
 
 func _block() -> void:

@@ -104,8 +104,15 @@ const SHOP := [
 	{"id": "coins", "name": "500 COINS", "about": "Trade diamonds for coins", "icon": "coin", "price": 0, "gems": 4},
 ]
 
-var coins := 300
-var diamonds := 5
+## Coins aur diamonds memory mein seedhe number ki shakal mein nahi rakhe jate (cheat apps inhein dhoond kar badalti hain)
+var coins: int:
+	get: return _coins.read()
+	set(v): _coins.write(v)
+var diamonds: int:
+	get: return _gems.read()
+	set(v): _gems.write(v)
+var _coins := Vault.new(300)
+var _gems := Vault.new(5)
 var level := 1
 var wins := 0
 var owned: Array = [0]
@@ -121,6 +128,32 @@ var seen := false                    # pehli mission ho chuki (jeeta ya haara). 
 var gift_shown := false              # is dafa daily check-in khud khul chuka
 var unlocked := false                # test wali APK: sab kuch khula
 var _closing := false
+
+
+## Number do alag chaabiyon se chhupa hua. Koi ek badal de to asli (chhota) wala chalta hai
+class Vault:
+	var _k1 := 0
+	var _k2 := 0
+	var _a := 0
+	var _b := 0
+
+	func _init(v: int) -> void:
+		write(v)
+
+	func write(v: int) -> void:
+		v = clampi(v, 0, 999999999)
+		_k1 = randi() << 8 | 0x5b
+		_k2 = randi() << 9 | 0x133
+		_a = v ^ _k1
+		_b = (v * 7 + 11) ^ _k2
+
+	func read() -> int:
+		var one := _a ^ _k1
+		var two := ((_b ^ _k2) - 11) / 7
+		if one != two:
+			one = clampi(mini(one, two), 0, 999999999)
+			write(one)
+		return one
 
 
 func _ready() -> void:
@@ -331,14 +364,19 @@ func map_for(lv: int) -> Dictionary:
 const DAILY := [[50, 0], [75, 0], [100, 0], [125, 0], [150, 0], [200, 0], [300, 1]]
 
 
+## Aaj ki tareekh internet se (phone ki tareekh aage karne se tohfa nahi milta)
+func today() -> String:
+	return Net.today()
+
+
 func gift_ready() -> bool:
-	return Time.get_date_string_from_system() != gift_day
+	return gift_day == "" or today() > gift_day
 
 
 ## Aaj kaunsa din hai (0..6). Ek din chhoot jaye to phir day 1 se
 func gift_today() -> int:
 	if gift_day != "" and gift_ready():
-		var gap := Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) - Time.get_unix_time_from_datetime_string(gift_day)
+		var gap := Time.get_unix_time_from_datetime_string(today()) - Time.get_unix_time_from_datetime_string(gift_day)
 		if gap > 86400 * 1.5 or gap < 0:
 			return 0
 	return gift_streak % 7
@@ -349,7 +387,7 @@ func take_gift(double := false) -> Array:
 		return [0, 0]
 	var n := gift_today()
 	var g: Array = [DAILY[n][0] * (2 if double else 1), DAILY[n][1]]
-	gift_day = Time.get_date_string_from_system()
+	gift_day = today()
 	gift_streak = n + 1
 	earn(g[0], g[1])
 	return g
@@ -394,16 +432,62 @@ func vibrate(ms: int) -> void:
 		Input.vibrate_handheld(ms)
 
 
+## SAVE: AES se band file, chaabi har install ki apni. Kisi ne file badli to khulti hi nahi.
+## Pehle nayi file likhi jati hai, phir purani ki jagah aati hai (beech mein battery khatam ho to bhi save bacha rahe).
+const VAULT_PATH := "user://storm.dat"
+const VAULT_OLD := "user://storm.bak"
+const _BITS := ["t9Kq", "7vRz", "mW2x", "Hc5p", "Lb8s", "Yf3n"]
+var _pass := ""
+
+
+func _key() -> String:
+	if _pass == "":
+		var salt_path := "user://storm.id"
+		var salt := FileAccess.get_file_as_string(salt_path) if FileAccess.file_exists(salt_path) else ""
+		if salt.length() < 32:
+			salt = Crypto.new().generate_random_bytes(24).hex_encode()
+			var f := FileAccess.open(salt_path, FileAccess.WRITE)
+			if f:
+				f.store_string(salt)
+				f.close()
+		_pass = (_BITS[3] + salt + _BITS[0] + _BITS[5] + _BITS[2] + _BITS[4] + _BITS[1]).sha256_text()
+	return _pass
+
+
 func save_game() -> void:
 	var f := ConfigFile.new()
 	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak", "seen"]:
 		f.set_value("save", k, get(k))
-	f.save(SAVE_PATH)
+	var fresh := VAULT_PATH + ".new"
+	if f.save_encrypted_pass(fresh, _key()) != OK:
+		return
+	var dir := DirAccess.open("user://")
+	if FileAccess.file_exists(VAULT_PATH):
+		if FileAccess.file_exists(VAULT_OLD):
+			dir.remove(VAULT_OLD)
+		dir.rename(VAULT_PATH, VAULT_OLD)
+	dir.rename(fresh, VAULT_PATH)
+
+
+## Band file, warna us ki pichhli copy, warna (sirf PC / developer build) purani khuli file
+func _read_save() -> ConfigFile:
+	for path: String in [VAULT_PATH, VAULT_OLD]:
+		if FileAccess.file_exists(path):
+			var f := ConfigFile.new()
+			if f.load_encrypted_pass(path, _key()) == OK and f.has_section("save"):
+				return f
+	if FileAccess.file_exists(SAVE_PATH) and (OS.is_debug_build() or not mobile):
+		var f := ConfigFile.new()
+		var ok := f.load(SAVE_PATH) == OK
+		DirAccess.remove_absolute(SAVE_PATH)
+		if ok:
+			return f
+	return null
 
 
 func load_game() -> void:
-	var f := ConfigFile.new()
-	if f.load(SAVE_PATH) != OK:
+	var f := _read_save()
+	if f == null:
 		return
 	coins = maxi(int(f.get_value("save", "coins", coins)), 0)
 	diamonds = maxi(int(f.get_value("save", "diamonds", diamonds)), 0)

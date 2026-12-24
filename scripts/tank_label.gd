@@ -26,3 +26,11 @@ func _draw() -> void:
 	draw_rect(Rect2(-35, -3, 70, 7), Color("33392d"))
 	draw_rect(Rect2(-35, -3, 70 * _ghost, 7), Color("fff1b8"))
 	draw_rect(Rect2(-35, -3, 70 * _shown, 7), HealthBar.health_color(_shown))
+	# is bari tank par kya asar hai (EMP, barf, aag): bar ke upar likha rehta hai
+	var x := -37.0
+	for pair: Array in [["AIM", tank.jammed, Color("6ff0ff")], ["ICE", tank.frozen, Color("bfeaff")], ["FIRE", tank.burn_turns > 0, Color("ff9a4a")]]:
+		if pair[1]:
+			var w := UI.F8.get_string_size(pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 8.0
+			draw_rect(Rect2(x, -23, w, 16), Color(0.05, 0.06, 0.05, 0.85))
+			draw_string(UI.F8, Vector2(x + 4, -10), pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, pair[2])
+			x += w + 3.0

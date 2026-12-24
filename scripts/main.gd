@@ -308,7 +308,7 @@ func _start_player_turn() -> void:
 	if player.frozen:
 		hud.hint("Tracks frozen! You move very slowly this turn", 3.0)
 	elif player.jammed:
-		hud.hint("Targeting jammed! Aim line is unreliable this turn", 3.0)
+		hud.hint("EMP hit! Your aim line is shorter for this turn", 3.0)
 	elif player.hurts.stage("track") >= 10:
 		hud.hint("Track broken: use a REPAIR KIT to move faster", 3.0)
 	elif first_run:
@@ -768,7 +768,7 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		_reward(roundi(real * 0.6))
 	if not t.alive:
 		return
-	if direct or dmg > spec.damage * 0.35:       # rocket ka khaas asar
+	if direct:       # rocket ka khaas asar sirf seedha lagne par. Paas girne se aim, chain ya engine par kuch nahi hota
 		match fx:
 			"ice":
 				t.set_frozen(true)
