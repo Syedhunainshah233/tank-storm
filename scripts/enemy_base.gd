@@ -49,7 +49,7 @@ func setup(which: int, t: Terrain, x: float, lv: int, m: Node2D) -> void:
 	terrain = t
 	main = m
 	position = Vector2(x, 0)
-	strength = minf(0.75 + lv * 0.04, 1.7)
+	strength = minf(0.75 + lv * 0.022, 1.3)
 	var unit := 40.0 * minf(1.0 + lv * 0.05, 2.6)
 	var tex: Texture2D = load("res://assets/bases/base_%02d.png" % (number + 1))
 	for d: Dictionary in data.mods:

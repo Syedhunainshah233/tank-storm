@@ -13,6 +13,10 @@ var busy := false
 var _keep := []                      # jo tasveerein is waqt chahiye
 var _root: Control
 var _sky: TextureRect
+var _hills: TextureRect
+var _art: TextureRect
+var _shade: TextureRect
+var _dark: ColorRect
 var _track: Control
 var _tip: Label
 var _head: Label
@@ -45,13 +49,32 @@ func _ready() -> void:
 	hills.offset_top = -420
 	hills.offset_bottom = 60
 	hills.modulate = Color(0.75, 0.78, 0.85)
+	_hills = hills
+	# asli poster: sirf aam loading mein (VS wali screen par nahi)
+	_art = UI.image("res://assets/ui/key_art.jpg", Vector2.ZERO)
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_root.add_child(_art)
+	UI.full(_art)
+	_shade = TextureRect.new()
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.42, 0.74, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.03, 0.03, 0.03, 0.72), Color(0.02, 0.02, 0.02, 0.95)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2.ZERO
+	gt.fill_to = Vector2(0, 1)
+	_shade.texture = gt
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_shade)
+	UI.full(_shade)
 	var dark := ColorRect.new()
+	_dark = dark
 	dark.color = Color(0.03, 0.045, 0.06, 0.45)
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dark)
 	UI.full(dark)
-	_logo = UI.image("res://assets/ui/logo.png", Vector2(560, 242))
-	UI.place(_root, _logo, Vector2(-280, -290), Vector2(560, 242), 0.5, 0.5)
+	_logo = UI.image("res://assets/ui/logo.png", Vector2(620, 244))
+	UI.place(_root, _logo, Vector2(-310, -424), Vector2(620, 244), 0.5, 1)
 	_versus = Control.new()
 	_versus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_versus)
@@ -97,7 +120,10 @@ func show_screen(versus := false) -> void:
 	_head.text = "LOADING"
 	for c in _versus.get_children():
 		c.queue_free()
-	_logo.visible = not versus
+	for c: CanvasItem in [_logo, _art, _shade]:
+		c.visible = not versus
+	for c: CanvasItem in [_sky, _hills, _dark, _head]:
+		c.visible = versus
 	if versus:
 		_make_versus()
 	_root.visible = true

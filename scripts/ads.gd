@@ -41,6 +41,7 @@ var _native_on := false
 var _native_ready := false
 var _away := 0.0
 var _last_full := -999.0
+var _count := 0                      # kitne ads dikhaye
 
 
 func _ready() -> void:
@@ -151,6 +152,7 @@ func _show(kind: String) -> bool:
 	if showing or in_battle or not is_ready(kind):
 		return false
 	showing = true
+	_count += 1
 	_earned = false
 	banner_hide(true)
 	var was_paused := get_tree().paused
@@ -216,6 +218,11 @@ func _notification(what: int) -> void:
 		if live and _started and not showing and not in_battle and _away > 0.0 and now() - _away > 30.0 and now() - _last_full > 20.0:
 			_show.call_deferred("open")
 		_away = 0.0
+		if live and showing:              # ad ka parda hat gaya magar khabar na aaye: game kabhi na atke
+			var which := _count
+			await get_tree().create_timer(3.0, true, false, true).timeout
+			if showing and which == _count:
+				_closed.emit()
 
 
 # ------------------------------------------------------------- BANNER (menu) aur NATIVE (shop)

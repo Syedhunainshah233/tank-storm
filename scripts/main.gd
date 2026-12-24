@@ -826,6 +826,7 @@ func _airstrike(pos: Vector2, shooter: Tank) -> void:
 	FX.puff(pos, Color(1, 0.3, 0.15, 0.9), 4.0)
 	camera.look_at_point(pos + Vector2(0, -230), 0.72, 2.6)
 	Sfx.ui("radio", -4.0)
+	hud.cinema(true)
 	hud.banner("AIRSTRIKE!", Color("ff9b52"))
 	await wait(0.35)
 	var dir := float(shooter.facing)
@@ -854,6 +855,7 @@ func _airstrike(pos: Vector2, shooter: Tank) -> void:
 	FX._pop("ring", jet.position, 0.2, 2.6, 0.5, Color(1, 1, 1, 0.35), true)      # sonic boom
 	while busy():
 		await tick
+	hud.cinema(false)
 	var tw := create_tween()
 	tw.tween_interval(1.6)
 	tw.tween_callback(jet.leave)
@@ -930,7 +932,7 @@ func _tank_turn(e: Tank) -> void:
 	var best: Vector2 = await _find_shot(e, player)
 	var elev := clampf(best.x + randfn(0.0, e.error * 0.16), 5.0, Tank.MAX_ELEV)
 	var pw := clampf(best.y + randfn(0.0, e.error * 0.24), 15.0, 100.0)
-	e.error = maxf(e.error * 0.84, 3.5)
+	e.error = maxf(e.error * 0.88, 4.5)
 	var tw := create_tween().set_parallel()
 	var time := clampf(absf(elev - e.elevation) / 32.0, 0.5, 1.6) / e.elevation_factor()
 	tw.tween_property(e, "elevation", elev, time).set_trans(Tween.TRANS_SINE)

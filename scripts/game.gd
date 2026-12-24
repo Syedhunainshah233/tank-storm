@@ -291,9 +291,9 @@ func enemy_for(lv: int, n := 0) -> Dictionary:
 	for k in SLOTS.size():             # level ke sath dushman ke parts bhi behtar
 		on[SLOTS[k].id] = clampi((lv + (k * 2 + i * 3) % 5 - 2) / 4, 0, MAX_TIER)
 	var share: float = [1.0, 1.0, 0.72, 0.6, 0.52][clampi(tanks_in(lv), 0, 4)]     # zyada tank = har ek ka HP kam
-	return {"skin": skin, "name": NAMES[i % 10], "parts": on, "hp": roundf(minf(75.0 + lv * 9.0, 330.0) * share),
-		"damage": minf(0.72 + lv * 0.04, 1.7) * (1.0 if tanks_in(lv) < 2 else 0.85), "speed": 1.0, "fuel": 1.0, "aim": 1.0, "block": 0.0, "grip": 1.0,
-		"error": maxf(15.0 - lv * 0.6, 4.5)}
+	return {"skin": skin, "name": NAMES[i % 10], "parts": on, "hp": roundf(minf(76.0 + lv * 7.5, 300.0) * share),
+		"damage": minf(0.72 + lv * 0.022, 1.3) * [1.0, 1.0, 0.85, 0.75, 0.68][clampi(tanks_in(lv), 0, 4)], "speed": 1.0, "fuel": 1.0, "aim": 1.0, "block": 0.0, "grip": 1.0,
+		"error": maxf(15.5 - lv * 0.42, 6.0)}
 
 
 func map_for(lv: int) -> Dictionary:

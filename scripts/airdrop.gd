@@ -33,9 +33,10 @@ func run(main: Node2D, t: Tank, x: float) -> void:
 	_flare.direction = Vector2.UP
 	add_child(_flare)
 	Sfx.ui("radio", -2.0)
+	main.hud.cinema(true)
 	main.hud.banner("REINFORCEMENTS INBOUND", Color("9be36a"))
 	var high := ground - 640.0
-	main.camera.look_at_point(Vector2(x, ground - 300.0), 0.72, 2.4)
+	main.camera.look_at_point(Vector2(x, ground - 330.0), 0.70, 2.4)
 	await main.wait(1.0)
 	# 2. jahaz: awaz ka zor us waqt jab sar par ho (3.8 s)
 	_plane = AirUnit.new()
@@ -75,6 +76,7 @@ func run(main: Node2D, t: Tank, x: float) -> void:
 	main.camera.look_at_point(t.position + Vector2(60, -70), 1.05, 3.0)
 	await main.wait(0.9)
 	_flare.emitting = false
+	main.hud.cinema(false)
 	main.hud.banner("BACK IN ACTION!", UI.YELLOW)
 	await main.wait(0.8)
 	if is_instance_valid(_plane):
@@ -159,6 +161,9 @@ func _touch_down() -> void:
 	Game.vibrate(180)
 	for i in 5:
 		FX.dust(tank.position + Vector2((i - 2) * 38.0, -2), 14, terrain.map.dust)
+	for d: Node2D in get_tree().get_nodes_in_group("debris"):      # purane tank ka malba naye ke neeche se hat jaye
+		if absf(d.position.x - tank.position.x) < 170.0:
+			d.life = minf(d.life, 0.7)
 	FX.fling(_pallet, terrain, Vector2(-140, -60), 0.7, 1.0)
 	_pallet.queue_free()
 	_pallet = null

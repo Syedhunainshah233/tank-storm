@@ -4,7 +4,8 @@
 set -x
 PKG=com.syedtechdevelopers.tankstorm
 SDK="$ANDROID_HOME"; IMG="system-images;android-34;google_apis;x86_64"
-mkdir -p shots
+mkdir -p shots "$HOME/.android/avd"
+export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "$IMG" > /dev/null
@@ -25,7 +26,7 @@ tap() { "$ADB" shell input tap $(( W * $1 / 1000 )) $(( H * $2 / 1000 )); }
 "$ADB" shell input keyevent 4; sleep 8; shot back1
 # big BATTLE button, then START
 tap 190 560; sleep 10; shot brief
-tap 675 875; sleep 25; shot start_match
+tap 633 760; sleep 25; shot start_match
 sleep 20; shot battle1; "$ADB" shell input keyevent 4; sleep 15; shot battle2
 tap 945 900; sleep 6; shot fire
 "$ADB" shell pidof $PKG && echo "GAME STILL RUNNING" | tee shots/alive.txt

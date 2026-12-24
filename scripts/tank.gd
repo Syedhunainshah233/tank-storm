@@ -582,7 +582,7 @@ func hit_zone(p: Vector2) -> String:
 
 ## Rocket ne sirf chhua hai? Agar aage ka raasta tank ke andar nahi jata to mur jane ka rukh, warna ZERO
 func graze(p: Vector2, dir: Vector2) -> Vector2:
-	for k: float in [13.0, 20.0, 28.0]:
+	for k: float in [17.0, 24.0, 32.0]:
 		if hit_zone(p + dir * k) != "":
 			return Vector2.ZERO
 	var n := Vector2.ZERO
@@ -593,7 +593,7 @@ func graze(p: Vector2, dir: Vector2) -> Vector2:
 	if n.length() < 1.0:
 		return Vector2.ZERO
 	n = n.normalized()
-	if dir.dot(n) < -0.62:                # seedhi takkar hai, chhuna nahi
+	if dir.dot(n) < -0.72:               # seedhi takkar hai, chhuna nahi
 		return Vector2.ZERO
 	var out := (dir.bounce(n) if dir.dot(n) < 0.0 else dir) + n * 0.35
 	out = out.normalized()

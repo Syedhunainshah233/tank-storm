@@ -263,8 +263,8 @@ var _movers := []                    # [control, kahan se aata hai, kitni der ba
 
 
 func _home(c: Control) -> void:
-	var logo := UI.image("res://assets/ui/logo.png", Vector2(480, 206))
-	UI.place(c, logo, Vector2(28, 96), Vector2(480, 206), 0, 0)
+	var logo := UI.image("res://assets/ui/menu_logo.png", Vector2(548, 252))
+	UI.place(c, logo, Vector2(0, 72), Vector2(548, 252), 0, 0)
 	_movers.append([logo, Vector2(-560, 0), 0.0])
 	var lv := UI.panel(UI.PANEL, 14)
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -616,8 +616,9 @@ Godot Engine (MIT, godotengine.org/license), Godot AdMob plugin by Poing Studios
 
 func _make_credits(c: Control) -> void:
 	var p := _page(c, "CREDITS", Vector2(1160, 540), 50)
-	var l := UI.label(CREDITS, 20, UI.CREAM, false)
-	l.position = Vector2(34, 22)
+	var l := UI.label(CREDITS, 18, UI.CREAM, false)
+	l.add_theme_constant_override("line_spacing", -6)
+	l.position = Vector2(34, 20)
 	l.size = Vector2(1092, 496)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(l)

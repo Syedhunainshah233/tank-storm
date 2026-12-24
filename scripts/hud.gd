@@ -46,6 +46,9 @@ var _viewing := false
 var _deck: Control                   # chalna, nishana, rockets
 var _fire_box: Control
 var _look_box: Control
+var _top: Control                    # health bars, naqsha, hawa
+var _cinema := false                 # film jaisa manzar: sab kuch ghayab, upar neeche kaali patti
+var _bars: Array[ColorRect] = []
 var _info_time := 0.0                # mission ka naam aur maqsad kitni der dikhna hai
 var aiming := false                  # ungli se nishana lag raha hai
 var _advance: Control
@@ -60,6 +63,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 2:
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.size.y = 0.0
+		add_child(bar)
+		_bars.append(bar)
 	add_child(_root)
 	UI.safe(_root)
 	_make_top()
@@ -92,7 +102,7 @@ func set_foes(foes: Array[Node2D]) -> void:
 		var f := foes[i]
 		var b := HealthBar.new()
 		b.mirrored = true
-		UI.place(_root, b, Vector2(-390, 12 + i * 80), Vector2(376, 74), 1, 0)
+		UI.place(_top, b, Vector2(-390, 12 + i * 80), Vector2(376, 74), 1, 0)
 		b.tank = f
 		if f is Tank:
 			b.title = f.foe_name
@@ -125,24 +135,33 @@ func _process(delta: float) -> void:
 		_advance.queue_redraw()
 
 
+## Jahaz aur airstrike ke waqt poori screen manzar ke liye khaali
+func cinema(on: bool) -> void:
+	_cinema = on
+
+
 # ------------------------------------------------------------- upar
 func _make_top() -> void:
+	_top = Control.new()
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_top)
+	UI.full(_top)
 	player_bar = HealthBar.new()
 	player_bar.show_fuel = true
-	UI.place(_root, player_bar, Vector2(14, 12), Vector2(376, 92), 0, 0)
+	UI.place(_top, player_bar, Vector2(14, 12), Vector2(376, 92), 0, 0)
 	# parts ki halat: engine, pahiye, barrel, turret, body
 	_parts = Control.new()
 	_parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_root, _parts, Vector2(20, 110), Vector2(230, 38), 0, 0)
+	UI.place(_top, _parts, Vector2(20, 110), Vector2(230, 38), 0, 0)
 	for slot: Dictionary in Game.SLOTS:
 		_part_icons.append(load("res://assets/icons/%s.png" % slot.icon))
 	_parts.draw.connect(_draw_parts)
 	map = MiniMap.new()
-	UI.place(_root, map, Vector2(-206, 12), Vector2(412, 56), 0.5, 0)
+	UI.place(_top, map, Vector2(-206, 12), Vector2(412, 56), 0.5, 0)
 	# hawa
 	var w := UI.panel(UI.PANEL, 10)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_root, w, Vector2(-130, 74), Vector2(260, 34), 0.5, 0)
+	UI.place(_top, w, Vector2(-130, 74), Vector2(260, 34), 0.5, 0)
 	var t := UI.label("WIND", 17, UI.SOFT)
 	t.position = Vector2(12, 4)
 	w.add_child(t)
@@ -157,11 +176,11 @@ func _make_top() -> void:
 	w.add_child(_wind_box)
 	_wind_box.draw.connect(_draw_wind)
 	labels.goal = UI.center(UI.outline(UI.label("", 18, UI.YELLOW), 8))
-	UI.place(_root, labels.goal, Vector2(-300, 110), Vector2(600, 26), 0.5, 0)
+	UI.place(_top, labels.goal, Vector2(-300, 110), Vector2(600, 26), 0.5, 0)
 	# is jang ki kamai + pause
 	var c := UI.panel(UI.PANEL, 21)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_root, c, Vector2(-222, 94), Vector2(136, 44), 1, 0)
+	UI.place(_top, c, Vector2(-222, 94), Vector2(136, 44), 1, 0)
 	labels.coin_box = c
 	var ic := UI.image("res://assets/icons/coin.png", Vector2(34, 34))
 	ic.position = Vector2(6, 5)
@@ -170,11 +189,11 @@ func _make_top() -> void:
 	labels.earned.position = Vector2(48, 5)
 	c.add_child(labels.earned)
 	var p := TouchBtn.new("pause")
-	UI.place(_root, p, Vector2(-78, 94), Vector2(62, 62), 1, 0)
+	UI.place(_top, p, Vector2(-78, 94), Vector2(62, 62), 1, 0)
 	p.down.connect(toggle_pause)
 	labels.pause = p
 	labels.level = UI.outline(UI.label("", 18, CREAM), 8)
-	UI.place(_root, labels.level, Vector2(22, 214), Vector2(360, 26), 0, 0)
+	UI.place(_top, labels.level, Vector2(22, 214), Vector2(360, 26), 0, 0)
 
 
 ## Hara = theek, pila = zakhmi, laal = toota hua
@@ -324,6 +343,12 @@ func _fade_groups(delta: float) -> void:
 		g.modulate.a = move_toward(g.modulate.a, pair[1], speed)
 		g.visible = g.modulate.a > 0.01
 	_view_note.modulate.a = move_toward(_view_note.modulate.a, 1.0 if _viewing and _view_time > 0.0 else 0.0, speed)
+	_top.modulate.a = move_toward(_top.modulate.a, 0.0 if _cinema else 1.0, delta * 4.0)
+	_top.visible = _top.modulate.a > 0.01
+	for i in 2:
+		_bars[i].size.y = move_toward(_bars[i].size.y, 54.0 if _cinema else 0.0, delta * 160.0)
+		_bars[i].size.x = _root.get_viewport_rect().size.x
+		_bars[i].position.y = 0.0 if i == 0 else _root.get_viewport_rect().size.y - _bars[i].size.y
 	_info_time -= delta
 	labels.goal.modulate.a = move_toward(labels.goal.modulate.a, 1.0 if _info_time > 0.0 else 0.0, delta * 2.0)
 	labels.level.modulate.a = labels.goal.modulate.a
