@@ -1,13 +1,16 @@
 extends CanvasLayer
 ## ADS (autoload). Google AdMob, "AdMob" plugin (Poing Studios) ke zariye.
 ##
-##   App khulna ............ app open          (Ads.app_open)
-##   Match shuru ........... interstitial      (Ads.interstitial)
-##   Mission complete ...... rewarded interstitial, dugne coins (Ads.bonus)
-##   Mission failed ........ interstitial
+##   PEHLI DAFA game khuli .. koi ad nahi, pehli mission khatam hone tak
+##   App khulna ............. app open          (Ads.app_open)
+##   Match shuru ............ interstitial      (Ads.interstitial)
+##   Mission complete / fail  interstitial, phir nateeje par "DOUBLE REWARD" (Ads.double)
 ##   Revive, +1 rocket, +1 diamond, +100 coins ... rewarded (Ads.rewarded)
-##   Menu .................. banner            Shop ... native
+##   Menu ................... banner            Shop ... native
 ##   JANG KE ANDAR KOI AD NAHI (in_battle = true)
+##
+## Ad tayyar na ho to "LOADING AD..." dikha kar chand second intezar hota hai. Phir bhi Google ke paas
+## koi ad na ho to game chalti rehti hai (warna khiladi hamesha ke liye atak jaye).
 ##
 ## Asli ads sirf Android app mein chalte hain. PC par un ki jagah chhota sa "TEST AD" aata hai.
 
@@ -18,6 +21,15 @@ const IDS := {
 	"rewarded": "ca-app-pub-7604050653942088/3347268230",
 	"native": "ca-app-pub-7604050653942088/6849876464",
 	"interstitial": "ca-app-pub-7604050653942088/6658304772",
+}
+## Google ke apne namoona ads: sirf emulator wali test APK mein
+const SAMPLE_IDS := {
+	"open": "ca-app-pub-3940256099942544/9257395921",
+	"banner": "ca-app-pub-3940256099942544/6300978111",
+	"bonus": "ca-app-pub-3940256099942544/5354046379",
+	"rewarded": "ca-app-pub-3940256099942544/5224354917",
+	"native": "ca-app-pub-3940256099942544/2247696110",
+	"interstitial": "ca-app-pub-3940256099942544/1033173712",
 }
 const MAX_AGE := 3000.0              # itne second purana ad dobara load
 const TEST_SECONDS := 3.0
@@ -32,6 +44,9 @@ var _started := false
 var _ads := {}                       # kind -> ad
 var _born := {}                      # kind -> kab load hua
 var _loading := {}
+var _again := {}                     # kind -> is se pehle dobara mat mango
+var _ids: Dictionary = IDS
+var _cover: ColorRect
 var _wait := {}                      # kind -> fail hone par kitni der baad dobara
 var _earned := false
 var _banner: AdView
@@ -47,6 +62,8 @@ var _count := 0                      # kitne ads dikhaye
 func _ready() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("emulator_test"):
+		_ids = SAMPLE_IDS
 	live = Engine.has_singleton("PoingGodotAdMob") or OS.has_environment("MOCK_ADS")
 
 
@@ -64,6 +81,8 @@ func start() -> void:
 	var info := UserMessagingPlatform.consent_information
 	info.update(ConsentRequestParameters.new(), func() -> void:
 		if info.get_is_consent_form_available() and info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED:
+			while in_battle:                  # pehli jang ke beech ijazat ka form na khule
+				await get_tree().process_frame
 			UserMessagingPlatform.load_consent_form(func(form: ConsentForm) -> void:
 				form.show(func(_e: FormError) -> void: _init_ads()), func(_e: FormError) -> void: _init_ads())
 		else:
@@ -95,7 +114,7 @@ func show_choices() -> void:
 
 # ------------------------------------------------------------- LOAD
 func _load(kind: String) -> void:
-	if not live or _loading.get(kind, false) or _ads.has(kind):
+	if not live or _loading.get(kind, false) or _ads.has(kind) or now() < _again.get(kind, 0.0):
 		return
 	_loading[kind] = true
 	var good := func(ad: Variant) -> void:
@@ -106,6 +125,7 @@ func _load(kind: String) -> void:
 		ready_changed.emit()
 	var bad := func(_e: LoadAdError) -> void:
 		_loading[kind] = false
+		_again[kind] = now() + 2.0
 		_wait[kind] = clampf(_wait.get(kind, 0.0) * 2.0, 15.0, 240.0)       # 15, 30, 60 ... second baad dobara
 		get_tree().create_timer(_wait[kind]).timeout.connect(_load.bind(kind))
 	var ask := AdRequest.new()
@@ -114,22 +134,63 @@ func _load(kind: String) -> void:
 			var c := AppOpenAdLoadCallback.new()
 			c.on_ad_loaded = good
 			c.on_ad_failed_to_load = bad
-			AppOpenAdLoader.new().load(IDS.open, ask, c)
+			AppOpenAdLoader.new().load(_ids.open, ask, c)
 		"interstitial":
 			var c := InterstitialAdLoadCallback.new()
 			c.on_ad_loaded = good
 			c.on_ad_failed_to_load = bad
-			InterstitialAdLoader.new().load(IDS.interstitial, ask, c)
+			InterstitialAdLoader.new().load(_ids.interstitial, ask, c)
 		"rewarded":
 			var c := RewardedAdLoadCallback.new()
 			c.on_ad_loaded = good
 			c.on_ad_failed_to_load = bad
-			RewardedAdLoader.new().load(IDS.rewarded, ask, c)
+			RewardedAdLoader.new().load(_ids.rewarded, ask, c)
 		"bonus":
 			var c := RewardedInterstitialAdLoadCallback.new()
 			c.on_ad_loaded = good
 			c.on_ad_failed_to_load = bad
-			RewardedInterstitialAdLoader.new().load(IDS.bonus, ask, c)
+			RewardedInterstitialAdLoader.new().load(_ids.bonus, ask, c)
+
+
+## Net wapas aaya: jo ads nahi hain woh foran mango
+func reload() -> void:
+	if not live or not _started:
+		return
+	for kind: String in ["open", "interstitial", "rewarded", "bonus"]:
+		_again[kind] = 0.0
+		_load(kind)
+
+
+## Ad tayyar hone ka intezar (parda dikha kar). true = tayyar
+func _ready_soon(kind: String, patience: float) -> bool:
+	if showing or in_battle:
+		return false
+	if is_ready(kind):
+		return true
+	_again[kind] = 0.0
+	_curtain(true)
+	var until := now() + patience
+	while now() < until and not is_ready(kind):
+		await get_tree().process_frame
+	_curtain(false)
+	return is_ready(kind)
+
+
+func _curtain(on: bool) -> void:
+	if not on:
+		if is_instance_valid(_cover):
+			_cover.queue_free()
+		_cover = null
+		return
+	_cover = ColorRect.new()
+	_cover.color = Color(0.02, 0.03, 0.03, 0.8)
+	add_child(_cover)
+	UI.full(_cover)
+	var t := UI.center(UI.label("LOADING AD...", 40, UI.YELLOW))
+	UI.place(_cover, t, Vector2(-300, -40), Vector2(600, 60), 0.5, 0.5)
+	var tw := t.create_tween().set_loops()
+	tw.tween_property(t, "modulate:a", 0.35, 0.5)
+	tw.tween_property(t, "modulate:a", 1.0, 0.5)
 
 
 func is_ready(kind: String) -> bool:
@@ -188,15 +249,30 @@ func _show(kind: String) -> bool:
 
 
 func interstitial() -> bool:
-	return await _show("interstitial")
+	return await _ready_soon("interstitial", 8.0) and await _show("interstitial")
 
 
+## Khiladi ne khud button dabaya. Rewarded na mile to rewarded interstitial
 func rewarded() -> bool:
-	return await _show("rewarded")
+	return await _reward("rewarded", "bonus")
 
 
-func bonus() -> bool:
-	return await _show("bonus")
+## Nateeje par "DOUBLE REWARD"
+func double() -> bool:
+	return await _reward("bonus", "rewarded")
+
+
+func _reward(first: String, second: String) -> bool:
+	if showing or in_battle:
+		return false
+	var kind := first
+	if not is_ready(first) and is_ready(second):
+		kind = second
+	if not await _ready_soon(kind, 10.0):
+		kind = second if kind == first else first
+		if not is_ready(kind):
+			return false
+	return await _show(kind)
 
 
 ## App khulte waqt: ad tayyar hone ka thora intezar, warna aage barho
@@ -231,7 +307,7 @@ func banner(on: bool) -> void:
 	if not live or not _started:
 		return
 	if on and _banner == null:
-		_banner = AdView.new(IDS.banner, AdSize.BANNER, AdPosition.TOP)
+		_banner = AdView.new(_ids.banner, AdSize.BANNER, AdPosition.TOP)
 		_banner.load_ad(AdRequest.new())
 	if _banner:
 		if on and not showing: _banner.show()
@@ -254,7 +330,7 @@ func native(on: bool) -> void:
 		return
 	if on:
 		if _native == null:
-			NativeOverlayAd.load(IDS.native, AdRequest.new(), NativeAdOptions.new(), func(ad: NativeOverlayAd, _e: LoadAdError) -> void:
+			NativeOverlayAd.load(_ids.native, AdRequest.new(), NativeAdOptions.new(), func(ad: NativeOverlayAd, _e: LoadAdError) -> void:
 				if ad == null:
 					return
 				_native = ad

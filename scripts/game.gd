@@ -117,6 +117,9 @@ var gift_day := ""
 var gift_streak := 0
 var garage_mode := "tanks"           # garage kis page par khule
 var mobile := false
+var seen := false                    # pehli mission ho chuki (jeeta ya haara). Us se pehle koi ad nahi
+var gift_shown := false              # is dafa daily check-in khud khul chuka
+var unlocked := false                # test wali APK: sab kuch khula
 var _closing := false
 
 
@@ -125,8 +128,31 @@ func _ready() -> void:
 	mobile = OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	get_tree().auto_accept_quit = false
 	get_tree().quit_on_go_back = false
+	unlocked = OS.has_feature("unlocked") or (OS.is_debug_build() and OS.has_environment("UNLOCKED"))
 	load_game()
+	if unlocked:
+		_unlock_all()
 	apply_settings.call_deferred()
+
+
+## Game pehli dafa khuli hai: seedha mission 1, bina kisi ad ke
+func first_time() -> bool:
+	return not seen
+
+
+## Test APK: saare tank, saare parts, dher sara paisa
+func _unlock_all() -> void:
+	coins = 999999
+	diamonds = 9999
+	owned = range(TANKS.size())
+	for id: String in stock:
+		stock[id] = maxi(int(stock[id]), 99)
+	for t in TANKS.size():
+		for sl: Dictionary in SLOTS:
+			var d := _slot_data(t, sl.id)
+			if d[0] < MAX_TIER:
+				d[0] = MAX_TIER
+				d[1] = MAX_TIER
 
 
 # ------------------------------------------------------------- PAISA
@@ -370,7 +396,7 @@ func vibrate(ms: int) -> void:
 
 func save_game() -> void:
 	var f := ConfigFile.new()
-	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak"]:
+	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak", "seen"]:
 		f.set_value("save", k, get(k))
 	f.save(SAVE_PATH)
 
@@ -383,6 +409,7 @@ func load_game() -> void:
 	diamonds = maxi(int(f.get_value("save", "diamonds", diamonds)), 0)
 	level = maxi(int(f.get_value("save", "level", level)), 1)
 	wins = maxi(int(f.get_value("save", "wins", wins)), 0)
+	seen = bool(f.get_value("save", "seen", false)) or wins > 0 or level > 1
 	gift_day = str(f.get_value("save", "gift_day", ""))
 	gift_streak = maxi(int(f.get_value("save", "gift_streak", 0)), 0)
 	owned = []

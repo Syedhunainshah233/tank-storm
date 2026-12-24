@@ -227,6 +227,19 @@ func _open(p: String) -> void:
 	elif p == "home":
 		_dot.visible = Game.gift_ready()
 		_enter()
+		_offer_gift()
+
+
+## Din ka pehla aana: tohfa khud saamne aa jata hai (sirf ek dafa)
+func _offer_gift() -> void:
+	if Game.gift_shown or not Game.gift_ready():
+		return
+	Game.gift_shown = true
+	await get_tree().create_timer(1.3).timeout
+	if page == "home" and not Loader.busy and not Ads.showing and not get_tree().root.has_node("Briefing"):
+		_open("daily")
+	else:
+		Game.gift_shown = false
 
 
 func _say(text: String) -> void:
@@ -275,10 +288,17 @@ func _home(c: Control) -> void:
 	var a := UI.label("MISSION %d" % Game.level, 24, UI.YELLOW)
 	a.position = Vector2(58, 0)
 	lv.add_child(a)
-	var w := UI.label("%d missions won" % Game.wins, 17, UI.SOFT, false)
+	var w := UI.label("%d mission%s won" % [Game.wins, "" if Game.wins == 1 else "s"], 17, UI.SOFT, false)
 	w.position = Vector2(58, 29)
 	lv.add_child(w)
 	_movers.append([lv, Vector2(-320, 0), 0.1])
+	if Game.unlocked:                     # test APK: koi bhi mission chuno
+		for d: int in [-1, 1]:
+			var pick := UI.icon_button("left" if d < 0 else "right", "steel", func() -> void:
+				Game.level = clampi(Game.level + d, 1, 99)
+				Game.save_game()
+				Loader.go("menu"))
+			UI.place(c, pick, Vector2(320 if d < 0 else 396, 12), Vector2(70, 70), 0, 0)
 	var gear := UI.icon_button("gear", "steel", func() -> void: _open("settings"))
 	UI.place(c, gear, Vector2(-88, 12), Vector2(72, 72), 1, 0)
 	# BATTLE

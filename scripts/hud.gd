@@ -47,6 +47,7 @@ var _deck: Control                   # chalna, nishana, rockets
 var _fire_box: Control
 var _look_box: Control
 var _top: Control                    # health bars, naqsha, hawa
+var _over := false                   # nateeja khula hai
 var _cinema := false                 # film jaisa manzar: sab kuch ghayab, upar neeche kaali patti
 var _bars: Array[ColorRect] = []
 var _info_time := 0.0                # mission ka naam aur maqsad kitni der dikhna hai
@@ -343,7 +344,7 @@ func _fade_groups(delta: float) -> void:
 		g.modulate.a = move_toward(g.modulate.a, pair[1], speed)
 		g.visible = g.modulate.a > 0.01
 	_view_note.modulate.a = move_toward(_view_note.modulate.a, 1.0 if _viewing and _view_time > 0.0 else 0.0, speed)
-	_top.modulate.a = move_toward(_top.modulate.a, 0.0 if _cinema else 1.0, delta * 4.0)
+	_top.modulate.a = move_toward(_top.modulate.a, 0.0 if _cinema or _over else 1.0, delta * 4.0)
 	_top.visible = _top.modulate.a > 0.01
 	for i in 2:
 		_bars[i].size.y = move_toward(_bars[i].size.y, 54.0 if _cinema else 0.0, delta * 160.0)
@@ -574,6 +575,8 @@ func _leave(where: String) -> void:
 
 
 func _overlay(size: Vector2) -> Control:
+	_hint_time = 0.0
+	_info_time = 0.0
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.03, 0.03, 0.66)
 	add_child(dim)
@@ -611,9 +614,19 @@ func _big(box: Control, text: String, kind: String, y: float, f: Callable, icon 
 
 # ------------------------------------------------------------- REVIVE
 ## Tank tabah: "ad", "gems" ya "no". main.gd isi ka intezar karta hai
-func offer_revive(can_ad: bool, can_more: bool) -> String:
+func offer_revive(can_ad: bool, can_more: bool, free := false) -> String:
 	if not can_more:
 		return "no"
+	if free:                              # pehli mission: ek dafa bilkul muft
+		var d := _overlay(Vector2(560, 346))
+		var bx: Control = d.get_node("Box")
+		_title(bx, "TANK DESTROYED!", 50, Color("ff7a5c"), 14)
+		_title(bx, "Don't give up! A cargo plane can drop a new tank", 22, UI.SOFT, 72)
+		_big(bx, "FREE REVIVE", "green", 122, func() -> void: _revive_choice.emit("free"), "repair")
+		_big(bx, "GIVE UP", "steel", 214, func() -> void: _revive_choice.emit("no"))
+		var pick: String = await _revive_choice
+		d.queue_free()
+		return pick
 	var dim := _overlay(Vector2(560, 430 if can_ad else 346))
 	_box = dim
 	var box: Control = dim.get_node("Box")
@@ -634,18 +647,20 @@ func offer_revive(can_ad: bool, can_more: bool) -> String:
 
 
 # ------------------------------------------------------------- NATEEJA
-func show_end(won: bool, stars: int, coins: int, gems: int) -> void:
+## first = game ki pehli mission: sirf DOUBLE aur CONTINUE (home page)
+func show_end(won: bool, stars: int, coins: int, gems: int, first := false) -> void:
 	enable(false)
 	no_pointer()
-	var dim := _overlay(Vector2(600, 500))
-	dim.color = Color(0.02, 0.03, 0.03, 0.5)
+	_over = true
+	var dim := _overlay(Vector2(640, 590))
+	dim.color = Color(0.02, 0.03, 0.03, 0.62)
 	var box: Control = dim.get_node("Box")
-	_title(box, "MISSION COMPLETE!" if won else "MISSION FAILED", 54, UI.YELLOW if won else Color("ff8a70"), 12)
+	_title(box, "MISSION COMPLETE!" if won else "MISSION FAILED", 54, UI.YELLOW if won else Color("ff8a70"), 10)
 	for i in 3:
 		var lit := i < stars
-		var s := UI.image("res://assets/icons/%s.png" % ("star" if lit else "star_off"), Vector2(92, 92))
-		s.position = Vector2(146 + i * 108, 88 - (12 if i == 1 else 0))
-		s.pivot_offset = Vector2(46, 46)
+		var s := UI.image("res://assets/icons/%s.png" % ("star" if lit else "star_off"), Vector2(88, 88))
+		s.position = Vector2(170 + i * 106, 80 - (10 if i == 1 else 0))
+		s.pivot_offset = Vector2(44, 44)
 		box.add_child(s)
 		if lit:
 			s.scale = Vector2.ZERO
@@ -653,20 +668,54 @@ func show_end(won: bool, stars: int, coins: int, gems: int) -> void:
 			tw.tween_interval(0.35 + i * 0.32)
 			tw.tween_property(s, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.parallel().tween_callback(func() -> void: Sfx.ui("coin", -2.0, 1.0 + i * 0.12))
-	_prize(box, "coin", coins, Vector2(200 if gems <= 0 else 100, 200), 0.6)
+	var prize := _prize(box, "coin", coins, Vector2(220 if gems <= 0 else 115, 180), 0.6)
 	if gems > 0:
-		_prize(box, "diamond", gems, Vector2(320, 200), 1.3)
-	_big(box, "NEXT MISSION" if won else "TRY AGAIN", "orange", 292, func() -> void: go.emit("next" if won else "again"))
+		_prize(box, "diamond", gems, Vector2(340, 180), 1.3)
+	# DOUBLE REWARD: ad dekho, coins dugne
+	var twice: Button = _big(box, "DOUBLE REWARD   +%d" % coins, "green", 272, func() -> void: pass, "ad")
+	twice.size.y = 90
+	twice.pivot_offset = twice.size * 0.5
+	var pulse := twice.create_tween().set_loops()
+	pulse.tween_property(twice, "scale", Vector2.ONE * 1.03, 0.5).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(twice, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
+	var total := _title(box, "", 19, UI.SOFT, 548)
+	var show_total := func() -> void: total.text = "You have  %d coins,  %d diamonds" % [Game.coins, Game.diamonds]
+	show_total.call()
+	var state := {"busy": false}
+	twice.pressed.connect(func() -> void:
+		if state.busy:
+			return
+		state.busy = true
+		var ok: bool = await Ads.double()
+		if not is_instance_valid(box):
+			return
+		if not ok:
+			state.busy = false
+			twice.text = "NO AD RIGHT NOW, TRY AGAIN"
+			Sfx.ui("ui_error", -6.0)
+			return
+		Game.earn(coins)
+		pulse.kill()
+		twice.scale = Vector2.ONE
+		twice.disabled = true
+		twice.text = "REWARD DOUBLED!"
+		Sfx.ui("ui_buy", -1.0)
+		_count(prize, coins, coins * 2, 0.1)
+		show_total.call())
+	# aage kahan
+	if first:
+		_big(box, "CONTINUE", "orange", 374, func() -> void: go.emit("menu")).size.y = 100
+		return
+	_big(box, "NEXT MISSION" if won else "TRY AGAIN", "orange", 374, func() -> void: go.emit("next" if won else "again")).size.y = 82
 	var half := (_wide(box) - 100.0) * 0.5
-	var g := _big(box, "GARAGE", "green", 378, func() -> void: go.emit("garage"), "garage")
+	var g := _big(box, "UPGRADE", "blue", 466, func() -> void: go.emit("modify"), "engine")
 	g.size.x = half
-	var m := _big(box, "MENU", "steel", 378, func() -> void: go.emit("menu"), "home")
+	var m := _big(box, "HOME", "steel", 466, func() -> void: go.emit("menu"), "home")
 	m.position.x = 56 + half
 	m.size.x = half
-	_title(box, "You have  %d coins,  %d diamonds" % [Game.coins, Game.diamonds], 19, UI.SOFT, 460)
 
 
-func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float) -> void:
+func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float) -> Label:
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel", UI.skin("card", 18))
 	box.add_child(p)
@@ -678,10 +727,15 @@ func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float)
 	var l := UI.label("+0", 36)
 	l.position = Vector2(76, 13)
 	p.add_child(l)
-	if amount <= 0:
-		return
-	var state := [0]
-	var tw := p.create_tween()
+	if amount > 0:
+		_count(l, 0, amount, delay, icon)
+	return l
+
+
+## Ginti ek se doosre number tak chalti hai
+func _count(l: Label, from: int, to: int, delay: float, icon := "coin") -> void:
+	var state := [from]
+	var tw := l.create_tween()
 	tw.tween_interval(delay)
 	tw.tween_method(func(v: float) -> void:
 		var n := roundi(v)
@@ -689,27 +743,6 @@ func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float)
 			if icon == "coin" and n / 12 != int(state[0]) / 12:
 				Sfx.ui("coin_tick", -8.0, randf_range(0.95, 1.1))
 			state[0] = n
-			l.text = "+%d" % n, 0.0, float(amount), 0.9 if icon == "coin" else 0.3)
+			l.text = "+%d" % n, float(from), float(to), 0.9 if icon == "coin" else 0.3)
 	if icon == "diamond":
 		tw.tween_callback(func() -> void: Sfx.ui("diamond", -3.0))
-
-
-## Mission ke baad: coins dugne karne ka ad (rewarded interstitial). Google ka qaida: pehle batana aur mana karne ka mauqa dena
-func offer_double(coins: int) -> bool:
-	var dim := _overlay(Vector2(540, 330))
-	var box: Control = dim.get_node("Box")
-	_title(box, "MISSION COMPLETE!", 44, UI.YELLOW, 14)
-	_title(box, "Watch a short ad to get %d extra coins" % coins, 24, CREAM, 76)
-	var wait_label := _title(box, "", 20, UI.SOFT, 112)
-	var result := {"go": true, "done": false}
-	_big(box, "WATCH AD:  +%d" % coins, "green", 152, func() -> void: result.done = true, "ad")
-	_big(box, "NO THANKS", "steel", 236, func() -> void:
-		result.go = false
-		result.done = true)
-	var left := 5.0
-	while not result.done and left > 0.0:
-		wait_label.text = "Ad starts in %d" % ceili(left)
-		await get_tree().process_frame
-		left -= get_process_delta_time()
-	dim.queue_free()
-	return result.go

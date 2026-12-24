@@ -10,6 +10,7 @@ const TIPS := ["Hit the wheels to slow the enemy down.", "Turret hits deal 30% m
 	"Destroy fuel tanks and drums to hit everything near them.", "A burning engine makes a tank slower every turn.", "Zoom out to scout the battlefield, then tap AIM."]
 
 var busy := false
+var booting := false                 # game abhi khul rahi hai
 var _keep := []                      # jo tasveerein is waqt chahiye
 var _root: Control
 var _sky: TextureRect
@@ -73,8 +74,8 @@ func _ready() -> void:
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dark)
 	UI.full(dark)
-	_logo = UI.image("res://assets/ui/logo.png", Vector2(620, 244))
-	UI.place(_root, _logo, Vector2(-310, -424), Vector2(620, 244), 0.5, 1)
+	_logo = UI.image("res://assets/ui/menu_logo.png", Vector2(620, 285))
+	UI.place(_root, _logo, Vector2(-310, -448), Vector2(620, 285), 0.5, 1)
 	_versus = Control.new()
 	_versus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_versus)

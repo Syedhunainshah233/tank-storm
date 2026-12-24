@@ -40,6 +40,7 @@ var viewing := false                 # zoom / ghoomna: sirf dekhna, nishane ki l
 var user_zoom := AIM_ZOOM
 var revives := 0
 var ad_used := false
+var first_run := false               # game pehli dafa khuli hai: koi ad nahi, thori madad
 var _pan := Vector2.ZERO
 var _earned := 0
 var _touches := {}
@@ -58,6 +59,7 @@ var _flying := 0                     # hawa mein kitne rocket
 var _blasting := 0
 var _tank_count := 0
 var _kills := 0
+var _turns := 0
 
 @onready var player: Tank = $Player
 @onready var terrain: Terrain = $Terrain
@@ -78,6 +80,7 @@ func _ready() -> void:
 	Sfx.stop_world()
 	FX.camera = camera
 	level = Game.level
+	first_run = Game.first_time()
 	stages = Game.stages_for(level)
 	var map := Game.map_for(level)
 	var flats: Array[Vector2] = []
@@ -308,8 +311,10 @@ func _start_player_turn() -> void:
 		hud.hint("Targeting jammed! Aim line is unreliable this turn", 3.0)
 	elif player.hurts.stage("track") >= 10:
 		hud.hint("Track broken: use a REPAIR KIT to move faster", 3.0)
-	elif level == 1 and stage == 0 and _kills == 0 and Game.wins == 0:
-		hud.hint("Drag on the screen to aim, then press FIRE", 4.0)
+	elif first_run:
+		_turns += 1
+		hud.hint(["Drag on the screen to aim, then press the red button", "Drag up for a higher shot, right for more power",
+			"Look at the wind arrow. It pushes your rocket"][mini(_turns, 3) - 1], 6.0)
 
 
 func _process(delta: float) -> void:
@@ -1063,7 +1068,9 @@ func _player_down() -> void:
 	camera.look_at_point(player.position + Vector2(0, -80), 1.1, 2.0)
 	await wait(1.8)
 	while true:
-		var choice: String = await hud.offer_revive(not ad_used, revives < 3)
+		var choice: String = await hud.offer_revive(not ad_used, revives < 3, first_run and revives == 0)
+		if choice == "free":
+			break
 		if choice == "ad":
 			Ads.in_battle = false
 			var seen: bool = await Ads.rewarded()
@@ -1106,30 +1113,32 @@ func _win() -> void:
 	var bonus := 110 + level * 25 + stars * 20 + (stages.size() - 1) * 60
 	var gems := 1 if level % 5 == 0 and level >= Game.level else 0      # diamonds bohat rare: har 5th mission par ek
 	Game.wins += 1
-	Game.level = maxi(Game.level, level + 1)
+	Game.level = level + 1 if Game.unlocked else maxi(Game.level, level + 1)
+	Game.seen = true
 	Game.earn(_earned + bonus, gems)
 	Sfx.ui("win", -2.0)
-	# mission complete ka ad: dugne coins (marzi se). Yeh tayyar na ho to seedha interstitial
-	Ads.in_battle = false
-	var total := _earned + bonus
-	if Ads.is_ready("bonus"):
-		if await hud.offer_double(total) and await Ads.bonus():
-			Game.earn(total)
-			total *= 2
-	else:
-		await Ads.interstitial()
-	hud.show_end(true, stars, total, gems)
+	hud.banner("VICTORY!", UI.YELLOW)
+	await _finish(true, stars, _earned + bonus, gems)
 
 
 func _lose() -> void:
 	state = State.OVER
 	await wait(0.4)
-	Game.earn(_earned + 25, 0)
+	Game.seen = true
+	Game.earn(_earned + 50, 0)
 	Sfx.ui("lose", -2.0)
+	hud.banner("DEFEATED", Color("ff8a70"))
+	await _finish(false, 0, _earned + 50, 0)
+
+
+## Jang khatam -> ek ad -> nateeja (wahan DOUBLE REWARD ka button).
+## Pehli mission ke baad ad khud nahi khulta, aur CONTINUE seedha home page le jata hai.
+func _finish(won: bool, stars: int, reward: int, gems: int) -> void:
+	await wait(1.5)
 	Ads.in_battle = false
-	await wait(0.6)
-	await Ads.interstitial()
-	hud.show_end(false, 0, _earned + 25, 0)
+	if not first_run:
+		await Ads.interstitial()
+	hud.show_end(won, stars, reward, gems, first_run)
 
 
 func _go(where: String) -> void:
@@ -1141,6 +1150,9 @@ func _go(where: String) -> void:
 	if where == "again" or where == "next":
 		_leaving = false
 		Briefing.open(self)
+	elif where == "modify":
+		Game.garage_mode = "modify"
+		Loader.go("garage")
 	else:
 		Loader.go(where)
 

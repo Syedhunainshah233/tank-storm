@@ -149,8 +149,14 @@ func ambience(sound: String, battle_volume := -14.0) -> void:
 		_far.stream = stream("distant_battle")
 		_far.play()
 	var tw := create_tween().set_parallel()
-	tw.tween_property(_amb, "volume_db", -9.0, 1.2)
-	tw.tween_property(_far, "volume_db", battle_volume, 1.5)
+	tw.tween_method(_ease_to.bind(_amb), _amb.volume_db, -9.0, 1.2)
+	tw.tween_method(_ease_to.bind(_far), _far.volume_db, battle_volume, 1.5)
+
+
+## Volume bare qadmon mein badalta hai: har frame audio thread ko na chhera jaye
+func _ease_to(db: float, p: AudioStreamPlayer) -> void:
+	if absf(p.volume_db - db) >= 3.0 or (db > -30.0 and absf(p.volume_db - db) >= 1.5):
+		p.volume_db = db
 
 
 func stop_world() -> void:

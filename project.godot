@@ -32,6 +32,7 @@ Game="*res://scripts/game.gd"
 Sfx="*res://scripts/sfx.gd"
 FX="*res://scripts/fx.gd"
 Ads="*res://scripts/ads.gd"
+Net="*res://scripts/net.gd"
 Loader="*res://scripts/loader.gd"
 
 [display]
