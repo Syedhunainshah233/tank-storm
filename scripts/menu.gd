@@ -201,7 +201,7 @@ func _build() -> void:
 	_make_daily(_pages.daily)
 	_make_help(_pages.help)
 	_make_credits(_pages.credits)
-	UI.money(_root, Vector2(-396, 20), 1, 0)
+	_money = UI.money(_root, Vector2(-396, 20), 1, 0)
 	_toast = UI.center(UI.outline(UI.label("", 27, Color("ffd9a8"))))
 	UI.place(_root, _toast, Vector2(-450, -52), Vector2(900, 40), 0.5, 1)
 	_toast.modulate.a = 0.0
@@ -218,7 +218,12 @@ func _open(p: String) -> void:
 		_make_settings(c)
 	c.modulate.a = 0.0
 	c.create_tween().tween_property(c, "modulate:a", 1.0, 0.18)
-	Ads.banner(p == "home" or p == "settings" or p == "daily")
+	Ads.banner(p == "home")
+	# home par upar beech mein banner ad hota hai: coins gear ke neeche, taake chhote phone par bhi na chhupein
+	_money.offset_left = -316.0 if p == "home" else -396.0
+	_money.offset_top = 100.0 if p == "home" else 20.0
+	_money.offset_right = _money.offset_left + 300.0
+	_money.offset_bottom = _money.offset_top + 50.0
 	Ads.native(p == "shop")
 	if p == "shop":
 		_refresh_shop()
@@ -272,12 +277,13 @@ func _page(c: Control, title: String, size: Vector2, y := 0.0) -> Panel:
 
 
 # ------------------------------------------------------------- HOME
+var _money: Control
 var _movers := []                    # [control, kahan se aata hai, kitni der baad]
 
 
 func _home(c: Control) -> void:
-	var logo := UI.image("res://assets/ui/menu_logo.png", Vector2(548, 252))
-	UI.place(c, logo, Vector2(0, 72), Vector2(548, 252), 0, 0)
+	var logo := UI.image("res://assets/ui/menu_logo.png", Vector2(500, 230))
+	UI.place(c, logo, Vector2(12, 98), Vector2(500, 230), 0, 0)
 	_movers.append([logo, Vector2(-560, 0), 0.0])
 	var lv := UI.panel(UI.PANEL, 14)
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -298,7 +304,7 @@ func _home(c: Control) -> void:
 				Game.level = clampi(Game.level + d, 1, 99)
 				Game.save_game()
 				Loader.go("menu"))
-			UI.place(c, pick, Vector2(320 if d < 0 else 396, 12), Vector2(70, 70), 0, 0)
+			UI.place(c, pick, Vector2(496 if d < 0 else 576, 14), Vector2(72, 72), 0, 0.5)
 	var gear := UI.icon_button("gear", "steel", func() -> void: _open("settings"))
 	UI.place(c, gear, Vector2(-88, 12), Vector2(72, 72), 1, 0)
 	# BATTLE
@@ -368,7 +374,7 @@ func _garage(mode: String) -> void:
 
 # ------------------------------------------------------------- SHOP
 func _make_shop(c: Control) -> void:
-	var p := _page(c, "SHOP", Vector2(1200, 440), -20)
+	var p := _page(c, "SHOP", Vector2(1200, 440), -40)
 	# upar: ad dekh kar muft cheezen
 	var free := [["coins", "coin", "+100 COINS"], ["gems", "diamond", "+1 DIAMOND"], ["heavy", "ammo_heavy", "+1 HEAVY ROUND"], ["air", "ammo_air", "+1 AIRSTRIKE"]]
 	for i in 4:

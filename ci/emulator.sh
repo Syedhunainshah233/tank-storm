@@ -47,11 +47,12 @@ note "mission 1, internet off and on"
 ADB shell am force-stop $PKG
 printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=2\nwins=1\nseen=true\ngift_day="%s"\n' "$(ADB shell date +%Y-%m-%d | tr -d '\r')" > save.cfg
 ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; rm save.cfg
-run; sleep 28; shot c1; sleep 8; shot c2; ADB shell input keyevent 4; sleep 8; shot c3_home; alive "home page"
-tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 12; shot c5_ad; ADB shell input keyevent 4; sleep 16; shot c6; sleep 14; shot c7_battle; alive "mission 2"
+run; sleep 20; shot c1; sleep 8; shot c2; tap 60 60; sleep 3; tap 975 57; sleep 8; shot c3_home; alive "home page"
+tap 296 874; sleep 9; shot e1_shop; tap 75 60; sleep 3
+tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 12; shot c5_ad; tap 975 57; sleep 14; shot c6; sleep 14; shot c7_battle; alive "mission 2"
 note "home page, ads, mission 2"
 # 4. fire a few rounds
-tap 945 900; sleep 3; shot d1; sleep 4; shot d2; sleep 5; shot d3; sleep 14; shot d4; sleep 10; shot d5; alive "after firing"
+ADB shell input swipe 1300 600 1450 480 600; sleep 2; tap 945 900; sleep 3; shot d1; sleep 4; shot d2; sleep 5; shot d3; sleep 14; shot d4; sleep 10; shot d5; alive "after firing"
 note "firing"
 ADB emu kill || true
 cat shots/alive.txt; test "$(grep -c "GAME RUNNING" shots/alive.txt)" = 5

@@ -6,7 +6,7 @@ extends CanvasLayer
 ##   Match shuru ............ interstitial      (Ads.interstitial)
 ##   Mission complete / fail  interstitial, phir nateeje par "DOUBLE REWARD" (Ads.double)
 ##   Revive, +1 rocket, +1 diamond, +100 coins ... rewarded (Ads.rewarded)
-##   Menu ................... banner            Shop ... native
+##   Home ................... banner            Shop ... native
 ##   JANG KE ANDAR KOI AD NAHI (in_battle = true)
 ##
 ## Ad tayyar na ho to "LOADING AD..." dikha kar chand second intezar hota hai. Phir bhi Google ke paas
@@ -276,7 +276,7 @@ func _reward(first: String, second: String) -> bool:
 
 
 ## App khulte waqt: ad tayyar hone ka thora intezar, warna aage barho
-func app_open(patience := 3.0) -> void:
+func app_open(patience := 6.0) -> void:
 	if not live:
 		return
 	var until := now() + patience

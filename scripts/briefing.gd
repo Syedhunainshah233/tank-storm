@@ -17,6 +17,7 @@ static func open(host: Node) -> void:
 
 func _ready() -> void:
 	layer = 40
+	Ads.banner(false)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.03, 0.03, 0.72)
@@ -150,6 +151,8 @@ func close() -> void:
 	var s := get_tree().current_scene
 	if s and s.name == "Main":           # jang khatam hone ke baad band kiya: menu
 		Loader.go("menu")
+	elif s and s.name == "Menu":
+		Ads.banner(s.page == "home")
 
 
 func _notification(what: int) -> void:

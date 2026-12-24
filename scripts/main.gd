@@ -474,6 +474,7 @@ func _pan_by(rel: Vector2) -> void:
 func _look_around() -> void:
 	if not viewing:
 		viewing = true
+		aim_line.visible = false
 		hud.view_mode(true)
 
 

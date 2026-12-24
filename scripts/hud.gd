@@ -554,19 +554,16 @@ func _sound_text() -> String:
 	return "SOUND: " + ("ON" if Game.settings.sfx > 0.01 else "OFF")
 
 
-## Ruki hui game mein main.gd so raha hota hai, isliye Esc / back button yahan suna jata hai
+## Ruki hui game mein main.gd ko keyboard nahi milta, isliye Esc yahan suna jata hai (phone ka back button main.gd hi sambhalta hai)
 func _unhandled_key_input(event: InputEvent) -> void:
 	if paused and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE, KEY_P]:
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and paused:
-		toggle_pause.call_deferred()
-
-
 func _toggle_sound() -> void:
+	if _pause_box == null:
+		return
 	Game.settings.sfx = 0.0 if Game.settings.sfx > 0.01 else 1.0
 	Game.settings.amb = 0.0 if Game.settings.sfx < 0.01 else 0.8
 	Game.apply_settings()

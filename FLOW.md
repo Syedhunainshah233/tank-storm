@@ -23,7 +23,7 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
 | Match start | interstitial |
 | Mission complete / fail | interstitial |
 | Double reward, revive, +1 rocket, 100 coins, 1 diamond, daily x2 | rewarded |
-| Home, settings, daily | banner |
+| Home | banner |
 | Shop | native |
 
 Ad tayyar na ho to 8 second (rewarded 10) "LOADING AD..." ka intezar. Google ke paas ad na ho to game aage barh jati hai.
