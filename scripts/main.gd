@@ -50,6 +50,7 @@ var friend: Tank = null              # dost tank
 var clock := TIME
 var _warm := {}
 var waves := 0                       # is ilaqe mein kitni dafa madad aa chuki
+var camps: Array[Vector2] = []
 var siren_on := false
 var watching: Node2D = null          # camera jis rocket ke peeche hai
 var viewing := false                 # zoom / ghoomna: sirf dekhna, nishane ki line chhupi hui
@@ -117,7 +118,7 @@ func _ready() -> void:
 	_label(player)
 	player.limit_hit.connect(func() -> void:
 		if state == State.AIM:
-			hud.hint("Border reached! Your tank can't go further")
+			hud.hint("Your tank can only move 5 m from its position")
 			Sfx.ui("ui_error", -6.0))
 	player.hurts.event.connect(_part_event.bind(player))
 	limits.terrain = terrain
@@ -134,6 +135,7 @@ func _ready() -> void:
 	hud.help_pressed.connect(_open_help)
 	hud.map.allies = allies
 	hud.enable(false)
+	player.position.x = PLAYER_START
 	_set_zones()
 	_spawn_stage()
 	_show_ammo()
@@ -148,12 +150,21 @@ func _label(t: Node2D, ally := false) -> void:
 	add_child(bar)
 
 
+## camps = dono fauj ka ilaqa (soldiers aur madad isi mein khari hoti hai).
+## Tank khud apni jagah se sirf 5 meter aage peeche ho sakta hai, warna fasla badalne se nishana kharab hota hai
 func _set_zones() -> void:
 	var shift := Vector2.ONE * AREA * stage
-	var zones: Array[Vector2] = [PLAYER_ZONE + shift, ENEMY_ZONE + shift]
-	player.limits = zones[0] + Vector2(72, -72)      # tank jhande se pehle ruk jaye
+	camps = [PLAYER_ZONE + shift, ENEMY_ZONE + shift]
+	var home := player.position.x
+	player.limits = Vector2(home - Tank.RANGE_MAX, home + Tank.RANGE_MAX)
+	var zones: Array[Vector2] = [player.limits + Vector2(-78, 78), camps[1]]      # nishan: tank un se pehle ruk jaye
 	limits.zones = zones
 	hud.map.zones = zones
+
+
+## Kisi tank ko us ki jagah se 5 meter tak bandhna (ilaqe ke andar)
+func _tie(t: Tank, x: float, camp: Vector2) -> void:
+	t.limits = Vector2(clampf(x - Tank.RANGE_MAX, camp.x + 72.0, camp.y - 72.0), clampf(x + Tank.RANGE_MAX, camp.x + 72.0, camp.y - 72.0))
 
 
 # ------------------------------------------------------------- DUSHMAN
@@ -197,7 +208,7 @@ func _spawn_tank(x: float, backup := false) -> Tank:
 	t.foe_name = info.name
 	t.terrain = terrain
 	t.engine_volume = 0.7
-	t.limits = ENEMY_ZONE + Vector2.ONE * AREA * stage + Vector2(72, -72)
+	_tie(t, x, ENEMY_ZONE + Vector2.ONE * AREA * stage)
 	t.position = Vector2(x, terrain.height_at(x))
 	t.set_dust_color(terrain.map.dust)
 	t.died.connect(_foe_died.bind(t))
@@ -280,11 +291,12 @@ func _scatter(map: Dictionary) -> void:
 	var list: Array = map.props
 	var x := Terrain.X0 + 300.0
 	var drums := 0
-	var clear: Array[Vector2] = [Vector2(PLAYER_START, 230)]
+	var clear: Array[Vector2] = []
 	var posts: Array[float] = []
 	for i in stages.size():
 		var s := AREA * i
-		posts.append_array([PLAYER_ZONE.x + s, PLAYER_ZONE.y + s, ENEMY_ZONE.x + s, ENEMY_ZONE.y + s])
+		posts.append_array([ENEMY_ZONE.x + s, ENEMY_ZONE.y + s])
+		clear.append(Vector2(PLAYER_START + s, 260))         # yahan aap ka tank khara hota hai
 		match String(stages[i]):
 			"tank": clear.append(Vector2(3700 + s, 230))
 			"duo": clear.append_array([Vector2(3330 + s, 200), Vector2(4170 + s, 200)])
@@ -303,36 +315,37 @@ func _scatter(map: Dictionary) -> void:
 		p.setup(kind, terrain, x, randf_range(0.85, 1.2))
 		p.exploded.connect(_drum_boom)
 	for i in stages.size():
-		for z: float in [PLAYER_ZONE.y + 60.0, ENEMY_ZONE.x - 60.0]:
-			var s := Prop.new()
-			props.add_child(s)
-			s.setup("sign", terrain, z + AREA * i)
+		var s := Prop.new()
+		props.add_child(s)
+		s.setup("sign", terrain, ENEMY_ZONE.x - 60.0 + AREA * i)
 
 
 # ------------------------------------------------------------- 1. INTRO
 func _intro() -> void:
+	player.limits = Vector2(-INF, INF)
 	player.position.x = PLAYER_START - 300.0
 	player.position.y = terrain.height_at(player.position.x)
 	var first := foes[0]
 	var focus := spot_of(first)
 	camera.jump(focus + Vector2(-160, -90), 1.0)
 	FX.prewarm(focus + Vector2(0, -700))
+	var nothing := func() -> void: pass
 	if first is Tank:
+		var post: float = first.position.x
 		first.position.x += 260.0
-		first.drive = -1.0
+		first.position.y = terrain.height_at(first.position.x)
+		_drive_to(first, post, nothing, 1.7)
 	siren_on = first is EnemyBase
 	await wait(0.4)
 	hud.mission_card(level, terrain.map.name, Game.goals_for(level))
 	await wait(1.6)
-	player.drive = 1.0
-	camera.look_at_point(_home(), AIM_ZOOM, 2.4)
-	await wait(0.6)
-	if first is Tank:
-		first.drive = 0.0
-	await wait(1.5)
-	player.drive = 0.0
+	camera.look_at_point(_home() + Vector2(300, 0), AIM_ZOOM, 2.4)
+	await _drive_to(player, PLAYER_START, nothing, 1.9)
 	siren_on = false
-	await wait(0.5)
+	_set_zones()
+	if first is Tank:
+		_tie(first, first.position.x, camps[1])
+	await wait(0.4)
 	_start_player_turn()
 
 
@@ -987,7 +1000,7 @@ func _enemy_turns() -> void:
 	var guns: Array[Node2D] = []
 	guns.assign(list.filter(func(f: Node2D) -> bool: return f is Tank))
 	guns.shuffle()
-	guns.resize(mini(guns.size(), 2 if level < 12 else 3))
+	guns.resize(mini(guns.size(), 2 if level < 20 else 3))
 	for f in list:
 		if not f.alive:
 			continue
@@ -1008,6 +1021,8 @@ func _enemy_turns() -> void:
 		else:
 			hud.banner("ENEMY TURN" if list.size() == 1 else "%s ATTACKS!" % f.foe_name, Color("ffc98a"))
 			await _tank_turn(f, goal)
+		while busy():                     # aakhri rocket girne se pehle bari na badle
+			await tick
 		if not player.alive:
 			await _player_down()
 			return
@@ -1144,6 +1159,9 @@ func _stage_clear() -> void:
 	hud.enable(false)
 	watching = null
 	await wait(1.9)
+	if not player.alive:                  # aakhri dhamake ke baad drum phata aur aap bhi gaye
+		await _player_down()
+		return
 	if stage + 1 >= stages.size():
 		_win()
 		return
@@ -1161,6 +1179,7 @@ func _stage_clear() -> void:
 	Sfx.ui("advance", -2.0)
 	_allies_follow(goal)
 	player.limits = Vector2(-INF, INF)
+	player.fuel = player.max_fuel
 	player.facing = 1
 	player.elevation = 12.0
 	player.autopilot = 3.6
@@ -1169,9 +1188,18 @@ func _stage_clear() -> void:
 	while player.position.x < goal - player.stop_gap() and stuck < 20.0:
 		camera.look_at_point(player.position + Vector2(260, -110), 0.72, 3.2)
 		stuck += get_process_delta_time()
+		player.cruise(goal - player.position.x, 3.6)
+		_lead_friend()
+		await tick
+	player.drive = 0.0
+	stuck = 0.0
+	while (not _lead_friend() or absf(player.speed) > 5.0) and stuck < 5.0:      # dono ruk jayein
+		camera.look_at_point(player.position + Vector2(120, -110), 0.72, 3.2)
+		stuck += get_process_delta_time()
 		await tick
 	player.autopilot = 1.0
-	player.drive = 0.0
+	if _has_friend() and absf(friend.position.x - player.position.x) < 230.0:
+		await _drive_to(friend, player.position.x - 330.0, func() -> void: camera.look_at_point(player.position + Vector2(0, -110), 0.72, 3.2), 1.9)
 	_set_zones()
 	_allies_settle()
 	hud.advance(false)
@@ -1228,11 +1256,10 @@ func _player_down() -> void:
 	_alarmed = false
 	var drop := Airdrop.new()
 	add_child(drop)
-	var zone: Vector2 = limits.zones[0]
-	await drop.run(self, player, clampf(player.position.x, zone.x + 160.0, zone.y - 260.0))
+	var zone: Vector2 = camps[0]
+	await drop.run(self, player, clampf(player.position.x, zone.x + 260.0, zone.y - 260.0))
 	drop.queue_free()
 	_set_zones()
-	player.position.x = clampf(player.position.x, player.limits.x, player.limits.y)
 	if _living().is_empty():
 		_stage_clear()
 	else:
@@ -1489,7 +1516,7 @@ func _reinforce() -> void:
 		_aim_view()
 	if plan.tanks + plan.men == 0:                 # pehle hi poori fauj khari hai
 		return
-	var zone: Vector2 = limits.zones[1]
+	var zone: Vector2 = camps[1]
 	hud.cinema(true)
 	hud.banner("TIME'S UP!", Color("ff5a3c"))
 	Sfx.ui("alarm", -3.0)
@@ -1582,6 +1609,7 @@ func _reinforce() -> void:
 		var done := true
 		for f in foes:
 			if f is Tank and f.has_meta("post"):
+				f.cruise(f.position.x - f.get_meta("post"), 2.9)
 				if f.position.x - f.stop_gap() <= f.get_meta("post"):
 					f.drive = 0.0
 					f.remove_meta("post")
@@ -1621,7 +1649,7 @@ func _reinforce() -> void:
 
 ## Zyada tank hon to har ek ka apna tukra, taake ek doosre ke upar na charhein
 func _share_ground(behind_base: bool) -> void:
-	var zone: Vector2 = limits.zones[1]
+	var zone: Vector2 = camps[1]
 	if behind_base:
 		zone.x = zone.y - 362.0
 	var list: Array[Tank] = []
@@ -1633,7 +1661,7 @@ func _share_ground(behind_base: bool) -> void:
 		var a := zone.x + 72.0 if i == 0 else (list[i - 1].position.x + list[i].position.x) * 0.5 + 62.0
 		var b := zone.y - 72.0 if i == list.size() - 1 else (list[i].position.x + list[i + 1].position.x) * 0.5 - 62.0
 		var x := list[i].position.x
-		list[i].limits = Vector2(minf(a, x), maxf(b, x))
+		list[i].limits = Vector2(minf(maxf(a, x - Tank.RANGE_MAX), x), maxf(minf(b, x + Tank.RANGE_MAX), x))
 
 
 # ------------------------------------------------------------- 8. APNE SAATHI
@@ -1698,7 +1726,7 @@ func _call_soldier() -> void:
 		team.start(terrain, self, level, true)
 		team.died.connect(func() -> void: FX.float_text(spot_of(team) + Vector2(0, -130), "SQUAD LOST", Color("ff8a70"), 32))
 		allies.append(team)
-	var zone: Vector2 = limits.zones[0]
+	var zone: Vector2 = camps[0]
 	var gun := Squad.random_gun()
 	var room := Vector2(zone.x + 50.0, zone.y - 50.0)
 	var taken: Array[float] = []
@@ -1745,7 +1773,7 @@ func _call_tank() -> void:
 	friend = t
 	allies.append(t)
 	_label(t, true)
-	var zone: Vector2 = limits.zones[0]
+	var zone: Vector2 = camps[0]
 	var post := _friend_post()
 	t.position.x = maxf(post - 950.0, Terrain.X0 + 400.0)
 	t.position.y = terrain.height_at(t.position.x)
@@ -1755,7 +1783,7 @@ func _call_tank() -> void:
 	hud.cinema(true)
 	hud.banner("FRIEND TANK INCOMING!", Color("9be36a"))
 	await _drive_to(t, post, func() -> void: camera.look_at_point(t.position + Vector2(150, -100), 0.9, 3.4))
-	t.limits = zone + Vector2(72, -72)
+	_tie(t, t.position.x, zone)
 	hud.cinema(false)
 	hud.banner("%s READY TO FIGHT!" % t.foe_name, Color("9be36a"))
 	await wait(0.9)
@@ -1763,17 +1791,22 @@ func _call_tank() -> void:
 
 ## Dost tank kahan khara ho: aap ke peeche, jagah na ho to aage
 func _friend_post() -> float:
-	var zone: Vector2 = limits.zones[0]
+	var zone: Vector2 = camps[0]
 	return player.position.x - 330.0 if player.position.x - 330.0 > zone.x + 80.0 else player.position.x + 330.0
 
 
-func _drive_to(t: Tank, x: float, look: Callable) -> void:
+## Tank ko kisi jagah tak le jana: thik wahin aa kar rukta hai
+func _drive_to(t: Tank, x: float, look: Callable, pace := 2.9) -> void:
 	t.limits = Vector2(-INF, INF)
-	t.autopilot = 2.9
+	t.autopilot = pace
 	var dir := signf(x - t.position.x)
 	t.drive = dir
 	var time := 0.0
-	while (x - t.position.x) * dir > t.stop_gap() and time < 12.0 and t.alive:
+	while time < 12.0 and t.alive and (t.drive != 0.0 or absf(t.speed) > 6.0):
+		var left := (x - t.position.x) * dir
+		t.cruise(left, pace)
+		if left <= t.stop_gap():
+			t.drive = 0.0
 		look.call()
 		time += get_process_delta_time()
 		await tick
@@ -1790,11 +1823,11 @@ func _ally_turns() -> void:
 			if absf(friend.position.x - player.position.x) < 210.0:       # aap us ke upar aa gaye: thora hat jata hai
 				var post := _friend_post()
 				await _drive_to(friend, post, func() -> void: camera.look_at_point(friend.position + Vector2(100, -90), 0.8, 3.0))
-			var room: Vector2 = limits.zones[0] + Vector2(72, -72)       # apni bari mein aap ke tank par na charhe
+			_tie(friend, friend.position.x, camps[0])                     # apni bari mein aap ke tank par na charhe
 			if friend.position.x < player.position.x:
-				friend.limits = Vector2(room.x, maxf(room.x, player.position.x - 230.0))
+				friend.limits.y = maxf(minf(friend.limits.y, player.position.x - 230.0), friend.position.x)
 			else:
-				friend.limits = Vector2(minf(room.y, player.position.x + 230.0), room.y)
+				friend.limits.x = minf(maxf(friend.limits.x, player.position.x + 230.0), friend.position.x)
 			await _tank_turn(friend, _target())
 	if _friends() > 0 and _living().size() > 0:
 		hud.banner("YOUR SQUAD FIRES!", Color("9be36a"))
@@ -1802,14 +1835,12 @@ func _ally_turns() -> void:
 	watching = null
 
 
-## Agla ilaqa: dost tank sath chalta hai, soldiers daurte hain
+## Agla ilaqa: dost tank aap ke peeche peeche chalta hai, soldiers daurte hain
 func _allies_follow(goal: float) -> void:
 	if _has_friend():
 		friend.limits = Vector2(-INF, INF)
 		friend.facing = 1
 		friend.elevation = 12.0
-		friend.autopilot = 3.6
-		friend.drive = 1.0
 	if _friends() > 0:
 		var i := 0
 		for s in team.men:
@@ -1818,21 +1849,32 @@ func _allies_follow(goal: float) -> void:
 			i += 1
 
 
-## Pohanch kar: jo bohat peeche reh gaya wo aap ke paas aa jata hai
+## Har frame: dost tank aap se 330 pixel peeche rehta hai. true = apni jagah par ruk chuka
+func _lead_friend() -> bool:
+	if not _has_friend():
+		return true
+	var gap := player.position.x + signf(player.speed) * player.stop_gap() - 330.0 - friend.position.x      # aap jahan ja kar rukenge us se 330 peeche
+	var spare := gap - friend.stop_gap()
+	friend.autopilot = clampf(3.6 + spare / 90.0, 1.3, 4.4)
+	friend.drive = 1.0 if spare > 0.0 else 0.0
+	return friend.drive == 0.0 and absf(friend.speed) < 5.0
+
+
+## Pohanch kar: soldier jo peeche reh gaya wo camera se bahar qareeb aa jata hai aur daur kar pohanchta hai
 func _allies_settle() -> void:
 	if _has_friend():
 		friend.autopilot = 1.0
 		friend.drive = 0.0
-		friend.position.x = clampf(friend.position.x, player.position.x - 700.0, player.position.x - 230.0)
-		friend.limits = limits.zones[0] + Vector2(72, -72)
+		_tie(friend, friend.position.x, camps[0])
 	if _friends() > 0:
 		var taken: Array[float] = [player.position.x]
-		var zone: Vector2 = limits.zones[0]
+		var zone: Vector2 = camps[0]
 		for s in team.men:
 			s.pace = Squad.RUN
 			s.position.x = maxf(s.position.x, player.position.x - 480.0)
 			if s.gun == "g_sniper":
-				s.post = _high_post(Vector2(maxf(zone.x + 50.0, player.position.x - 620.0), player.position.x + 620.0), taken)
+				s.post = _high_post(Vector2(maxf(zone.x + 50.0, player.position.x - 620.0), minf(zone.y - 50.0, player.position.x + 620.0)), taken)
+			s.post = clampf(s.post, zone.x + 50.0, zone.y - 50.0)
 			taken.append(s.post)
 
 

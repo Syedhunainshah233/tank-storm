@@ -14,7 +14,9 @@ signal limit_hit
 
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
-const ACCEL := 170.0
+const ACCEL := 220.0
+const RANGE_MIN := 40.0              # ek bari mein kitna chal sakta hai: 4 meter ...
+const RANGE_MAX := 50.0              # ... se 5 meter tak (behtar fuel wale tank). Apni jagah se 5 meter se zyada kabhi nahi
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
 const GRAVITY := 470.0
@@ -260,7 +262,7 @@ func _move(delta: float) -> void:
 		_rush = minf(_rush + delta / 1.7, 1.0)
 	if not fast:
 		want *= 1.0 + 0.75 * _rush
-	if in_air < 0.05:                           # hawa mein na race lagti hai na brake
+	if in_air < 0.05 or (fast and absf(want) < absf(speed)):      # hawa mein na race lagti hai na brake (khud safar mein manzil par rukna zaroori hai)
 		speed = move_toward(speed, want, delta * (ACCEL if want != 0.0 else BRAKE))
 	# speed badalne par body aage/peeche jhukti hai
 	var dv := (speed - old) * facing
@@ -284,9 +286,9 @@ func _move(delta: float) -> void:
 		elif drive == 0.0 or absf(new_x - limits.x) > 6.0 and absf(new_x - limits.y) > 6.0:
 			_at_limit = false
 		_roll += stay - position.x
-		_vx = (stay - position.x) / maxf(delta, 0.001)
+		_vx = clampf((stay - position.x) / maxf(delta, 0.001), -absf(speed), absf(speed))      # had ne khiskaya ho to wo raftaar nahi
 		if drive != 0.0 and not fast:
-			fuel = maxf(fuel - absf(stay - position.x) * 0.19, 0.0)
+			fuel = maxf(fuel - absf(stay - position.x) * max_fuel / reach(), 0.0)
 		position.x = stay
 	else:
 		position.x += speed * delta
@@ -343,9 +345,10 @@ func _stick_to_ground(delta: float) -> void:
 	var h := delta / n
 	for i in n:
 		var push := maxf(SPRING * (position.y - s.x) + GRAVITY + DAMP * (fall_speed - ground_v), 0.0) if position.y > s.x - 1.5 else 0.0
-		fall_speed += (GRAVITY - push) * h
+		fall_speed += (GRAVITY * (1.0 + maxf(s.x - position.y - 14.0, 0.0) / 30.0) - push) * h      # bhaari: zyada ooncha nahi jata
 		if push > 0.0:                                    # suspension rokti hai, tank ko uchhalti nahi
 			fall_speed = maxf(fall_speed, minf(ground_v, 0.0) - 30.0)
+		fall_speed = clampf(fall_speed, -190.0, 900.0)
 		position.y += fall_speed * h
 		# chain jitni zameen ke qareeb, utna zameen ka rukh. Poora hawa mein: naak bhaari, aage ko jhukti hai
 		var touch := clampf(1.0 - (s.x - position.y - 2.0) / 9.0, 0.0, 1.0)
@@ -393,6 +396,16 @@ func toss(up: float) -> void:
 	fall_speed = -up
 	in_air = maxf(in_air, 0.001)
 	position.y -= 3.0
+
+
+## Ek bari ka safar (pixel). 10 pixel = 1 meter
+func reach() -> float:
+	return clampf(RANGE_MIN + (max_fuel - 85.0) * 0.2, RANGE_MIN, RANGE_MAX)
+
+
+## Khud safar: manzil qareeb aaye to pehle se dheema, thik jagah par rukta hai
+func cruise(left: float, pace: float) -> void:
+	autopilot = clampf(minf(pace, sqrt(BRAKE * 0.7 * maxf(left, 0.0)) / BASE_SPEED), 1.05, pace)
 
 
 ## Is raftaar par rukne mein kitni jagah lagegi

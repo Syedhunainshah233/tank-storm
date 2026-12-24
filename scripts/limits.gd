@@ -16,7 +16,7 @@ func _process(delta: float) -> void:
 		for x: float in [z.x, z.y]:
 			var near := 0.0
 			if is_instance_valid(player):
-				near = clampf(1.0 - (absf(player.position.x - x) - 90.0) / 170.0, 0.0, 1.0)
+				near = clampf(1.0 - (absf(player.position.x - x) - 82.0) / 26.0, 0.0, 1.0)
 			_glow[k] = lerpf(_glow[k], near, 1.0 - exp(-6.0 * delta))
 			k += 1
 	queue_redraw()
@@ -28,13 +28,26 @@ func _draw() -> void:
 	var k := 0
 	for z in zones:
 		for x: float in [z.x, z.y]:
-			_post(x, 1.0 if x == z.x else -1.0, _glow[k])
+			if k < 2:
+				_peg(x, _glow[k])                # aap ke tank ki 5 meter ki had: chhoti khoonti, nazar nahi rokti
+			else:
+				_post(x, 1.0 if x == z.x else -1.0, _glow[k])
 			k += 1
 	if last_hit != Vector2.INF:
 		var y := terrain.height_at(last_hit.x)
 		var up := 34.0 + sin(_time * 3.0) * 4.0
 		draw_primitive(PackedVector2Array([Vector2(last_hit.x - 9, y - up - 16), Vector2(last_hit.x + 9, y - up - 16), Vector2(last_hit.x, y - up)]),
 			PackedColorArray([Color("ffd34d"), Color("ffd34d"), Color("ffd34d")]), PackedVector2Array())
+
+
+func _peg(x: float, glow: float) -> void:
+	var y := terrain.height_at(x)
+	for i in 3:
+		if glow > 0.02:
+			draw_line(Vector2(x, y - 26.0 - i * 16.0), Vector2(x, y - 36.0 - i * 16.0), Color(1.0, 0.25, 0.12, glow * (0.7 - i * 0.2)), 4.0)
+	for i in 3:
+		draw_rect(Rect2(x - 3, y - 24 + i * 9, 6, 9), Color("c8452f") if i % 2 == 0 else Color("f6efd9"))
+	draw_rect(Rect2(x - 3, y - 24, 6, 30), Color("1d1f17"), false, 1.6)
 
 
 func _post(x: float, inside: float, glow: float) -> void:

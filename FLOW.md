@@ -19,7 +19,8 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
   Level ke sath barhti hai: 1 se 4 tank, 2 se 7 soldiers. Ek ilaqe mein zyada se zyada 2 dafa. (`TIME`, `WAVES`, `_backup_plan` in `main.gd`)
 - **Soldiers** (`squad.gd`): zyada tar RPG, baaqi rifle / SMG / machine gun, aur ek SNIPER jo oonchi jagah par lait kar laser se nishana leta hai.
 - **HELP button** (upar baayein): soldier = 100 coins ya 1 ad (5 tak), friend tank = 2000 coins, 2 diamonds ya 1 ad. Saathi aap ke fire ke baad fire karte hain aur agle ilaqe mein sath jate hain. Pehli mission mein yeh button nahi hota.
-- **Tank ka wazan** (`tank.gd`: `_support`, `_stick_to_ground`): chalte raho to raftaar banti hai, tez raftaar mein gadhe ke kinare se uchhal kar zor se girta hai. Har cheez `Terrain.rest()` se zameen par tikti hai.
+- **Tank ka wazan** (`tank.gd`: `_support`, `_stick_to_ground`): chalte raho to raftaar banti hai, tez raftaar mein gadhe ke kinare se uchhal kar zor se girta hai.
+- **5 meter ki had**: har tank (aap, dushman, dost) apni jagah se zyada se zyada 5 meter hil sakta hai (`Tank.RANGE_MAX`, `_tie`), taake fasla na badle aur aim theek rahe. Har cheez `Terrain.rest()` se zameen par tikti hai.
 
 ## Ads (`scripts/ads.gd`)
 | Kahan | Qism |
