@@ -15,8 +15,6 @@ signal limit_hit
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
 const ACCEL := 220.0
-const RANGE_MIN := 40.0              # ek bari mein kitna chal sakta hai: 4 meter ...
-const RANGE_MAX := 50.0              # ... se 5 meter tak (behtar fuel wale tank). Apni jagah se 5 meter se zyada kabhi nahi
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
 const GRAVITY := 470.0
@@ -288,7 +286,7 @@ func _move(delta: float) -> void:
 		_roll += stay - position.x
 		_vx = clampf((stay - position.x) / maxf(delta, 0.001), -absf(speed), absf(speed))      # had ne khiskaya ho to wo raftaar nahi
 		if drive != 0.0 and not fast:
-			fuel = maxf(fuel - absf(stay - position.x) * max_fuel / reach(), 0.0)
+			fuel = maxf(fuel - absf(stay - position.x) * 0.19, 0.0)
 		position.x = stay
 	else:
 		position.x += speed * delta
@@ -396,11 +394,6 @@ func toss(up: float) -> void:
 	fall_speed = -up
 	in_air = maxf(in_air, 0.001)
 	position.y -= 3.0
-
-
-## Ek bari ka safar (pixel). 10 pixel = 1 meter
-func reach() -> float:
-	return clampf(RANGE_MIN + (max_fuel - 85.0) * 0.2, RANGE_MIN, RANGE_MAX)
 
 
 ## Khud safar: manzil qareeb aaye to pehle se dheema, thik jagah par rukta hai

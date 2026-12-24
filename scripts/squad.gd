@@ -91,6 +91,16 @@ func center() -> Vector2:
 	return out
 
 
+func edges() -> Vector2:
+	var a := INF
+	var b := -INF
+	for s in men:
+		if s.alive:
+			a = minf(a, minf(s.position.x, s.post) - 12.0)
+			b = maxf(b, maxf(s.position.x, s.post) + 12.0)
+	return Vector2(a, b) if a < INF else Vector2(_spot.x, _spot.x)
+
+
 func arrived() -> bool:
 	for s in men:
 		if s.alive and absf(s.position.x - s.post) > 4.0:

@@ -8,7 +8,8 @@ extends Node2D
 ## Keyboard:  A/D = chalna   W/S = barrel   Q/E = power   1/2/3 = rocket   R = repair   Space = fire
 ##            Z/X ya wheel = zoom   C = dushman ko dekhna   Esc = pause
 
-signal tick                          # har frame; intezar isi par hota hai
+signal tick                          # har frame; bari ka intezar isi par hota hai (dushman ki madad aate waqt ruk jata hai)
+signal film                          # har frame, hamesha: manzar isi par chalte hain
 
 enum State { INTRO, AIM, FLY, ENEMY, ADVANCE, DOWN, OVER, EVENT }
 
@@ -22,6 +23,8 @@ const ENEMY_ZONE := Vector2(3020, 4580)
 const PLAYER_START := 1500.0
 const AREA := 2600.0
 const METER := 10.0                  # kitne pixel = 1 meter
+const GAP := 50.0                    # do tankon ke beech kam se kam 5 meter (laal jhanda isi had par)
+const NOSE := 86.0                   # tank ke beech se us ke agle sire tak
 const ZOOM_MIN := 0.30
 const ZOOM_MAX := 1.8
 const AIM_ZOOM := 0.85               # nishana lagate waqt ka zoom
@@ -51,6 +54,8 @@ var clock := TIME
 var _warm := {}
 var waves := 0                       # is ilaqe mein kitni dafa madad aa chuki
 var camps: Array[Vector2] = []
+var _hold := false                   # bari ruki hui hai: time khatam, dushman ki madad aa rahi hai
+var _film := Node2D.new()            # manzar ke jets aur flares
 var siren_on := false
 var watching: Node2D = null          # camera jis rocket ke peeche hai
 var viewing := false                 # zoom / ghoomna: sirf dekhna, nishane ki line chhupi hui
@@ -118,7 +123,7 @@ func _ready() -> void:
 	_label(player)
 	player.limit_hit.connect(func() -> void:
 		if state == State.AIM:
-			hud.hint("Your tank can only move 5 m from its position")
+			hud.hint("Red flag: keep 5 m from the enemy" if player.position.x > player.limits.y - 4.0 else "You can't go back any further")
 			Sfx.ui("ui_error", -6.0))
 	player.hurts.event.connect(_part_event.bind(player))
 	limits.terrain = terrain
@@ -135,9 +140,11 @@ func _ready() -> void:
 	hud.help_pressed.connect(_open_help)
 	hud.map.allies = allies
 	hud.enable(false)
+	_film.z_index = 1
+	add_child(_film)
 	player.position.x = PLAYER_START
-	_set_zones()
 	_spawn_stage()
+	_set_zones()
 	_show_ammo()
 	_intro()
 
@@ -150,21 +157,62 @@ func _label(t: Node2D, ally := false) -> void:
 	add_child(bar)
 
 
-## camps = dono fauj ka ilaqa (soldiers aur madad isi mein khari hoti hai).
-## Tank khud apni jagah se sirf 5 meter aage peeche ho sakta hai, warna fasla badalne se nishana kharab hota hai
+## camps = dono fauj ka ilaqa (x = peeche ki had, y = aage). Aage ki had _fronts() lagata hai
 func _set_zones() -> void:
 	var shift := Vector2.ONE * AREA * stage
 	camps = [PLAYER_ZONE + shift, ENEMY_ZONE + shift]
-	var home := player.position.x
-	player.limits = Vector2(home - Tank.RANGE_MAX, home + Tank.RANGE_MAX)
-	var zones: Array[Vector2] = [player.limits + Vector2(-78, 78), camps[1]]      # nishan: tank un se pehle ruk jaye
+	_fronts()
+
+
+## Kisi ka baayan aur daayan sira
+func _edges(n: Node2D) -> Vector2:
+	return n.edges() if n is EnemyBase else Vector2(n.position.x - NOSE, n.position.x + NOSE)
+
+
+## Hamari sab se agli cheez / dushman ki sab se agli cheez
+func _our_front() -> float:
+	var x := _edges(player).y
+	for a in allies:
+		if is_instance_valid(a) and a.alive:
+			x = maxf(x, _edges(a).y)
+	return x
+
+
+func _their_front() -> float:
+	var x := INF
+	for f in _living():
+		x = minf(x, _edges(f).x)
+	return x
+
+
+## LAAL JHANDA: aap ka tank dushman ke 5 meter paas tak ja sakta hai, us se aage nahi
+func _fronts() -> void:
+	var front := _their_front() - GAP
+	if front == INF:
+		return
+	camps[0].y = maxf(front, player.position.x + NOSE)
+	player.limits = Vector2(minf(camps[0].x + 72.0, player.position.x), maxf(front - NOSE, player.position.x))
+	var zones: Array[Vector2] = [Vector2(camps[0].x, front), Vector2(front + GAP, camps[1].y)]
 	limits.zones = zones
 	hud.map.zones = zones
 
 
-## Kisi tank ko us ki jagah se 5 meter tak bandhna (ilaqe ke andar)
-func _tie(t: Tank, x: float, camp: Vector2) -> void:
-	t.limits = Vector2(clampf(x - Tank.RANGE_MAX, camp.x + 72.0, camp.y - 72.0), clampf(x + Tank.RANGE_MAX, camp.x + 72.0, camp.y - 72.0))
+## Dushman ka tank apni bari mein kahan tak hil sakta hai: apne saathi tankon aur base se hat kar, aur aap se 5 meter door
+func _enemy_room(e: Tank) -> void:
+	var a := maxf(camps[1].x + 72.0, _our_front() + GAP + NOSE)
+	var b := camps[1].y - 72.0
+	for f in _living():
+		if f == e:
+			continue
+		if f is Tank:
+			var mid := (f.position.x + e.position.x) * 0.5
+			if f.position.x < e.position.x:
+				a = maxf(a, mid + NOSE)
+			else:
+				b = minf(b, mid - NOSE)
+		elif f is not Squad:
+			a = maxf(a, f.edges().y + NOSE + 20.0)      # base ke peeche hi
+	e.limits = Vector2(minf(a, e.position.x), maxf(b, e.position.x))
 
 
 # ------------------------------------------------------------- DUSHMAN
@@ -208,7 +256,7 @@ func _spawn_tank(x: float, backup := false) -> Tank:
 	t.foe_name = info.name
 	t.terrain = terrain
 	t.engine_volume = 0.7
-	_tie(t, x, ENEMY_ZONE + Vector2.ONE * AREA * stage)
+	t.limits = Vector2(-INF, INF)
 	t.position = Vector2(x, terrain.height_at(x))
 	t.set_dust_color(terrain.map.dust)
 	t.died.connect(_foe_died.bind(t))
@@ -343,8 +391,6 @@ func _intro() -> void:
 	await _drive_to(player, PLAYER_START, nothing, 1.9)
 	siren_on = false
 	_set_zones()
-	if first is Tank:
-		_tie(first, first.position.x, camps[1])
 	await wait(0.4)
 	_start_player_turn()
 
@@ -382,6 +428,7 @@ func _start_player_turn() -> void:
 
 
 func _take_aim() -> void:
+	_fronts()
 	state = State.AIM
 	_aim_view()
 	hud.enable(true)
@@ -402,12 +449,14 @@ func _run_clock(delta: float) -> void:
 				Sfx.ui("radio", -8.0)
 				_warm_up()
 	hud.show_clock(clock if waves < WAVES else -1.0)
-	if on and clock <= 0.0 and state == State.AIM:
+	if on and clock <= 0.0 and player.alive and not _living().is_empty():
 		_reinforce_now()
 
 
 func _process(delta: float) -> void:
-	tick.emit()
+	film.emit()
+	if not _hold:
+		tick.emit()
 	_run_clock(delta)
 	# tank hamesha dushman ki taraf munh rakhte hain
 	var foe := _target()
@@ -442,7 +491,7 @@ func _process(delta: float) -> void:
 	hud.show_aim(player.elevation, player.power)
 	if foe and not viewing:
 		var on_screen: Vector2 = get_viewport().get_canvas_transform() * (spot_of(foe) + Vector2(0, -60))
-		hud.point_to(on_screen, roundi(absf(spot_of(foe).x - player.position.x) / METER))
+		hud.point_to(on_screen, maxi(roundi((_edges(foe).x - _edges(player).y if foe.position.x >= player.position.x or foe is EnemyBase else _edges(player).x - _edges(foe).y) / METER), 0))
 	else:
 		hud.no_pointer()
 
@@ -1042,7 +1091,7 @@ func _base_turn(b: EnemyBase, goal: Node2D) -> void:
 	var tw := create_tween()
 	tw.tween_interval(1.5)
 	tw.tween_callback(func() -> void:
-		if watching == null:
+		if watching == null and state == State.ENEMY:
 			camera.look_at_point((spot_of(b) + spot_of(goal)) * 0.5 + Vector2(0, -160), 0.5, 2.6))
 	await b.attack(goal)
 	await wait(0.7)
@@ -1071,6 +1120,8 @@ func _tank_turn(e: Tank, goal: Node2D) -> void:
 	watching = null
 	camera.look_at_point(e.position + Vector2(150 * e.facing, -90), 0.8, 2.6)
 	e.fuel = e.max_fuel
+	if e != friend:
+		_enemy_room(e)
 	var rush := 0.55 if foes.size() > 2 else 1.0       # bohat dushman hon to intezar kam
 	await wait(1.0 * rush)
 	var middle := (e.limits.x + e.limits.y) * 0.5
@@ -1320,11 +1371,28 @@ func _go(where: String) -> void:
 
 
 # ------------------------------------------------------------- 7. WAQT KHATAM: DUSHMAN KI MADAD
-## Ghari aap ki bari ke beech mein khatam hui: manzar, phir wahi bari wapas
+## TIME KHATAM: usi lamhe dushman ki madad aati hai, chahe kisi ki bhi bari ho.
+## Bari, hawa mein ura hua rocket aur camera sab wahin ruk jate hain, manzar ke baad wahin se chalte hain.
 func _reinforce_now() -> void:
+	if state == State.AIM:
+		await _reinforce()
+		_take_aim()
+		_show_ammo()
+		return
+	var was := state
+	var eye := watching
+	var look := [camera.want_pos, camera.want_zoom]
+	_hold = true
+	shells.process_mode = Node.PROCESS_MODE_DISABLED
+	for t in _tanks():
+		if t.alive:
+			t.drive = 0.0
 	await _reinforce()
-	_take_aim()
-	_show_ammo()
+	shells.process_mode = Node.PROCESS_MODE_INHERIT
+	state = was
+	watching = eye if is_instance_valid(eye) else null
+	camera.look_at_point(look[0], look[1], 4.0)
+	_hold = false
 
 
 ## Level ke hisab se: shuru mein 2 soldier ya 1 tank, aage 7 soldier ya 4 tank tak
@@ -1451,7 +1519,7 @@ func _flare(x: float) -> void:
 	core.modulate = Color(1.0, 0.92, 0.8)
 	core.scale = Vector2.ONE * 0.22
 	root.add_child(core)
-	shells.add_child(root)
+	_film.add_child(root)
 	Sfx.play("split", root.position, -9.0, 0.7)
 	var tw := root.create_tween()
 	tw.tween_property(root, "position", Vector2(x - 60.0, y - randf_range(400.0, 470.0)), 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -1472,7 +1540,7 @@ func _sky_fire(x: float) -> void:
 	Sfx.play("mg", from, -8.0, randf_range(0.85, 1.0))
 	for i in 7:
 		FX.tracer(from, to + Vector2(0, i * 16.0), Color(1, 0.62, 0.3))
-		await wait(0.07)
+		await film_wait(0.07)
 
 
 func _fly_over(x: float, y: float, dir: float) -> void:
@@ -1481,7 +1549,7 @@ func _fly_over(x: float, y: float, dir: float) -> void:
 	jet.speed = 1150.0
 	jet.position = Vector2(x - 1150.0 * 1.5 * dir, y)
 	jet.z_index = 5
-	shells.add_child(jet)
+	_film.add_child(jet)
 	var tw := create_tween()
 	tw.tween_interval(3.6)
 	tw.tween_callback(jet.leave)
@@ -1526,11 +1594,11 @@ func _reinforce() -> void:
 	var mid := (zone.x + zone.y) * 0.5
 	var rear := zone.y - 160.0
 	camera.look_at_point(Vector2(rear, terrain.height_at(rear) - 170.0), 0.7, 2.2)
-	await wait(0.7)
+	await film_wait(0.7)
 	# laal flares, do jet neeche se guzarte hain, peeche dhamakon ki qataar
 	for i in 3:
 		_flare(rear - 330.0 + i * 330.0)
-	await wait(0.45)
+	await film_wait(0.45)
 	Sfx.ui("radio", -3.0)
 	Sfx.play("jet", Vector2(rear, 0), 2.0)
 	var sky := terrain.height_at(rear) - 330.0
@@ -1544,7 +1612,7 @@ func _reinforce() -> void:
 			if randf() < 0.55:
 				_sky_fire(x + 120.0))
 		war.tween_interval(randf_range(0.4, 0.7))
-	await wait(1.1)
+	await film_wait(1.1)
 	hud.banner("ENEMY REINFORCEMENTS!", Color("ff9b52"))
 	hud.note("+%d ENEMY TANK%s" % [plan.tanks, "" if plan.tanks == 1 else "S"] if plan.tanks > 0 else "+%d SOLDIERS" % plan.men)
 	var lead: Node2D = null
@@ -1559,42 +1627,32 @@ func _reinforce() -> void:
 			for s in f.men:
 				taken.append(s.post)
 	if plan.tanks > 0:
-		var posts: Array[float] = []
-		var room := Vector2(zone.x + 130.0, zone.y - 90.0)
-		if plan.behind_base:                       # base ke peeche, imaraton se hat kar
-			room.x = zone.y - 280.0
+		# naye tank purane tankon ke peeche qataar mein lagte hain: koi kisi ke upar se nahi guzarta
+		var last := maxf(_our_front() + GAP + NOSE + 160.0, zone.x + 420.0)
+		for f in foes:
+			if f is not Squad and f.alive:
+				last = maxf(last, _edges(f).y + NOSE + 60.0)
+		var edge := minf(maxf(zone.y, last) + 520.0, Terrain.width + Terrain.PAD - 260.0 - 230.0 * plan.tanks)
 		for i in int(plan.tanks):
-			posts.append(_free_post(room, taken))
-			taken.append(posts[-1])
-		# purane tank bhi aage barhte hain aur naye peeche ki jagahein lete hain: koi kisi ke upar se nahi guzarta
-		var line: Array[Tank] = []
-		for f in _living():
-			if f is Tank:
-				line.append(f)
-				posts.append(f.position.x)
-		line.sort_custom(func(a: Tank, b: Tank) -> bool: return a.position.x < b.position.x)
-		posts.sort()
-		var edge := minf(zone.y + 520.0, Terrain.width + Terrain.PAD - 700.0)
-		for i in posts.size():
-			var fresh := i >= line.size()
-			if not fresh and line[i].position.x - posts[i] < 30.0:
-				continue
-			var t: Tank = _spawn_tank(edge + (i - line.size()) * 230.0, true) if fresh else line[i]
-			t.set_meta("post", posts[i])
-			t.limits = Vector2(-INF, INF)
+			var post := last + i * 235.0
+			var t := _spawn_tank(maxf(edge, post + 300.0) + i * 230.0, true)
+			t.set_meta("post", post)
 			t.autopilot = 2.9
 			t.drive = -1.0
 			t.elevation = 14.0
 			t.power = 60.0
-			lead = t if lead == null and fresh else lead
+			lead = t if lead == null else lead
+			camps[1].y = maxf(camps[1].y, post + 160.0)
 		Sfx.ui("advance", -3.0)
 	else:
 		var squad := _foe_squad()
-		var want := zone.x + (170.0 if plan.behind_base else 330.0)
 		var guns := Squad.guns_for(plan.men)
-		var room := Vector2(zone.x + 50.0, zone.y - 60.0)
+		# aap ke tank se kam se kam 15 meter door, taake aap ke upar na aa jayein
+		var room := Vector2(maxf(zone.x + 50.0, _our_front() + 150.0), 0.0)
+		room.y = maxf(zone.y - 60.0, room.x + 900.0)
 		if plan.behind_base:
-			room.y = zone.x + 430.0                  # base ke aage wali zameen
+			room.y = maxf(zone.x + 430.0, room.x + 520.0)      # base ke aage wali zameen
+		var want := room.x + (120.0 if plan.behind_base else 260.0)
 		for i in guns.size():
 			var sniper := guns[i] == "g_sniper"
 			var post := _high_post(room, taken) if sniper else _post_near(want + i * 62.0, room, taken, 54.0)
@@ -1625,7 +1683,7 @@ func _reinforce() -> void:
 		else:
 			camera.look_at_point(lead.position + Vector2(110.0, -70.0), 1.5, 3.2)
 		t0 += get_process_delta_time()
-		await tick
+		await film
 	for f in foes:
 		if f is Tank and f.alive and f.autopilot > 1.0:
 			f.drive = 0.0
@@ -1633,35 +1691,18 @@ func _reinforce() -> void:
 			if f.has_meta("post"):                 # raaste mein atak gaya: apni jagah par
 				f.position.x = f.get_meta("post")
 				f.remove_meta("post")
-	_share_ground(plan.behind_base)
+	_fronts()
 	if prone and prone.alive:                      # sniper apni oonchi jagah par lait jata hai
 		camera.look_at_point(prone.position + Vector2(-60, -50), 1.7, 3.4)
 		hud.banner("SNIPER IN POSITION!", Color("ff9b52"))
-		await wait(1.7)
+		await film_wait(1.7)
 	# aakhir mein poora maidan
 	camera.look_at_point(Vector2(mid, terrain.height_at(mid) - 120.0), 0.6, 2.4)
-	await wait(1.3)
+	await film_wait(1.3)
 	war.kill()
 	siren_on = false
 	hud.cinema(false)
-	await wait(0.3)
-
-
-## Zyada tank hon to har ek ka apna tukra, taake ek doosre ke upar na charhein
-func _share_ground(behind_base: bool) -> void:
-	var zone: Vector2 = camps[1]
-	if behind_base:
-		zone.x = zone.y - 362.0
-	var list: Array[Tank] = []
-	for f in _living():
-		if f is Tank:
-			list.append(f)
-	list.sort_custom(func(a: Tank, b: Tank) -> bool: return a.position.x < b.position.x)
-	for i in list.size():
-		var a := zone.x + 72.0 if i == 0 else (list[i - 1].position.x + list[i].position.x) * 0.5 + 62.0
-		var b := zone.y - 72.0 if i == list.size() - 1 else (list[i].position.x + list[i + 1].position.x) * 0.5 - 62.0
-		var x := list[i].position.x
-		list[i].limits = Vector2(minf(maxf(a, x - Tank.RANGE_MAX), x), maxf(minf(b, x + Tank.RANGE_MAX), x))
+	await film_wait(0.3)
 
 
 # ------------------------------------------------------------- 8. APNE SAATHI
@@ -1783,7 +1824,7 @@ func _call_tank() -> void:
 	hud.cinema(true)
 	hud.banner("FRIEND TANK INCOMING!", Color("9be36a"))
 	await _drive_to(t, post, func() -> void: camera.look_at_point(t.position + Vector2(150, -100), 0.9, 3.4))
-	_tie(t, t.position.x, zone)
+	t.limits = Vector2(zone.x + 72.0, maxf(t.position.x, player.position.x - 230.0))
 	hud.cinema(false)
 	hud.banner("%s READY TO FIGHT!" % t.foe_name, Color("9be36a"))
 	await wait(0.9)
@@ -1820,19 +1861,45 @@ func _ally_turns() -> void:
 		_burn(friend)
 		if friend.alive:
 			hud.banner("%s FIRES!" % friend.foe_name, Color("9be36a"))
-			if absf(friend.position.x - player.position.x) < 210.0:       # aap us ke upar aa gaye: thora hat jata hai
-				var post := _friend_post()
-				await _drive_to(friend, post, func() -> void: camera.look_at_point(friend.position + Vector2(100, -90), 0.8, 3.0))
-			_tie(friend, friend.position.x, camps[0])                     # apni bari mein aap ke tank par na charhe
+			if absf(friend.position.x - player.position.x) < 210.0 or absf(friend.position.x - player.position.x) > 760.0:      # upar aa gaye ya bohat peeche reh gaya
+				await _drive_to(friend, _friend_post(), func() -> void: camera.look_at_point(friend.position + Vector2(100, -90), 0.8, 3.0))
+			var room := Vector2(minf(camps[0].x + 72.0, friend.position.x), maxf(camps[0].y - NOSE, friend.position.x))      # apni bari mein aap ke tank par na charhe
 			if friend.position.x < player.position.x:
-				friend.limits.y = maxf(minf(friend.limits.y, player.position.x - 230.0), friend.position.x)
+				room.y = maxf(minf(room.y, player.position.x - 230.0), friend.position.x)
 			else:
-				friend.limits.x = minf(maxf(friend.limits.x, player.position.x + 230.0), friend.position.x)
+				room.x = minf(maxf(room.x, player.position.x + 230.0), friend.position.x)
+			friend.limits = room
 			await _tank_turn(friend, _target())
 	if _friends() > 0 and _living().size() > 0:
 		hud.banner("YOUR SQUAD FIRES!", Color("9be36a"))
+		await _squad_up()
 		await _squad_turn(team, _target())
 	watching = null
+
+
+## Aap bohat aage nikal gaye to soldiers daur kar aap ke paas aate hain
+func _squad_up() -> void:
+	if team.men.all(func(s: Soldier) -> bool: return s.position.x > player.position.x - 620.0):
+		return
+	var taken: Array[float] = []
+	for t in _tanks():
+		taken.append_array([t.position.x - 60.0, t.position.x, t.position.x + 60.0])
+	for s in team.men:
+		if s.position.x > player.position.x - 620.0:
+			taken.append(s.post)
+	for s in team.men:
+		if s.position.x <= player.position.x - 620.0:
+			s.pace = 300.0
+			s.post = _post_near(player.position.x + 150.0, Vector2(camps[0].x + 50.0, camps[0].y - 30.0), taken, 58.0)
+			s.position.x = maxf(s.position.x, player.position.x - 1000.0)      # camera se bahar
+			taken.append(s.post)
+	var t0 := 0.0
+	while t0 < 5.0 and team.alive and not team.arrived():
+		camera.look_at_point(team.center() + Vector2(80, -80), 0.9, 3.0)
+		t0 += get_process_delta_time()
+		await tick
+	for s in team.men:
+		s.pace = Squad.RUN
 
 
 ## Agla ilaqa: dost tank aap ke peeche peeche chalta hai, soldiers daurte hain
@@ -1865,7 +1932,6 @@ func _allies_settle() -> void:
 	if _has_friend():
 		friend.autopilot = 1.0
 		friend.drive = 0.0
-		_tie(friend, friend.position.x, camps[0])
 	if _friends() > 0:
 		var taken: Array[float] = [player.position.x]
 		var zone: Vector2 = camps[0]
@@ -1917,7 +1983,15 @@ func _move_camera() -> void:
 				camera.look_at_point(Vector2(p.x, lerpf(p.y, floor_y, 0.42)), z, 7.0)
 
 
+## Bari ka intezar: tick par chalta hai, isliye madad aate waqt poori bari wahin ruk jati hai
 func wait(t: float) -> void:
+	while t > 0.0:
+		await tick
+		t -= get_process_delta_time()
+
+
+## Manzar ka intezar (kabhi nahi rukta)
+func film_wait(t: float) -> void:
 	var tw := create_tween()
 	tw.tween_interval(t)
 	await tw.finished

@@ -123,6 +123,17 @@ func center() -> Vector2:
 	return Vector2(x, terrain.height_at(x))
 
 
+## Baaqi khari imaraton ka baayan aur daayan kinara
+func edges() -> Vector2:
+	var a := INF
+	var b := -INF
+	for m in mods:
+		if m.alive:
+			a = minf(a, position.x + m.node.position.x + m.foot.x)
+			b = maxf(b, position.x + m.node.position.x + m.foot.y)
+	return Vector2(a, b) if a < INF else Vector2(position.x, position.x)
+
+
 # ------------------------------------------------------------- HAR FRAME
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
