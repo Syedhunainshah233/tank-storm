@@ -1,50 +1,35 @@
-# Tank Game: flow
+# Tank Storm: flow
 
-## Kholna
-Godot mein **Import** -> is folder ki `project.godot` -> **F5** (game menu se shuru hota hai).
+## Game khulna
+Loading -> **internet ki jaanch** (net na ho to "NO INTERNET CONNECTION", game wahin ruki rehti hai)
+- **Pehli dafa:** koi ad nahi -> seedha MISSION 1 -> (tank tabah ho to ek FREE REVIVE) -> nateeja (DOUBLE REWARD / CONTINUE) -> HOME -> daily check-in khud khulta hai
+- **Us ke baad:** app open ad -> HOME
 
-## Controls
-| Kaam | Keyboard / Mouse |
+## Har mission
+HOME -> BATTLE -> briefing (maqsad, ad dekh kar extra rocket) -> START -> **1 ad** -> loading -> jang -> **1 ad** -> nateeja
+Nateeja: DOUBLE REWARD (ad), NEXT MISSION ya TRY AGAIN, UPGRADE (Modify Room), HOME
+
+## Jang (`scripts/main.gd`)
+INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADVANCE (aage ka ilaqa) -> ... -> OVER
+- Marhale: `tank` (ek), `duo` (do ek sath), `base` (20 bases mein se agla). `Game.EARLY` aur `Game.LATE` mein likhe hain.
+- Tank tabah -> revive: ad (ek dafa) ya 5 diamonds -> cargo plane -> parachute.
+- Zoom / view mode = sirf dekhna, nishane ki line chhup jati hai.
+- Jang ke andar koi ad khud nahi khulta.
+
+## Ads (`scripts/ads.gd`)
+| Kahan | Qism |
 |---|---|
-| Chalna | A / D ya Left / Right |
-| Barrel | W / S ya Up / Down |
-| Power | Q / E |
-| Nishana mouse se | left button daba kar kheenchein |
-| Gola badalna | 1, 2, 3 |
-| Repair kit | R |
-| Fire | Space |
-| Zoom in / out | mouse wheel ya Z / X (screen par bhi button) |
-| Dushman ko dekhna | C daba kar rakhein (aankh wala button) |
-| Maidan mein ghoomna | right button daba kar kheenchein |
-| Pause | Esc |
+| App khulna | app open |
+| Match start | interstitial |
+| Mission complete / fail | interstitial |
+| Double reward, revive, +1 rocket, 100 coins, 1 diamond, daily x2 | rewarded |
+| Home, settings, daily | banner |
+| Shop | native |
 
-Power aur barrel ka button zara sa dabayein to bareek farq, daba kar rakhein to tez.
+Ad tayyar na ho to 8 second (rewarded 10) "LOADING AD..." ka intezar. Google ke paas ad na ho to game aage barh jati hai.
 
-## Screens
-MENU -> PLAY -> jang -> nateeja (coins, diamonds, stars) -> agla level ya menu
-MENU -> TANKS (5 tank, upgrades, parts dekhna), SHOP, SETTINGS, CONTROLS, EXIT
+## Files
+`game.gd` save, paisa, missions, tanks | `net.gd` internet | `ads.gd` ads | `loader.gd` loading | `boot.gd` khulna | `menu.gd` home, shop, daily, settings | `garage.gd` tanks aur Modify Room | `main.gd` jang | `hud.gd` buttons aur nateeja | `tank.gd`, `tank_damage.gd` tank aur 10 damage stages | `projectile.gd` rockets | `enemy_base.gd`, `base_weapon.gd`, `soldier.gd` bases | `airdrop.gd`, `air_unit.gd` jahaz | `fx.gd` effects | `sfx.gd` awazein
 
-## Jang ka flow (`scripts/main.gd`)
-INTRO -> AIM (aap) -> FLY (gola) -> ENEMY (dushman) -> FLY -> AIM ... -> OVER
-
-- Turret par gola = CRITICAL (zyada nuqsaan). Chain par gola = tank agli bari dheema.
-- Laal drum par gola lage to woh bhi phat ta hai.
-- Har tank sirf apne do jhandon ke beech chal sakta hai.
-
-## Kaunsi file kya karti hai
-- `game.gd` coins, diamonds, tanks, maps, shop, level, save
-- `sfx.gd` saari awazein          - `fx.gd` dhamaka, aag, dhuan
-- `main.gd` jang                  - `menu.gd` menu, garage, shop
-- `tank.gd` tank ke parts aur harkat  - `tracks.gd` chain
-- `terrain.gd` zameen aur gadhe    - `prop.gd` darakht, pathar, drum
-- `projectile.gd` gola            - `game_camera.gd` zoom aur camera
-- `hud.gd` buttons                - `health_bar.gd` HP bar     - `minimap.gd` naqsha
-- `limits.gd` had ke jhande        - `weather.gd` barf, ret, chingariyan
-
-## Aasan changes
-- Tank ki qeemat / taqat, maps ke rang, shop: `game.gd` ke upar wali lists
-- Dushman asaan / mushkil: `game.gd` mein `enemy_for` (error bara = kamzor nishana)
-- Tank ki had: `main.gd` mein `PLAYER_ZONE`, `ENEMY_ZONE`
-- Damage aur gadhe ka size: `main.gd` mein `AMMO`, `BOMB`, `DRUM`
-- Koi awaz badalni ho: `assets/sound/` mein usi naam ki .ogg rakh dein
-  (`destroy_1` se `destroy_5` tank tabah hone ki 5 awazein hain)
+## Test APK
+Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamonds khule, home page par mission chunne ke teer.

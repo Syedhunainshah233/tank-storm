@@ -10,34 +10,48 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "$IMG" > /dev/null
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -f -n t -k "$IMG" -d pixel_6
-"$SDK/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
-ADB="$SDK/platform-tools/adb"
-timeout 400 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || exit 1
-sleep 10
-"$ADB" shell settings put global window_animation_scale 0
-"$ADB" shell settings put secure immersive_mode_confirmations confirmed
-"$ADB" install -r test/TankStormTest.apk || exit 1
-"$ADB" logcat -G 16M; "$ADB" logcat -c
+ADBX="$SDK/platform-tools/adb"
+ADB() { timeout 60 "$ADBX" "$@"; }
+(cd android/build 2>/dev/null && ./gradlew --stop) || true      # free the memory used by the APK build
+start_phone() {
+  "$SDK/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 3 >> emulator.log 2>&1 &
+  EMU=$!
+  timeout 300 "$ADBX" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || return 1
+  sleep 10
+  ADB shell settings put global window_animation_scale 0
+  ADB shell settings put secure immersive_mode_confirmations confirmed
+  ADB logcat -G 16M; ADB logcat -c
+}
+# keeps the log of the game; if the emulator itself died it says so and starts it again
+note() {
+  echo "== $1" >> emulator-game.log
+  ADB logcat -d 2>/dev/null | grep -E "godot|Godot|FATAL|AndroidRuntime|poing|test device|DEBUG  |lowmemorykiller" | grep -v "GMA Debug" | tail -250 >> emulator-game.log
+  if kill -0 $EMU 2>/dev/null && ADB shell true; then return 0; fi
+  echo "EMULATOR ITSELF STOPPED after: $1" | tee -a emulator-game.log shots/alive.txt; free -m >> emulator-game.log
+  kill -9 $EMU 2>/dev/null; sleep 5; start_phone
+}
+start_phone || exit 1
+ADB install -r test/TankStormTest.apk || exit 1
 W=2400; H=1080
-shot() { "$ADB" exec-out screencap -p > "shots/$1.png"; }
-tap() { "$ADB" shell input tap $(( W * $1 / 1000 )) $(( H * $2 / 1000 )); }
-run() { "$ADB" shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; }
+shot() { ADB exec-out screencap -p > "shots/$1.png"; [ -s "shots/$1.png" ] || rm -f "shots/$1.png"; }
+tap() { ADB shell input tap $(( W * $1 / 1000 )) $(( H * $2 / 1000 )); }
+run() { ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; }
+alive() { ADB shell pidof $PKG > /dev/null && echo "GAME RUNNING: $1" | tee -a shots/alive.txt; }
 # 1. first launch: no ad, straight into mission 1
-run; sleep 12; shot a1; sleep 14; shot a2; sleep 14; shot a3; sleep 12; shot a4
-"$ADB" shell input swipe 1300 600 1500 420 700; sleep 2; shot a5_aimed
-tap 945 900; sleep 2; shot a6_fired; sleep 5; shot a7; sleep 12; shot a8_enemy
+run; sleep 12; shot a1; sleep 24; shot a2; sleep 8; shot a3
 # 2. internet off and on again
-"$ADB" shell svc wifi disable; "$ADB" shell svc data disable; sleep 30; shot b1_offline
-"$ADB" shell svc wifi enable; "$ADB" shell svc data enable; sleep 30; shot b2_online
-"$ADB" shell pidof $PKG && echo "RUNNING AFTER MISSION 1" >> shots/alive.txt
+ADB shell svc wifi disable; ADB shell svc data disable; sleep 32; shot b1_offline; alive "offline"
+ADB shell svc wifi enable; ADB shell svc data enable; sleep 25; shot b2_online; alive "online again"
+note "mission 1, internet off and on"
 # 3. later launch: app open ad, home page, mission 2 with an ad before it
-"$ADB" shell am force-stop $PKG
-printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=2\nwins=1\nseen=true\ngift_day="%s"\n' "$("$ADB" shell date +%Y-%m-%d | tr -d '\r')" > save.cfg
-"$ADB" push save.cfg /data/local/tmp/save.cfg; "$ADB" shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; rm save.cfg
-run; sleep 30; shot c1; sleep 10; shot c2; "$ADB" shell input keyevent 4; sleep 8; shot c3_home
-tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 14; shot c5_ad; "$ADB" shell input keyevent 4; sleep 16; shot c6; sleep 16; shot c7_battle
-"$ADB" shell pidof $PKG && echo "RUNNING AFTER MISSION 2 START" >> shots/alive.txt
-"$ADB" logcat -d > all.txt
-grep -E "godot|Godot|FATAL|AndroidRuntime|poing|This request|test device" all.txt | grep -v "GMA Debug" | tail -500 > emulator-game.log; rm -f all.txt
-"$ADB" emu kill || true
-cat shots/alive.txt; test "$(wc -l < shots/alive.txt)" = 2
+ADB shell am force-stop $PKG
+printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=2\nwins=1\nseen=true\ngift_day="%s"\n' "$(ADB shell date +%Y-%m-%d | tr -d '\r')" > save.cfg
+ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; rm save.cfg
+run; sleep 28; shot c1; sleep 8; shot c2; ADB shell input keyevent 4; sleep 8; shot c3_home; alive "home page"
+tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 12; shot c5_ad; ADB shell input keyevent 4; sleep 16; shot c6; sleep 14; shot c7_battle; alive "mission 2"
+note "home page, ads, mission 2"
+# 4. fire a few rounds
+tap 945 900; sleep 3; shot d1; sleep 4; shot d2; sleep 5; shot d3; sleep 14; shot d4; sleep 10; shot d5; alive "after firing"
+note "firing"
+ADB emu kill || true
+cat shots/alive.txt; test "$(grep -c "GAME RUNNING" shots/alive.txt)" = 5

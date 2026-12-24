@@ -153,7 +153,7 @@ func _make_top() -> void:
 	# parts ki halat: engine, pahiye, barrel, turret, body
 	_parts = Control.new()
 	_parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_top, _parts, Vector2(20, 110), Vector2(230, 38), 0, 0)
+	UI.place(_top, _parts, Vector2(20, 110), Vector2(240, 38), 0, 0)
 	for slot: Dictionary in Game.SLOTS:
 		_part_icons.append(load("res://assets/icons/%s.png" % slot.icon))
 	_parts.draw.connect(_draw_parts)
@@ -194,7 +194,7 @@ func _make_top() -> void:
 	p.down.connect(toggle_pause)
 	labels.pause = p
 	labels.level = UI.outline(UI.label("", 18, CREAM), 8)
-	UI.place(_top, labels.level, Vector2(22, 214), Vector2(360, 26), 0, 0)
+	UI.place(_top, labels.level, Vector2(22, 222), Vector2(360, 26), 0, 0)
 
 
 ## Hara = theek, pila = zakhmi, laal = toota hua
@@ -205,7 +205,7 @@ func _draw_parts() -> void:
 	var i := 0
 	for slot: Dictionary in Game.SLOTS:
 		var bad: float = clampf(s[slot.id], 0.0, 1.0)
-		var r := Rect2(i * 45.0, 0, 38, 38)
+		var r := Rect2(i * 48.0, 0, 38, 38)
 		var col := HealthBar.health_color(1.0 - bad)
 		if bad >= 0.99:
 			col = Color("8a2a1e").lerp(Color("ff5a3c"), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01))
@@ -258,62 +258,61 @@ func _make_controls() -> void:
 	_fire_box = _group()
 	_look_box = _group()
 	# baayan angutha: chalna
-	_hold(_deck, "left", "left", Vector2(14, -104), 92, 0, 1)
-	_hold(_deck, "right", "right", Vector2(114, -104), 92, 0, 1)
-	# beech: nishana aur power (bareek)
-	var p := UI.panel(Color(0.06, 0.075, 0.08, 0.72), 14)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_deck, p, Vector2(-344, -82), Vector2(400, 70), 0.5, 1)
-	_hold(_deck, "barrel_down", "down", Vector2(-341, -80), 66, 0.5, 1)
-	_hold(_deck, "barrel_up", "up", Vector2(-273, -80), 66, 0.5, 1)
-	labels.angle = UI.center(UI.label("25", 27))
-	labels.angle.position = Vector2(138, 3)
-	labels.angle.size = Vector2(60, 36)
-	p.add_child(labels.angle)
-	var a := UI.center(UI.label("ANGLE", 14, UI.SOFT))
-	p.add_child(a)
-	a.position = Vector2(138, 42)
-	a.size = Vector2(60, 20)
-	labels.power = UI.center(UI.label("60", 27, UI.YELLOW))
-	labels.power.position = Vector2(200, 0)
-	labels.power.size = Vector2(62, 32)
-	p.add_child(labels.power)
+	_hold(_deck, "left", "left", Vector2(16, -106), 90, 0, 1)
+	_hold(_deck, "right", "right", Vector2(126, -106), 90, 0, 1)
+	# beech: do alag dabbe.   [neeche] 25 ANGLE [upar]      [-] 60 POWER [+]
+	var pa := _deck_box(-372.0, 236.0)
+	_hold(_deck, "barrel_down", "down", Vector2(-363, -83), 64, 0.5, 1)
+	_hold(_deck, "barrel_up", "up", Vector2(-209, -83), 64, 0.5, 1)
+	labels.angle = UI.center(UI.label("25", 29))
+	labels.angle.position = Vector2(76, 7)
+	labels.angle.size = Vector2(84, 38)
+	pa.add_child(labels.angle)
+	var a := UI.center(UI.label("ANGLE", 15, UI.SOFT))
+	pa.add_child(a)
+	a.position = Vector2(76, 47)
+	a.size = Vector2(84, 22)
+	var pb := _deck_box(-112.0, 248.0)
+	_hold(_deck, "minus", "less", Vector2(-103, -83), 64, 0.5, 1)
+	_hold(_deck, "plus", "more", Vector2(63, -83), 64, 0.5, 1)
+	labels.power = UI.center(UI.label("60", 29, UI.YELLOW))
+	labels.power.position = Vector2(82, 0)
+	labels.power.size = Vector2(84, 36)
+	pb.add_child(labels.power)
 	_power_bar = Control.new()
-	_power_bar.position = Vector2(198, 34)
-	_power_bar.size = Vector2(66, 12)
+	_power_bar.position = Vector2(88, 38)
+	_power_bar.size = Vector2(72, 10)
 	_power_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(_power_bar)
+	pb.add_child(_power_bar)
 	_power_bar.draw.connect(func() -> void:
-		_power_bar.draw_rect(Rect2(0, 0, 66, 12), Color("0d100b"))
+		_power_bar.draw_rect(Rect2(0, 0, 72, 10), Color("0d100b"))
 		for i in 10:
 			var k := i / 10.0
-			_power_bar.draw_rect(Rect2(2 + i * 6.3, 2, 5.0, 8), Color("f2d25c").lerp(Color("e5452d"), k) if _power / 100.0 > k + 0.001 else Color("2b3026")))
-	var q := UI.center(UI.label("POWER", 14, UI.SOFT))
-	p.add_child(q)
-	q.position = Vector2(200, 47)
-	q.size = Vector2(62, 20)
-	_hold(_deck, "minus", "less", Vector2(-80, -80), 66, 0.5, 1)
-	_hold(_deck, "plus", "more", Vector2(-12, -80), 66, 0.5, 1)
+			_power_bar.draw_rect(Rect2(2 + i * 6.9, 2, 5.4, 6), Color("f2d25c").lerp(Color("e5452d"), k) if _power / 100.0 > k + 0.001 else Color("2b3026")))
+	var q := UI.center(UI.label("POWER", 15, UI.SOFT))
+	pb.add_child(q)
+	q.position = Vector2(82, 51)
+	q.size = Vector2(84, 22)
 	# daayan angutha: FIRE, us ke barabar rockets aur repair
-	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136), 126, 1, 1, "round_red")
+	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136), 124, 1, 1, "round_red")
 	fire_button.down.connect(func() -> void: fire_pressed.emit())
 	for i in 3:
-		var b := _btn(_deck, ["ammo_shell", "ammo_heavy", "ammo_air"][i], Vector2(-436 + i * 73, -80), 66, 1, 1)
-		b.grow = 4.0
+		var b := _btn(_deck, ["ammo_shell", "ammo_heavy", "ammo_air"][i], Vector2(-466 + i * 79, -81), 64, 1, 1)
+		b.grow = 6.0
 		b.down.connect(func() -> void: ammo_pressed.emit(i))
 		ammo_buttons.append(b)
-	repair_button = _btn(_deck, "repair", Vector2(-217, -80), 66, 1, 1)
-	repair_button.grow = 4.0
+	repair_button = _btn(_deck, "repair", Vector2(-229, -81), 64, 1, 1)
+	repair_button.grow = 6.0
 	repair_button.down.connect(func() -> void: repair_pressed.emit())
 	# zoom: sirf dekhne ke liye, upar kone mein
-	var zi := _btn(_look_box, "zoom_in", Vector2(16, 156), 56, 0, 0)
+	var zi := _btn(_look_box, "zoom_in", Vector2(18, 160), 56, 0, 0)
 	zi.down.connect(func() -> void: zoom_pressed.emit(1))
-	var zo := _btn(_look_box, "zoom_out", Vector2(78, 156), 56, 0, 0)
+	var zo := _btn(_look_box, "zoom_out", Vector2(90, 160), 56, 0, 0)
 	zo.down.connect(func() -> void: zoom_pressed.emit(-1))
 	controls.append_array([zi, zo])
-	_hold(_look_box, "eye", "look", Vector2(140, 156), 56, 0, 0)
+	_hold(_look_box, "eye", "look", Vector2(162, 160), 56, 0, 0)
 	for b: TouchBtn in _look_box.get_children():
-		b.grow = 3.0
+		b.grow = 6.0
 	_view_note = UI.panel(Color(0.05, 0.16, 0.22, 0.85), 14)
 	_view_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(_root, _view_note, Vector2(-250, -58), Vector2(500, 44), 0.5, 1)
@@ -321,6 +320,13 @@ func _make_controls() -> void:
 	_view_note.add_child(n)
 	UI.full(n)
 	_view_note.modulate.a = 0.0
+
+
+func _deck_box(x: float, w: float) -> Panel:
+	var p := UI.panel(Color(0.06, 0.075, 0.08, 0.72), 18)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_deck, p, Vector2(x, -90), Vector2(w, 78), 0.5, 1)
+	return p
 
 
 ## Buttons ka gucchha jo ek sath ghayab / zahir hota hai

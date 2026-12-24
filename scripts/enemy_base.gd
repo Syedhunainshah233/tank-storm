@@ -98,8 +98,17 @@ func _add_mod(d: Dictionary, tex: Texture2D, unit: float) -> void:
 	mods.append(m)
 
 
+## Beech ke sab se qareeb wali khari imarat (camera, fasla aur nishana isi par)
 func center() -> Vector2:
-	return Vector2(position.x, terrain.height_at(position.x))
+	var x := position.x
+	var best := INF
+	for m in mods:
+		if m.alive:
+			var mx: float = position.x + m.node.position.x + m.box.get_center().x
+			if absf(mx - position.x) < best:
+				best = absf(mx - position.x)
+				x = mx
+	return Vector2(x, terrain.height_at(x))
 
 
 # ------------------------------------------------------------- HAR FRAME
