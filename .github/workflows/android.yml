@@ -141,6 +141,7 @@ jobs:
           if grep -q "TEST key" signing.txt; then
             # not signed with the private key: kept apart from the public download
             gh release delete ci-build --yes --cleanup-tag 2>/dev/null || true
+            gh release delete latest --yes --cleanup-tag 2>/dev/null || true
             sleep 3
             gh release create ci-build build/TankStorm.apk --prerelease --target "$GITHUB_SHA" --title "Build $GITHUB_RUN_NUMBER, test signature" --notes "Unsigned-for-release build. Please use the download on the website."
             exit 0

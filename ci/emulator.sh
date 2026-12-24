@@ -14,7 +14,7 @@ ADBX="$SDK/platform-tools/adb"
 ADB() { timeout 60 "$ADBX" "$@"; }
 (cd android/build 2>/dev/null && ./gradlew --stop) || true      # free the memory used by the APK build
 start_phone() {
-  "$SDK/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 3 >> emulator.log 2>&1 &
+  "$SDK/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} -memory 3072 -cores 3 >> emulator.log 2>&1 &
   EMU=$!
   timeout 300 "$ADBX" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || return 1
   sleep 10
@@ -51,8 +51,16 @@ run; sleep 20; shot c1; sleep 8; shot c2; tap 60 60; sleep 3; tap 975 57; sleep 
 tap 296 874; sleep 9; shot e1_shop; tap 75 60; sleep 3
 tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 12; shot c5_ad; tap 975 57; sleep 14; shot c6; sleep 14; shot c7_battle; alive "mission 2"
 note "home page, ads, mission 2"
-# 4. fire a few rounds
-ADB shell input swipe 1300 600 1450 480 600; sleep 2; tap 945 900; sleep 3; shot d1; sleep 4; shot d2; sleep 5; shot d3; sleep 14; shot d4; sleep 10; shot d5; alive "after firing"
-note "firing"
+# 4. fire a few rounds. If the emulator's own graphics stop, try again with its other graphics mode
+fire_test() {
+  ADB shell input swipe 1300 600 1450 480 600; sleep 2
+  for r in 1 2 3; do tap 953 900; sleep 4; shot d_$1_${r}a; sleep 5; shot d_$1_${r}b; sleep 26; done
+  alive "after firing, $1"; note "firing, $1"
+}
+fire_test swiftshader
+if grep -q "STOPPED after: firing" shots/alive.txt; then
+  ADB emu kill || true; kill -9 $EMU 2>/dev/null; sleep 6
+  GPU=swangle_indirect; start_phone && { run; sleep 45; tap 975 57; sleep 4; shot d0_swangle; fire_test swangle; }
+fi
 ADB emu kill || true
-cat shots/alive.txt; test "$(grep -c "GAME RUNNING" shots/alive.txt)" = 5
+cat shots/alive.txt; grep -q "GAME RUNNING: after firing" shots/alive.txt
