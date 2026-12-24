@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="ter"]
+[ext_resource type="PackedScene" path="res://scenes/tank.tscn" id="tank"]
+[ext_resource type="Script" path="res://scripts/game_camera.gd" id="cam"]
+[ext_resource type="Script" path="res://scripts/weather.gd" id="wea"]
+
+[node name="Menu" type="Node2D"]
+script = ExtResource("menu")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Background" type="Node2D" parent="Sky"]
+script = ExtResource("bg")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tank" parent="." instance=ExtResource("tank")]
+position = Vector2(1880, 560)
+
+[node name="Terrain" type="Node2D" parent="."]
+script = ExtResource("ter")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1880, 480)
+script = ExtResource("cam")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+script = ExtResource("wea")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 5

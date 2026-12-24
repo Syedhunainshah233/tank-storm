@@ -1,0 +1,690 @@
+extends CanvasLayer
+## JANG KI SCREEN: buttons aur bars. main.gd `held` parhta hai ke kaunsa button daba hua hai.
+## Sab buttons TouchBtn hain (kai ungliyan ek sath).
+
+signal fire_pressed
+signal ammo_pressed(index: int)
+signal repair_pressed
+signal zoom_pressed(dir: int)
+signal go(where: String)            # "next", "again", "menu"
+signal _revive_choice(what: String)
+
+const CREAM := UI.CREAM
+var held := {}
+var labels := {}
+var player_bar: HealthBar
+var foe_bars: Array[HealthBar] = []
+var map: MiniMap
+var fire_button: TouchBtn
+var repair_button: TouchBtn
+var ammo_buttons: Array[TouchBtn] = []
+var controls: Array[TouchBtn] = []   # sirf aap ki bari mein chalte hain
+var paused := false
+var _root: Control
+var _power_bar: Control
+var _power := 60.0
+var _wind_box: Control
+var _wind := 0.0
+var _shown_wind := 0.0
+var _banner: Label
+var _banner_tw: Tween
+var _hint: Label
+var _hint_time := 0.0
+var _pause_box: Control
+var _earned := 0.0
+var _earned_goal := 0
+var _arrow: Control
+var _pointer := Vector2.INF
+var _pointer_text := ""
+var _on := false
+var _player: Tank
+var _parts: Control
+var _part_icons: Array[Texture2D] = []
+var _view_note: Control
+var _view_time := 0.0
+var _viewing := false
+var _deck: Control                   # chalna, nishana, rockets
+var _fire_box: Control
+var _look_box: Control
+var _info_time := 0.0                # mission ka naam aur maqsad kitni der dikhna hai
+var aiming := false                  # ungli se nishana lag raha hai
+var _advance: Control
+var _counts := []
+var _repairs := 0
+var _hp_full := true
+var _ammo := 0
+var _box: Control                    # nateeja, revive waghera
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	UI.safe(_root)
+	_make_top()
+	_make_controls()
+	_make_pointer()
+	_make_texts()
+
+
+func setup(player: Tank, t: Terrain) -> void:
+	_player = player
+	player_bar.tank = player
+	player_bar.title = Game.TANKS[player.skin].name
+	player_bar.portrait = load("res://assets/portraits/%s.png" % Game.TANKS[player.skin].id)
+	player.hurt.connect(player_bar.hit)
+	map.player = player
+	map.watch(t)
+	_counts = [-1, 0, 0]
+	var r: Array = TankArt.PARTS[Game.TANKS[player.skin].id]["rocket"]
+	ammo_buttons[0].icon = UI.piece(load("res://assets/tanks/%s.png" % Game.TANKS[player.skin].id), r)
+
+
+## Naye marhale ke dushman: har ek ka apna bar
+func set_foes(foes: Array[Node2D]) -> void:
+	for b in foe_bars:
+		b.queue_free()
+	foe_bars.clear()
+	map.foes = foes
+	map.set_area(get_parent().stage, 2600.0)
+	for i in foes.size():
+		var f := foes[i]
+		var b := HealthBar.new()
+		b.mirrored = true
+		UI.place(_root, b, Vector2(-390, 12 + i * 80), Vector2(376, 74), 1, 0)
+		b.tank = f
+		if f is Tank:
+			b.title = f.foe_name
+			b.portrait = load("res://assets/portraits/%s.png" % Game.TANKS[f.skin].id)
+		else:
+			b.title = f.data.name
+			b.portrait = load("res://assets/icons/base.png")
+		f.hurt.connect(b.hit)
+		foe_bars.append(b)
+	var y := 94.0 + (foes.size() - 1) * 80.0
+	for c: Control in [labels.coin_box, labels.pause]:
+		c.offset_bottom += y - c.offset_top
+		c.offset_top = y
+	_info_time = 9.0
+	labels.goal.text = "STAGE %d / %d   %s" % [get_parent().stage + 1, get_parent().stages.size(),
+		"DESTROY THE BASE" if foes[0] is EnemyBase else ("DESTROY THE ENEMY TANK" if foes.size() == 1 else "DESTROY BOTH TANKS")]
+
+
+func _process(delta: float) -> void:
+	_shown_wind = lerpf(_shown_wind, _wind, 1.0 - exp(-4.0 * delta))
+	_wind_box.queue_redraw()
+	_earned = lerpf(_earned, _earned_goal, 1.0 - exp(-7.0 * delta))
+	labels.earned.text = "+%d" % roundi(_earned)
+	_hint_time -= delta
+	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if _hint_time > 0.0 else 0.0, delta * 5.0)
+	_arrow.queue_redraw()
+	_parts.queue_redraw()
+	_fade_groups(delta)
+	if _advance.visible:
+		_advance.queue_redraw()
+
+
+# ------------------------------------------------------------- upar
+func _make_top() -> void:
+	player_bar = HealthBar.new()
+	player_bar.show_fuel = true
+	UI.place(_root, player_bar, Vector2(14, 12), Vector2(376, 92), 0, 0)
+	# parts ki halat: engine, pahiye, barrel, turret, body
+	_parts = Control.new()
+	_parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, _parts, Vector2(20, 110), Vector2(230, 38), 0, 0)
+	for slot: Dictionary in Game.SLOTS:
+		_part_icons.append(load("res://assets/icons/%s.png" % slot.icon))
+	_parts.draw.connect(_draw_parts)
+	map = MiniMap.new()
+	UI.place(_root, map, Vector2(-206, 12), Vector2(412, 56), 0.5, 0)
+	# hawa
+	var w := UI.panel(UI.PANEL, 10)
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, w, Vector2(-130, 74), Vector2(260, 34), 0.5, 0)
+	var t := UI.label("WIND", 17, UI.SOFT)
+	t.position = Vector2(12, 4)
+	w.add_child(t)
+	labels.wind = UI.label("0", 19)
+	labels.wind.position = Vector2(212, 3)
+	labels.wind.size = Vector2(38, 26)
+	labels.wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	w.add_child(labels.wind)
+	_wind_box = Control.new()
+	_wind_box.position = Vector2(134, 17)
+	_wind_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(_wind_box)
+	_wind_box.draw.connect(_draw_wind)
+	labels.goal = UI.center(UI.outline(UI.label("", 18, UI.YELLOW), 8))
+	UI.place(_root, labels.goal, Vector2(-300, 110), Vector2(600, 26), 0.5, 0)
+	# is jang ki kamai + pause
+	var c := UI.panel(UI.PANEL, 21)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, c, Vector2(-222, 94), Vector2(136, 44), 1, 0)
+	labels.coin_box = c
+	var ic := UI.image("res://assets/icons/coin.png", Vector2(34, 34))
+	ic.position = Vector2(6, 5)
+	c.add_child(ic)
+	labels.earned = UI.label("+0", 24, UI.YELLOW)
+	labels.earned.position = Vector2(48, 5)
+	c.add_child(labels.earned)
+	var p := TouchBtn.new("pause")
+	UI.place(_root, p, Vector2(-78, 94), Vector2(62, 62), 1, 0)
+	p.down.connect(toggle_pause)
+	labels.pause = p
+	labels.level = UI.outline(UI.label("", 18, CREAM), 8)
+	UI.place(_root, labels.level, Vector2(22, 214), Vector2(360, 26), 0, 0)
+
+
+## Hara = theek, pila = zakhmi, laal = toota hua
+func _draw_parts() -> void:
+	if not is_instance_valid(_player):
+		return
+	var s := _player.hurts.summary()
+	var i := 0
+	for slot: Dictionary in Game.SLOTS:
+		var bad: float = clampf(s[slot.id], 0.0, 1.0)
+		var r := Rect2(i * 45.0, 0, 38, 38)
+		var col := HealthBar.health_color(1.0 - bad)
+		if bad >= 0.99:
+			col = Color("8a2a1e").lerp(Color("ff5a3c"), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01))
+		_parts.draw_style_box(UI.box(Color(0.05, 0.06, 0.06, 0.8), 9), r)
+		_parts.draw_rect(Rect2(r.position + Vector2(4, 32), Vector2(30, 3)), Color(0, 0, 0, 0.6))
+		_parts.draw_rect(Rect2(r.position + Vector2(4, 32), Vector2(30 * (1.0 - bad), 3)), col)
+		_parts.draw_texture_rect(_part_icons[i], Rect2(r.position + Vector2(7, 4), Vector2(24, 24)), false, col.lightened(0.15))
+		i += 1
+
+
+func _draw_wind() -> void:
+	_wind_box.draw_line(Vector2(-66, 0), Vector2(66, 0), Color(0, 0, 0, 0.55), 9.0)
+	var x := _shown_wind / 100.0 * 56.0
+	_wind_box.draw_line(Vector2.ZERO, Vector2(x, 0), Color("8fd0dc"), 7.0)
+	if absf(x) > 3.0:
+		var d := signf(x)
+		var k := Color("8fd0dc")
+		_wind_box.draw_primitive(PackedVector2Array([Vector2(x, -9), Vector2(x + 11 * d, 0), Vector2(x, 9)]), PackedColorArray([k, k, k]), PackedVector2Array())
+	_wind_box.draw_line(Vector2(0, -7), Vector2(0, 7), CREAM, 2.0)
+
+
+func set_wind(w: float) -> void:
+	_wind = w
+	labels.wind.text = str(roundi(absf(w)))
+
+
+func earned(total: int) -> void:
+	_earned_goal = total
+
+
+# ------------------------------------------------------------- neeche ke buttons
+func _btn(where: Control, icon: String, pos: Vector2, size: float, ax: float, ay: float, skin := "round") -> TouchBtn:
+	var b := TouchBtn.new(icon, skin)
+	UI.place(where, b, pos, Vector2(size, size), ax, ay)
+	return b
+
+
+func _hold(where: Control, icon: String, action: String, pos: Vector2, size: float, ax: float, ay: float) -> TouchBtn:
+	var b := _btn(where, icon, pos, size, ax, ay)
+	b.down.connect(func() -> void: held[action] = true)
+	b.up.connect(func() -> void: held[action] = false)
+	controls.append(b)
+	return b
+
+
+## Sab controls neeche ki ek patli line mein (sirf zameen ke upar), taake maidan saaf nazar aaye.
+## Rocket hawa mein ho ya dushman ki bari ho to poori line ghayab ho jati hai.
+func _make_controls() -> void:
+	_deck = _group()
+	_fire_box = _group()
+	_look_box = _group()
+	# baayan angutha: chalna
+	_hold(_deck, "left", "left", Vector2(14, -104), 92, 0, 1)
+	_hold(_deck, "right", "right", Vector2(114, -104), 92, 0, 1)
+	# beech: nishana aur power (bareek)
+	var p := UI.panel(Color(0.06, 0.075, 0.08, 0.72), 14)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_deck, p, Vector2(-344, -82), Vector2(400, 70), 0.5, 1)
+	_hold(_deck, "barrel_down", "down", Vector2(-341, -80), 66, 0.5, 1)
+	_hold(_deck, "barrel_up", "up", Vector2(-273, -80), 66, 0.5, 1)
+	labels.angle = UI.center(UI.label("25", 27))
+	labels.angle.position = Vector2(138, 3)
+	labels.angle.size = Vector2(60, 36)
+	p.add_child(labels.angle)
+	var a := UI.center(UI.label("ANGLE", 14, UI.SOFT))
+	p.add_child(a)
+	a.position = Vector2(138, 42)
+	a.size = Vector2(60, 20)
+	labels.power = UI.center(UI.label("60", 27, UI.YELLOW))
+	labels.power.position = Vector2(200, 0)
+	labels.power.size = Vector2(62, 32)
+	p.add_child(labels.power)
+	_power_bar = Control.new()
+	_power_bar.position = Vector2(198, 34)
+	_power_bar.size = Vector2(66, 12)
+	_power_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(_power_bar)
+	_power_bar.draw.connect(func() -> void:
+		_power_bar.draw_rect(Rect2(0, 0, 66, 12), Color("0d100b"))
+		for i in 10:
+			var k := i / 10.0
+			_power_bar.draw_rect(Rect2(2 + i * 6.3, 2, 5.0, 8), Color("f2d25c").lerp(Color("e5452d"), k) if _power / 100.0 > k + 0.001 else Color("2b3026")))
+	var q := UI.center(UI.label("POWER", 14, UI.SOFT))
+	p.add_child(q)
+	q.position = Vector2(200, 47)
+	q.size = Vector2(62, 20)
+	_hold(_deck, "minus", "less", Vector2(-80, -80), 66, 0.5, 1)
+	_hold(_deck, "plus", "more", Vector2(-12, -80), 66, 0.5, 1)
+	# daayan angutha: FIRE, us ke barabar rockets aur repair
+	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136), 126, 1, 1, "round_red")
+	fire_button.down.connect(func() -> void: fire_pressed.emit())
+	for i in 3:
+		var b := _btn(_deck, ["ammo_shell", "ammo_heavy", "ammo_air"][i], Vector2(-436 + i * 73, -80), 66, 1, 1)
+		b.grow = 4.0
+		b.down.connect(func() -> void: ammo_pressed.emit(i))
+		ammo_buttons.append(b)
+	repair_button = _btn(_deck, "repair", Vector2(-217, -80), 66, 1, 1)
+	repair_button.grow = 4.0
+	repair_button.down.connect(func() -> void: repair_pressed.emit())
+	# zoom: sirf dekhne ke liye, upar kone mein
+	var zi := _btn(_look_box, "zoom_in", Vector2(16, 156), 56, 0, 0)
+	zi.down.connect(func() -> void: zoom_pressed.emit(1))
+	var zo := _btn(_look_box, "zoom_out", Vector2(78, 156), 56, 0, 0)
+	zo.down.connect(func() -> void: zoom_pressed.emit(-1))
+	controls.append_array([zi, zo])
+	_hold(_look_box, "eye", "look", Vector2(140, 156), 56, 0, 0)
+	for b: TouchBtn in _look_box.get_children():
+		b.grow = 3.0
+	_view_note = UI.panel(Color(0.05, 0.16, 0.22, 0.85), 14)
+	_view_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, _view_note, Vector2(-250, -58), Vector2(500, 44), 0.5, 1)
+	var n := UI.center(UI.label("VIEW MODE   Drag to look around, tap the blue button to aim", 19, Color("bfeaff")))
+	_view_note.add_child(n)
+	UI.full(n)
+	_view_note.modulate.a = 0.0
+
+
+## Buttons ka gucchha jo ek sath ghayab / zahir hota hai
+func _group() -> Control:
+	var g := Control.new()
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(g)
+	UI.full(g)
+	g.modulate.a = 0.0
+	return g
+
+
+func _fade_groups(delta: float) -> void:
+	_view_time -= delta
+	var deck := 1.0 if _on and not _viewing else 0.0
+	if deck > 0.0 and aiming:                 # ungli se nishana lagate waqt buttons halke
+		deck = 0.3
+	var speed := delta * 6.0
+	for pair: Array in [[_deck, deck], [_fire_box, 1.0 if _on else 0.0], [_look_box, 0.9 if _on else 0.0]]:
+		var g: Control = pair[0]
+		g.modulate.a = move_toward(g.modulate.a, pair[1], speed)
+		g.visible = g.modulate.a > 0.01
+	_view_note.modulate.a = move_toward(_view_note.modulate.a, 1.0 if _viewing and _view_time > 0.0 else 0.0, speed)
+	_info_time -= delta
+	labels.goal.modulate.a = move_toward(labels.goal.modulate.a, 1.0 if _info_time > 0.0 else 0.0, delta * 2.0)
+	labels.level.modulate.a = labels.goal.modulate.a
+
+
+## Zoom ya ghoomna: FIRE ki jagah neela nishane wala button, line ghayab
+func view_mode(on: bool) -> void:
+	if on and not _viewing:
+		_view_time = 3.0
+	_viewing = on
+	fire_button.set_skin("round_blue" if on else "round_red")
+	fire_button.set_icon("crosshair" if on else "fire")
+	fire_button.refresh()
+
+
+func release_all() -> void:
+	held.clear()
+	for b in controls:
+		b.release()
+	held.clear()
+
+
+func show_ammo(selected: int, counts: Array, repairs: int, hp_full: bool) -> void:
+	_ammo = selected
+	_counts = counts
+	_repairs = repairs
+	_hp_full = hp_full
+	for i in 3:
+		var b := ammo_buttons[i]
+		b.badge = "" if counts[i] < 0 else str(counts[i])
+		b.selected = i == selected and _on
+		b.disabled = not _on or counts[i] == 0
+		b.refresh()
+	repair_button.badge = str(repairs)
+	repair_button.disabled = not _on or repairs == 0 or hp_full
+	repair_button.refresh()
+
+
+func show_aim(elev: float, power: float) -> void:
+	labels.angle.text = "%d°" % roundi(elev)
+	labels.power.text = str(roundi(power))
+	_power = power
+	_power_bar.queue_redraw()
+
+
+func enable(on: bool) -> void:
+	_on = on
+	if not on:
+		release_all()
+		view_mode(false)
+	for b in controls:
+		b.disabled = not on
+		b.refresh()
+	fire_button.disabled = not on
+	fire_button.refresh()
+	if not _counts.is_empty():
+		show_ammo(_ammo, _counts, _repairs, _hp_full)
+
+
+# ------------------------------------------------------------- dushman kis taraf hai
+func _make_pointer() -> void:
+	_arrow = Control.new()
+	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_arrow)
+	UI.full(_arrow)
+	_arrow.draw.connect(func() -> void:
+		if _pointer == Vector2.INF:
+			return
+		var s := _arrow.size
+		var right := _pointer.x > s.x * 0.5
+		var x := s.x - 34.0 if right else 34.0
+		var y := clampf(_pointer.y, 250.0, s.y - 190.0)
+		var d := 1.0 if right else -1.0
+		var bob := sin(Time.get_ticks_msec() * 0.006) * 4.0
+		var c := Color("ff9b52")
+		_arrow.draw_primitive(PackedVector2Array([Vector2(x + bob * d, y - 15), Vector2(x + 20 * d + bob * d, y), Vector2(x + bob * d, y + 15)]),
+			PackedColorArray([c, c, c]), PackedVector2Array())
+		var w := UI.F8.get_string_size(_pointer_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var tx := x - w - 12.0 if right else x + 14.0
+		_arrow.draw_string_outline(UI.F8, Vector2(tx, y + 8), _pointer_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color("12150f"))
+		_arrow.draw_string(UI.F8, Vector2(tx, y + 8), _pointer_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, c))
+
+
+## Dushman screen se bahar ho to teer aur fasla
+func point_to(screen_pos: Vector2, meters: int) -> void:
+	if screen_pos.x > 0.0 and screen_pos.x < _root.get_viewport_rect().size.x:
+		_pointer = Vector2.INF
+	else:
+		_pointer = screen_pos
+		_pointer_text = "%d m" % meters
+
+
+func no_pointer() -> void:
+	_pointer = Vector2.INF
+
+
+# ------------------------------------------------------------- likhai
+func _make_texts() -> void:
+	_banner = UI.center(UI.outline(UI.label("", 58), 18))
+	UI.place(_root, _banner, Vector2(-500, 160), Vector2(1000, 84), 0.5, 0)
+	_banner.pivot_offset = Vector2(500, 42)
+	_banner.modulate.a = 0.0
+	_hint = UI.center(UI.outline(UI.label("", 25, Color("ffd9a8"))))
+	UI.place(_root, _hint, Vector2(-450, -148), Vector2(900, 36), 0.5, 1)
+	_hint.modulate.a = 0.0
+	# "aage barho" ke teer
+	_advance = Control.new()
+	_advance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, _advance, Vector2(-200, 170), Vector2(400, 120), 0.5, 0)
+	_advance.visible = false
+	_advance.draw.connect(func() -> void:
+		var t := Time.get_ticks_msec() * 0.004
+		_advance.draw_string_outline(UI.F8, Vector2(0, 40), "ADVANCE", HORIZONTAL_ALIGNMENT_CENTER, 400, 46, 14, Color("11150f"))
+		_advance.draw_string(UI.F8, Vector2(0, 40), "ADVANCE", HORIZONTAL_ALIGNMENT_CENTER, 400, 46, UI.YELLOW)
+		for i in 5:
+			var a := 0.25 + 0.75 * maxf(0.0, sin(t - i * 0.7))
+			var x := 90.0 + i * 46.0
+			var pts := PackedVector2Array([Vector2(x, 62), Vector2(x + 22, 84), Vector2(x, 106)])
+			_advance.draw_polyline(pts, Color("11150f"), 16.0)
+			_advance.draw_polyline(pts, Color(UI.YELLOW, a), 9.0))
+
+
+func advance(on: bool) -> void:
+	_advance.visible = on
+
+
+func banner(text: String, color := CREAM) -> void:
+	_banner.text = text
+	_banner.add_theme_color_override("font_color", color)
+	_banner.scale = Vector2.ONE * 1.5
+	_banner.modulate.a = 0.0
+	if _banner_tw:
+		_banner_tw.kill()
+	_banner_tw = create_tween()
+	_banner_tw.tween_property(_banner, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tw.parallel().tween_property(_banner, "modulate:a", 1.0, 0.15)
+	_banner_tw.tween_interval(1.0)
+	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.3)
+
+
+func hint(text: String, seconds := 1.6) -> void:
+	_hint.text = text
+	_hint_time = seconds
+
+
+## Shuru mein: mission ka naam aur maqsad
+func mission_card(level: int, place_name: String, goals: Array) -> void:
+	var p := UI.frame()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := 116.0 + goals.size() * 38.0
+	UI.place(_root, p, Vector2(-250, -h * 0.5 - 40), Vector2(500, h), 0.5, 0.5)
+	p.pivot_offset = Vector2(250, h * 0.5)
+	var t := UI.center(UI.label("MISSION %d" % level, 46, UI.YELLOW))
+	p.add_child(t)
+	t.position = Vector2(0, 10)
+	t.size = Vector2(500, 50)
+	var s := UI.center(UI.label(place_name, 21, UI.SOFT))
+	p.add_child(s)
+	s.position = Vector2(0, 58)
+	s.size = Vector2(500, 28)
+	for i in goals.size():
+		var g := UI.center(UI.label(goals[i], 25))
+		p.add_child(g)
+		g.position = Vector2(0, 94 + i * 38)
+		g.size = Vector2(500, 34)
+	p.scale = Vector2(0.6, 0.0)
+	Sfx.ui("ui_go", -6.0)
+	var tw := p.create_tween()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.2)
+	tw.tween_property(p, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(p.queue_free)
+
+
+# ------------------------------------------------------------- PAUSE
+func toggle_pause() -> void:
+	if _pause_box == null and get_tree().paused:
+		return
+	paused = not paused
+	get_tree().paused = paused
+	if not paused:
+		_pause_box.queue_free()
+		_pause_box = null
+		return
+	release_all()
+	_pause_box = _overlay(Vector2(440, 440))
+	var box: Control = _pause_box.get_node("Box")
+	_title(box, "PAUSED", 46, UI.YELLOW, 14)
+	_big(box, "RESUME", "orange", 84, toggle_pause)
+	_big(box, "RESTART MISSION", "green", 168, func() -> void: _leave("again"))
+	_big(box, _sound_text(), "steel", 252, _toggle_sound).name = "Sound"
+	_big(box, "MAIN MENU", "steel", 336, func() -> void: _leave("menu"))
+
+
+func _sound_text() -> String:
+	return "SOUND: " + ("ON" if Game.settings.sfx > 0.01 else "OFF")
+
+
+## Ruki hui game mein main.gd so raha hota hai, isliye Esc / back button yahan suna jata hai
+func _unhandled_key_input(event: InputEvent) -> void:
+	if paused and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE, KEY_P]:
+		get_viewport().set_input_as_handled()
+		toggle_pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and paused:
+		toggle_pause.call_deferred()
+
+
+func _toggle_sound() -> void:
+	Game.settings.sfx = 0.0 if Game.settings.sfx > 0.01 else 1.0
+	Game.settings.amb = 0.0 if Game.settings.sfx < 0.01 else 0.8
+	Game.apply_settings()
+	Game.save_game()
+	(_pause_box.get_node("Box/Sound") as Button).text = _sound_text()
+
+
+func _leave(where: String) -> void:
+	paused = false
+	get_tree().paused = false
+	go.emit(where)
+
+
+func _overlay(size: Vector2) -> Control:
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.03, 0.66)
+	add_child(dim)
+	UI.full(dim)
+	var p := UI.frame()
+	p.name = "Box"
+	UI.place(dim, p, -size * 0.5, size, 0.5, 0.5)
+	p.pivot_offset = size * 0.5
+	p.scale = Vector2.ONE * 0.8
+	p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return dim
+
+
+func _wide(box: Control) -> float:
+	return box.offset_right - box.offset_left
+
+
+func _title(box: Control, text: String, size: int, color: Color, y: float) -> Label:
+	var t := UI.center(UI.label(text, size, color))
+	box.add_child(t)
+	t.position = Vector2(0, y)
+	t.size = Vector2(_wide(box), size + 14)
+	return t
+
+
+func _big(box: Control, text: String, kind: String, y: float, f: Callable, icon := "") -> Button:
+	var b := UI.button(text, 28, kind, f)
+	if icon != "":
+		UI.with_icon(b, icon, 40)
+	box.add_child(b)
+	b.position = Vector2(44, y)
+	b.size = Vector2(_wide(box) - 88, 74)
+	return b
+
+
+# ------------------------------------------------------------- REVIVE
+## Tank tabah: "ad", "gems" ya "no". main.gd isi ka intezar karta hai
+func offer_revive(can_ad: bool, can_more: bool) -> String:
+	if not can_more:
+		return "no"
+	var dim := _overlay(Vector2(560, 430 if can_ad else 346))
+	_box = dim
+	var box: Control = dim.get_node("Box")
+	_title(box, "TANK DESTROYED!", 50, Color("ff7a5c"), 14)
+	_title(box, "Call a cargo plane to drop a new tank", 22, UI.SOFT, 72)
+	var y := 118.0
+	if can_ad:
+		_big(box, "WATCH AD: REVIVE FREE", "green", y, func() -> void: _revive_choice.emit("ad"), "ad")
+		y += 84.0
+	_big(box, "5   REVIVE", "blue", y, func() -> void: _revive_choice.emit("gems"), "diamond")
+	y += 84.0
+	_big(box, "GIVE UP", "steel", y, func() -> void: _revive_choice.emit("no"))
+	var l := _title(box, "You have %d diamonds" % Game.diamonds, 18, UI.SOFT, y + 82)
+	l.add_theme_font_override("font", UI.F6)
+	var what: String = await _revive_choice
+	dim.queue_free()
+	return what
+
+
+# ------------------------------------------------------------- NATEEJA
+func show_end(won: bool, stars: int, coins: int, gems: int) -> void:
+	enable(false)
+	no_pointer()
+	var dim := _overlay(Vector2(600, 500))
+	dim.color = Color(0.02, 0.03, 0.03, 0.5)
+	var box: Control = dim.get_node("Box")
+	_title(box, "MISSION COMPLETE!" if won else "MISSION FAILED", 54, UI.YELLOW if won else Color("ff8a70"), 12)
+	for i in 3:
+		var lit := i < stars
+		var s := UI.image("res://assets/icons/%s.png" % ("star" if lit else "star_off"), Vector2(92, 92))
+		s.position = Vector2(146 + i * 108, 88 - (12 if i == 1 else 0))
+		s.pivot_offset = Vector2(46, 46)
+		box.add_child(s)
+		if lit:
+			s.scale = Vector2.ZERO
+			var tw := s.create_tween()
+			tw.tween_interval(0.35 + i * 0.32)
+			tw.tween_property(s, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_callback(func() -> void: Sfx.ui("coin", -2.0, 1.0 + i * 0.12))
+	_prize(box, "coin", coins, Vector2(200 if gems <= 0 else 100, 200), 0.6)
+	if gems > 0:
+		_prize(box, "diamond", gems, Vector2(320, 200), 1.3)
+	_big(box, "NEXT MISSION" if won else "TRY AGAIN", "orange", 292, func() -> void: go.emit("next" if won else "again"))
+	var half := (_wide(box) - 100.0) * 0.5
+	var g := _big(box, "GARAGE", "green", 378, func() -> void: go.emit("garage"), "garage")
+	g.size.x = half
+	var m := _big(box, "MENU", "steel", 378, func() -> void: go.emit("menu"), "home")
+	m.position.x = 56 + half
+	m.size.x = half
+	_title(box, "You have  %d coins,  %d diamonds" % [Game.coins, Game.diamonds], 19, UI.SOFT, 460)
+
+
+func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float) -> void:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", UI.skin("card", 18))
+	box.add_child(p)
+	p.position = pos
+	p.size = Vector2(200 if icon == "coin" else 170, 74)
+	var ic := UI.image("res://assets/icons/%s.png" % icon, Vector2(52, 52))
+	ic.position = Vector2(12, 11)
+	p.add_child(ic)
+	var l := UI.label("+0", 36)
+	l.position = Vector2(76, 13)
+	p.add_child(l)
+	if amount <= 0:
+		return
+	var state := [0]
+	var tw := p.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_method(func(v: float) -> void:
+		var n := roundi(v)
+		if n != state[0]:
+			if icon == "coin" and n / 12 != int(state[0]) / 12:
+				Sfx.ui("coin_tick", -8.0, randf_range(0.95, 1.1))
+			state[0] = n
+			l.text = "+%d" % n, 0.0, float(amount), 0.9 if icon == "coin" else 0.3)
+	if icon == "diamond":
+		tw.tween_callback(func() -> void: Sfx.ui("diamond", -3.0))
+
+
+## Mission ke baad: coins dugne karne ka ad (rewarded interstitial). Google ka qaida: pehle batana aur mana karne ka mauqa dena
+func offer_double(coins: int) -> bool:
+	var dim := _overlay(Vector2(540, 330))
+	var box: Control = dim.get_node("Box")
+	_title(box, "MISSION COMPLETE!", 44, UI.YELLOW, 14)
+	_title(box, "Watch a short ad to get %d extra coins" % coins, 24, CREAM, 76)
+	var wait_label := _title(box, "", 20, UI.SOFT, 112)
+	var result := {"go": true, "done": false}
+	_big(box, "WATCH AD:  +%d" % coins, "green", 152, func() -> void: result.done = true, "ad")
+	_big(box, "NO THANKS", "steel", 236, func() -> void:
+		result.go = false
+		result.done = true)
+	var left := 5.0
+	while not result.done and left > 0.0:
+		wait_label.text = "Ad starts in %d" % ceili(left)
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	dim.queue_free()
+	return result.go

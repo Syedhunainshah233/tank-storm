@@ -1,0 +1,283 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tank.gd" id="tank"]
+[ext_resource type="Script" path="res://scripts/tracks.gd" id="tracks"]
+[ext_resource type="Texture2D" path="res://assets/tanks/ranger.png" id="atlas"]
+
+[node name="Tank" type="Node2D"]
+script = ExtResource("tank")
+
+[node name="Rig" type="Node2D" parent="."]
+scale = Vector2(0.17, 0.17)
+
+[node name="Chassis" type="Sprite2D" parent="Rig"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-400, -208)
+region_enabled = true
+region_rect = Rect2(8, 267, 796, 136)
+
+[node name="Tracks" type="Node2D" parent="Rig"]
+position = Vector2(0, 0)
+script = ExtResource("tracks")
+
+[node name="Wheels" type="Node2D" parent="Rig"]
+position = Vector2(0, 0)
+
+[node name="Wheel1" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(-256, -80)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-60, -60)
+region_enabled = true
+region_rect = Rect2(1280, 267, 120, 120)
+
+[node name="Wheel2" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(-128, -80)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-60, -60)
+region_enabled = true
+region_rect = Rect2(1280, 267, 120, 120)
+
+[node name="Wheel3" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(0, -80)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-60, -60)
+region_enabled = true
+region_rect = Rect2(1280, 267, 120, 120)
+
+[node name="Wheel4" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(128, -80)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-60, -60)
+region_enabled = true
+region_rect = Rect2(1280, 267, 120, 120)
+
+[node name="Wheel5" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(256, -80)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-60, -60)
+region_enabled = true
+region_rect = Rect2(1280, 267, 120, 120)
+
+[node name="Sprocket" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(-372, -136)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-52, -52)
+region_enabled = true
+region_rect = Rect2(958, 411, 104, 104)
+
+[node name="Idler" type="Sprite2D" parent="Rig/Wheels"]
+position = Vector2(372, -132)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-44, -44)
+region_enabled = true
+region_rect = Rect2(1662, 535, 88, 88)
+
+[node name="Body" type="Node2D" parent="Rig"]
+position = Vector2(0, -160)
+
+[node name="TurretPivot" type="Node2D" parent="Rig/Body"]
+position = Vector2(-40, -120)
+
+[node name="Antenna" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(-144, -116)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-11, -245)
+region_enabled = true
+region_rect = Rect2(8, 8, 22, 251)
+
+[node name="Basket" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-297, -123)
+region_enabled = true
+region_rect = Rect2(708, 411, 102, 108)
+
+[node name="GunPivot" type="Node2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(140, -64)
+
+[node name="Barrel" type="Sprite2D" parent="Rig/Body/TurretPivot/GunPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-23, -29)
+region_enabled = true
+region_rect = Rect2(8, 988, 488, 58)
+
+[node name="Muzzle" type="Marker2D" parent="Rig/Body/TurretPivot/GunPivot/Barrel"]
+position = Vector2(462, 0)
+
+[node name="Mantlet" type="Sprite2D" parent="Rig/Body/TurretPivot/GunPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-56, -54)
+region_enabled = true
+region_rect = Rect2(818, 411, 132, 108)
+
+[node name="Cupola" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-135, -188)
+region_enabled = true
+region_rect = Rect2(1268, 902, 126, 63)
+
+[node name="Scope" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(37, -151)
+region_enabled = true
+region_rect = Rect2(1726, 988, 42, 28)
+
+[node name="Turret" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-232, -136)
+region_enabled = true
+region_rect = Rect2(1091, 8, 420, 147)
+
+[node name="Top" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+visible = false
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-134, -255)
+region_enabled = true
+region_rect = Rect2(356, 729, 209, 79)
+
+[node name="Dish" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+visible = false
+position = Vector2(8, -200)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-63, -51)
+region_enabled = true
+region_rect = Rect2(1147, 988, 126, 48)
+
+[node name="Launch" type="Sprite2D" parent="Rig/Body/TurretPivot"]
+position = Vector2(0, 0)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-115, -79)
+region_enabled = true
+region_rect = Rect2(1281, 988, 87, 39)
+
+[node name="MudR" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-464, -60)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-49, -7)
+region_enabled = true
+region_rect = Rect2(1204, 902, 56, 66)
+
+[node name="Hull" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(0, 160)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-475, -287)
+region_enabled = true
+region_rect = Rect2(704, 535, 950, 90)
+
+[node name="MudF" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(420, -60)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-7, -7)
+region_enabled = true
+region_rect = Rect2(1102, 902, 94, 70)
+
+[node name="Engine" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-360, -124)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-138, 13)
+region_enabled = true
+region_rect = Rect2(1461, 988, 81, 32)
+
+[node name="Box" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(0, 160)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-143, -289)
+region_enabled = true
+region_rect = Rect2(1036, 988, 103, 48)
+
+[node name="Spade" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(0, 160)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-18, -246)
+region_enabled = true
+region_rect = Rect2(1550, 988, 168, 28)
+
+[node name="Headlight" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(0, 160)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(329, -261)
+region_enabled = true
+region_rect = Rect2(1406, 988, 47, 32)
+
+[node name="Skirt1" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-392, -34)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(573, 729, 166, 78)
+
+[node name="Skirt2" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-228, -34)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(747, 729, 166, 78)
+
+[node name="Skirt3" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-64, -34)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(921, 729, 166, 78)
+
+[node name="Skirt4" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(100, -34)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(1095, 729, 166, 78)
+
+[node name="Skirt5" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(264, -34)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(1269, 729, 166, 78)
+
+[node name="Nose" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(200, -116)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(82, 26)
+region_enabled = true
+region_rect = Rect2(1376, 988, 22, 38)
+
+[node name="Exhaust" type="Marker2D" parent="Rig/Body"]
+position = Vector2(-490, -96)

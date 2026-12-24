@@ -1,0 +1,7 @@
+.godot/
+/android/
+/build/
+/test/
+*.log
+shots/
+*.jks
