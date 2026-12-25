@@ -15,32 +15,32 @@ const TANKS := [
 	{"id": "ranger", "name": "RANGER", "about": "Reliable all-rounder", "best": "barrel",
 		"hp": 100.0, "damage": 1.0, "speed": 1.0, "fuel": 1.0, "price": 0, "gems": 0},
 	{"id": "dune", "name": "DUNE FOX", "about": "Light and very fast", "best": "engine",
-		"hp": 90.0, "damage": 1.0, "speed": 1.45, "fuel": 1.45, "price": 800, "gems": 0},
+		"hp": 90.0, "damage": 1.0, "speed": 1.45, "fuel": 1.45, "price": 120000, "gems": 0},
 	{"id": "frost", "name": "FROSTBITE", "about": "Freezes enemy tracks", "best": "turret",
-		"hp": 118.0, "damage": 1.05, "speed": 1.05, "fuel": 1.15, "price": 1500, "gems": 0},
+		"hp": 118.0, "damage": 1.05, "speed": 1.05, "fuel": 1.15, "price": 200000, "gems": 0},
 	{"id": "iron", "name": "IRONCLAD", "about": "Heavy steel, huge craters", "best": "armor",
-		"hp": 150.0, "damage": 1.12, "speed": 0.78, "fuel": 0.85, "price": 2600, "gems": 0},
+		"hp": 150.0, "damage": 1.12, "speed": 0.78, "fuel": 0.85, "price": 360000, "gems": 0},
 	{"id": "volt", "name": "VOLTAGE", "about": "EMP shells jam enemy aim", "best": "turret",
-		"hp": 132.0, "damage": 1.22, "speed": 1.25, "fuel": 1.25, "price": 0, "gems": 15},
+		"hp": 132.0, "damage": 1.22, "speed": 1.25, "fuel": 1.25, "price": 500000, "gems": 0},
 	{"id": "inferno", "name": "INFERNO", "about": "Burns the enemy every turn", "best": "barrel",
-		"hp": 126.0, "damage": 1.15, "speed": 1.1, "fuel": 1.0, "price": 4000, "gems": 0},
+		"hp": 126.0, "damage": 1.15, "speed": 1.1, "fuel": 1.0, "price": 750000, "gems": 0},
 	{"id": "viper", "name": "VIPER", "about": "Splits into five bomblets", "best": "tracks",
-		"hp": 122.0, "damage": 1.18, "speed": 1.3, "fuel": 1.2, "price": 5500, "gems": 0},
+		"hp": 122.0, "damage": 1.18, "speed": 1.3, "fuel": 1.2, "price": 1000000, "gems": 0},
 	{"id": "titan", "name": "TITAN", "about": "Royal giant, twin rockets", "best": "armor",
-		"hp": 185.0, "damage": 1.25, "speed": 0.7, "fuel": 0.85, "price": 0, "gems": 25},
+		"hp": 185.0, "damage": 1.25, "speed": 0.7, "fuel": 0.85, "price": 1200000, "gems": 0},
 	{"id": "tsunami", "name": "TSUNAMI", "about": "Rocket hunts its target", "best": "engine",
-		"hp": 145.0, "damage": 1.24, "speed": 1.25, "fuel": 1.3, "price": 8000, "gems": 0},
+		"hp": 145.0, "damage": 1.24, "speed": 1.25, "fuel": 1.3, "price": 1600000, "gems": 0},
 	{"id": "phantom", "name": "PHANTOM", "about": "Plasma ignores armour", "best": "barrel",
-		"hp": 155.0, "damage": 1.35, "speed": 1.35, "fuel": 1.35, "price": 0, "gems": 40},
+		"hp": 155.0, "damage": 1.35, "speed": 1.35, "fuel": 1.35, "price": 2000000, "gems": 0},
 ]
 
 ## HAR TANK KA APNA ROCKET.  speed/wind: 1.0 = normal,  glow = rang,  shots = kitne ek sath
 const ROCKETS := {
-	"ranger": {"name": "AP SHELL", "about": "Balanced armour-piercing shell", "damage": 35.0, "radius": 95.0, "crater": 58.0,
-		"speed": 1.0, "wind": 1.0, "size": 1.0, "shots": 1, "glow": "ffb45a", "smoke": "ebe6db", "fx": "fire"},
-	"dune": {"name": "SWIFT ROCKET", "about": "Very fast, wind barely moves it", "damage": 33.0, "radius": 90.0, "crater": 50.0,
-		"speed": 1.18, "wind": 0.25, "size": 0.9, "shots": 1, "glow": "ff8a5a", "smoke": "f0dcb8", "fx": "fire"},
-	"frost": {"name": "CRYO ROCKET", "about": "Freezes tracks for one turn", "damage": 32.0, "radius": 100.0, "crater": 52.0,
+	"ranger": {"name": "AP SHELL", "about": "Breaks armour, next hit +40%", "damage": 35.0, "radius": 95.0, "crater": 58.0,
+		"speed": 1.0, "wind": 1.0, "size": 1.0, "shots": 1, "glow": "ffb45a", "smoke": "ebe6db", "fx": "fire", "power": "crack"},
+	"dune": {"name": "SWIFT ROCKET", "about": "Fastest rocket, cripples the tracks", "damage": 33.0, "radius": 90.0, "crater": 50.0,
+		"speed": 1.18, "wind": 0.25, "size": 0.9, "shots": 1, "glow": "ff8a5a", "smoke": "f0dcb8", "fx": "fire", "power": "cripple"},
+	"frost": {"name": "CRYO ROCKET", "about": "Frozen tank cannot move one turn", "damage": 32.0, "radius": 100.0, "crater": 52.0,
 		"speed": 1.0, "wind": 0.8, "size": 1.0, "shots": 1, "glow": "8fdcff", "smoke": "d6f0ff", "fx": "ice"},
 	"iron": {"name": "BUNKER BUSTER", "about": "Massive blast, giant crater", "damage": 38.0, "radius": 135.0, "crater": 96.0,
 		"speed": 0.95, "wind": 0.7, "size": 1.3, "shots": 1, "glow": "ff9a3c", "smoke": "bdb7ab", "fx": "fire"},
@@ -71,37 +71,37 @@ const SLOTS := [
 	{"id": "armor", "name": "BODY", "icon": "armor", "gain": {"hp": 0.08, "block": 0.03},
 		"parts": ["Stock Skirts", "Steel Plates", "Reactive Bricks", "Slat Cage", "Composite", "Nano Armour"]},
 ]
-const PART_COINS := [0, 150, 350, 700, 1200, 0]
-const PART_GEMS := [0, 0, 0, 0, 0, 3]
+const PART_COINS := [0, 10000, 25000, 50000, 100000, 200000]
+const PART_GEMS := [0, 0, 0, 0, 0, 0]
 
 const MAPS := [
 	{"id": "valley", "name": "GREEN VALLEY", "amb": "amb_birds", "weather": "", "wind": 55.0, "ground": "7d7a4b",
-		"soil": ["6d472a", "9a683d", "6e4830", "2f211b"], "grass": ["7f9f42", "a9c25a", "5d7a33"], "blades": true,
+		"soil": ["5a4630", "7d6246", "58432f", "261d17"], "grass": ["5d6f36", "7d8b4a", "47562c"], "blades": true,
 		"burn": ["43301f", "36271c", "7d5434"], "dust": "bd9160", "tint": "ffffff",
 		"props": ["tree", "tree", "pine", "bush", "bush", "rock", "barrel"], "night": false},
 	{"id": "desert", "name": "BURNING DUNES", "amb": "amb_wind", "weather": "sand", "wind": 80.0, "ground": "cf9250",
-		"soil": ["b9803f", "d3a05c", "a86d3c", "4d2f1c"], "grass": ["e3b566", "f3d38c", "cf9a4f"], "blades": false,
+		"soil": ["a07a4e", "bd9562", "8f6a43", "43301f"], "grass": ["c9a468", "dcbb82", "b08a52"], "blades": false,
 		"burn": ["6b472a", "543720", "a8733f"], "dust": "e0b577", "tint": "fff8ec",
 		"props": ["cactus", "cactus", "rock_desert", "rock_desert", "bush", "sandbags", "barrel"], "night": false},
 	{"id": "snow", "name": "FROZEN PASS", "amb": "amb_wind", "weather": "snow", "wind": 65.0, "ground": "9db3bf",
-		"soil": ["6d5a50", "8b7467", "5f4c43", "2b2322"], "grass": ["dfeaf0", "ffffff", "b4c7d2"], "blades": false,
+		"soil": ["5f564f", "7a7068", "544b45", "272322"], "grass": ["dfeaf0", "ffffff", "b4c7d2"], "blades": false,
 		"burn": ["5b5552", "4a4341", "7a675c"], "dust": "e4edf2", "tint": "f2f7ff",
 		"props": ["pine_snow", "pine_snow", "pine_snow", "rock_snow", "rock_snow", "sandbags", "barrel"], "night": false},
 	{"id": "night", "name": "MIDNIGHT RUINS", "amb": "amb_night", "weather": "embers", "wind": 60.0, "ground": "241f33",
-		"soil": ["5b4238", "74533f", "4c352e", "1d1518"], "grass": ["5f7a45", "86a159", "42572f"], "blades": true,
-		"burn": ["33261f", "281d19", "5d4231"], "dust": "9c8068", "tint": "a9b2de",
+		"soil": ["4e423a", "655448", "42372f", "1b1717"], "grass": ["52663f", "73864f", "3b4a2c"], "blades": true,
+		"burn": ["33261f", "281d19", "5d4231"], "dust": "9c8068", "tint": "cbd2f0",
 		"props": ["dead_tree", "dead_tree", "pine", "rock", "bush", "sandbags", "barrel"], "night": true},
 	{"id": "storm", "name": "STORM FRONT", "amb": "amb_rain", "weather": "rain", "wind": 95.0, "ground": "2c2a28",
 		"soil": ["4a3a2e", "60493a", "3f3029", "1a1412"], "grass": ["51653a", "6d8049", "3a4a2b"], "blades": true,
-		"burn": ["2c231c", "221b17", "4a382b"], "dust": "8a7866", "tint": "b4bccb",
+		"burn": ["2c231c", "221b17", "4a382b"], "dust": "8a7866", "tint": "d2d9e4",
 		"props": ["dead_tree", "pine", "pine", "rock", "bush", "sandbags", "barrel"], "night": true},
 ]
 
 const SHOP := [
-	{"id": "heavy", "name": "HEAVY ROUND", "about": "Your rocket, 50% stronger", "icon": "ammo_heavy", "price": 120, "gems": 0},
+	{"id": "heavy", "name": "HEAVY ROUND", "about": "Your rocket, 50% stronger", "icon": "ammo_heavy", "price": 3000, "gems": 0},
 	{"id": "air", "name": "AIRSTRIKE", "about": "Jet drops five bombs", "icon": "ammo_air", "price": 0, "gems": 1},
-	{"id": "repair", "name": "REPAIR KIT", "about": "+35% HP and fixes all parts", "icon": "repair", "price": 150, "gems": 0},
-	{"id": "coins", "name": "500 COINS", "about": "Trade diamonds for coins", "icon": "coin", "price": 0, "gems": 4},
+	{"id": "repair", "name": "REPAIR KIT", "about": "+35% HP and fixes all parts", "icon": "repair", "price": 3500, "gems": 0},
+	{"id": "coins", "name": "15,000 COINS", "about": "Trade diamonds for coins", "icon": "coin", "price": 0, "gems": 4},
 ]
 
 ## Coins aur diamonds memory mein seedhe number ki shakal mein nahi rakhe jate (cheat apps inhein dhoond kar badalti hain)
@@ -111,7 +111,7 @@ var coins: int:
 var diamonds: int:
 	get: return _gems.read()
 	set(v): _gems.write(v)
-var _coins := Vault.new(300)
+var _coins := Vault.new(2500)
 var _gems := Vault.new(5)
 var level := 1
 var wins := 0
@@ -119,7 +119,7 @@ var owned: Array = [0]
 var selected := 0
 var parts := {}                      # tank index -> {slot: [kharida hua tier, laga hua tier]}
 var stock := {"heavy": 0, "air": 0, "repair": 0}
-var settings := {"sfx": 1.0, "amb": 0.8, "shake": true, "vibrate": true, "quality": 0, "fullscreen": false}
+var settings := {"sfx": 1.0, "amb": 0.8, "shake": true, "vibrate": true, "voice": true, "quality": 0, "fullscreen": false}
 var gift_day := ""
 var gift_streak := 0
 var garage_mode := "tanks"           # garage kis page par khule
@@ -175,7 +175,7 @@ func first_time() -> bool:
 
 ## Test APK: saare tank, saare parts, dher sara paisa
 func _unlock_all() -> void:
-	coins = 999999
+	coins = 99999999
 	diamonds = 9999
 	owned = range(TANKS.size())
 	for id: String in stock:
@@ -189,6 +189,24 @@ func _unlock_all() -> void:
 
 
 # ------------------------------------------------------------- PAISA
+const COMBAT := 8                    # jang mein nuqsaan aur tabahi ke coins
+
+
+## Mission jeetne ka inaam: mission 1 takreeban 5 hazaar, 10 par 18 hazaar, 20 par 33 hazaar (jang ke coins mila kar)
+func mission_pay(lv: int, stars: int, areas: int) -> int:
+	return 3000 + (lv - 1) * 1150 + stars * 300 + (areas - 1) * 500
+
+
+## Bari raqam chhoti likhai mein: 12,500   120K   1.25M
+static func money(n: int) -> String:
+	if n >= 1000000:
+		var m := "%.2f" % (floorf(n / 10000.0) / 100.0)
+		return m.rstrip("0").rstrip(".") + "M"
+	if n >= 100000:
+		return "%dK" % (n / 1000)
+	return ("%d,%03d" % [n / 1000, n % 1000]) if n >= 1000 else str(n)
+
+
 func earn(c: int, d := 0) -> void:
 	coins += c
 	diamonds += d
@@ -222,7 +240,7 @@ func buy_item(item: Dictionary) -> bool:
 	if not pay(item.price, item.gems):
 		return false
 	if item.id == "coins":
-		coins += 500
+		coins += 15000
 		money_changed.emit()
 	else:
 		stock[item.id] += 1
@@ -256,8 +274,8 @@ func parts_on(tank: int) -> Dictionary:
 	return out
 
 
-func part_price(tank: int, tier: int) -> Array:
-	return [int(round(PART_COINS[tier] * (1.0 + tank * 0.12) / 10.0)) * 10, PART_GEMS[tier]]
+func part_price(_tank: int, tier: int) -> Array:
+	return [PART_COINS[tier], PART_GEMS[tier]]
 
 
 func buy_part(tank: int, slot: String, tier: int) -> bool:
@@ -372,7 +390,7 @@ func map_for(lv: int) -> Dictionary:
 
 # ------------------------------------------------------------- DAILY CHECK-IN (7 din)
 ## Har din coins, sirf 7th day par 1 diamond.  [coins, diamonds]
-const DAILY := [[50, 0], [75, 0], [100, 0], [125, 0], [150, 0], [200, 0], [300, 1]]
+const DAILY := [[2500, 0], [3500, 0], [5000, 0], [6500, 0], [8000, 0], [10000, 0], [15000, 1]]
 
 
 ## Aaj ki tareekh internet se (phone ki tareekh aage karne se tohfa nahi milta)
@@ -405,7 +423,7 @@ func take_gift(double := false) -> Array:
 
 
 # ------------------------------------------------------------- ADS KE INAAM
-const AD_COINS := 100
+const AD_COINS := 2500
 const AD_GEMS := 1
 
 

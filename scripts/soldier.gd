@@ -31,6 +31,12 @@ var mark := Color.TRANSPARENT        # sar par chhota nishan: hara = aap ka, nar
 var prone := false                   # sniper: zameen par lait kar nishana leta hai
 var tilt := 0.0                      # pairon ke neeche ki dhalan
 var laser := Vector2.INF             # sniper ka laal laser kahan tak (duniya mein)
+var ride: Tank = null                # is tank par baitha hai
+var seat := 0
+var _sit := 0.0                      # 1 = baitha hua
+var _hop := 0.0                      # chhalang: 0 -> 1
+var _hop_from := Vector2.ZERO
+var _air := Vector2.INF              # tank se kood raha hai: raftaar
 var _lie := 0.0                      # 0 = khara, 1 = poora laita hua
 var _run := 0.0                      # 0 = khara, 1 = daur raha hai
 var _step := 0.0
@@ -66,8 +72,86 @@ func setup(uniform: String, weapon: String) -> void:
 	scale = Vector2(SIZE * facing, SIZE)
 
 
+# ------------------------------------------------------------- TANK PAR SAWARI
+## Tank ki taraf daurta hai, chhalang laga kar upar baith jata hai. now = pehle se baitha hua
+func board(t: Tank, i: int, now := false) -> void:
+	ride = t
+	seat = i
+	_hop = 1.0 if now else 0.0
+	_sit = 1.0 if now else 0.0
+	_air = Vector2.INF
+	if now:
+		_ride(0.0)
+
+
+func seated() -> bool:
+	return ride != null and _hop >= 1.0
+
+
+## Tank se kood kar zameen par
+func leave() -> void:
+	if ride == null:
+		return
+	var v: float = ride.speed if is_instance_valid(ride) else 0.0
+	ride = null
+	_air = Vector2(v * 0.5 + signf(post - position.x) * randf_range(50.0, 90.0), -randf_range(120.0, 165.0))
+
+
+func _ride(delta: float) -> void:
+	if not is_instance_valid(ride) or not ride.alive:
+		leave()
+		return
+	var to := ride.seat(seat)
+	prone = false
+	if _hop <= 0.0 and absf(position.x - to.x) > 16.0:          # tank tak daur
+		_run = move_toward(_run, 1.0, delta * 5.0)
+		position.x = move_toward(position.x, to.x, pace * delta)
+		position.y = lerpf(position.y, terrain.height_at(position.x) + 1.0, 1.0 - exp(-22.0 * delta))
+		_step += pace * delta / 9.5
+		scale.x = SIZE * signf(to.x - position.x)
+		rotation = lerp_angle(rotation, 0.0, 1.0 - exp(-12.0 * delta))
+		return
+	if _hop < 1.0:
+		if _hop <= 0.0:
+			_hop_from = position
+		_hop = minf(_hop + delta / 0.42, 1.0)
+		_run = move_toward(_run, 0.0, delta * 4.0)
+		position = _hop_from.lerp(to, _hop) + Vector2(0, -26.0 * sin(_hop * PI))
+		if _hop >= 1.0:
+			ride.rock(position, 0.10)                           # wazan se tank zara sa dabta hai
+			Sfx.play("land", position, -16.0, 1.35)
+	else:
+		position = to
+		_run = 0.0
+	scale.x = SIZE * facing
+	_sit = move_toward(_sit, smoothstep(0.55, 1.0, _hop), delta * 6.0)
+	rotation = lerp_angle(rotation, ride.seat_angle(), 1.0 if _hop >= 1.0 else 0.2)
+
+
+## Hawa mein: wazan se girta hai, zameen par ghutne mor kar rukta hai
+func _fall(delta: float) -> void:
+	_sit = move_toward(_sit, 0.0, delta * 5.0)
+	_air.y += 620.0 * delta
+	position += _air * delta
+	rotation = lerp_angle(rotation, 0.0, 1.0 - exp(-10.0 * delta))
+	var y: float = terrain.height_at(position.x) + 1.0
+	if position.y >= y:
+		position.y = y
+		_air = Vector2.INF
+		_scared = maxf(_scared, 0.22)
+		FX.dust(position, 3, terrain.map.dust)
+		Sfx.play("land", position, -15.0, randf_range(1.25, 1.4))
+
+
 ## Dasta: apni jagah tak daurna. Zameen ke sath upar neeche
 func walk(delta: float) -> void:
+	if ride != null:
+		_ride(delta)
+		return
+	if _air != Vector2.INF:
+		_fall(delta)
+		return
+	_sit = move_toward(_sit, 0.0, delta * 5.0)
 	var gap := post - position.x
 	var going := absf(gap) > 3.0
 	_run = move_toward(_run, 1.0 if going else 0.0, delta * 5.0)
@@ -114,11 +198,15 @@ func _pose() -> void:
 		hip = hip.lerp(Vector2(-58, -17), lie)
 		lean = lerpf(lean, 1.33 - _recoil * 0.05, lie)
 		breath *= 1.0 - lie * 0.75
+	var sit := smoothstep(0.0, 1.0, _sit) if alive else 0.0
+	if sit > 0.0:                             # tank par baitha: kamar seedhi, tangein latakti hui
+		hip = hip.lerp(Vector2(-8, -16), sit)
+		lean = lerpf(lean, 0.10 + sin(_time * 3.1) * 0.02, sit)
 	if not alive:
 		lean = sin(_time * 11.0) * 0.4
 	# tangein: paon zameen par, ghutne khud murte hain
-	_leg("thigh_b", "shin_b", hip + Vector2(5, 0), Vector2(20, -6 + 20.0 * tilt).lerp(_foot(_step), _run).lerp(Vector2(-133, -9), lie), 1.0)
-	_leg("thigh_f", "shin_f", hip + Vector2(-4, 0), Vector2(-14, -6 - 14.0 * tilt).lerp(_foot(_step + PI), _run).lerp(Vector2(-126, -4), lie), 1.0)
+	_leg("thigh_b", "shin_b", hip + Vector2(5, 0), Vector2(20, -6 + 20.0 * tilt).lerp(_foot(_step), _run).lerp(Vector2(-133, -9), lie).lerp(Vector2(34, 26), sit), 1.0)
+	_leg("thigh_f", "shin_f", hip + Vector2(-4, 0), Vector2(-14, -6 - 14.0 * tilt).lerp(_foot(_step + PI), _run).lerp(Vector2(-126, -4), lie).lerp(Vector2(26, 32), sit), 1.0)
 	var up := Transform2D(lean, hip)
 	_p.torso.position = hip + Vector2(0, breath * 0.4)
 	_p.torso.rotation = lean
@@ -202,6 +290,7 @@ func die(from: Vector2) -> void:
 	if not alive:
 		return
 	alive = false
+	ride = null
 	laser = Vector2.INF
 	var out := (global_position + Vector2(0, -20) - from).normalized()
 	velocity = Vector2(out.x * randf_range(120, 260), -randf_range(190, 340))

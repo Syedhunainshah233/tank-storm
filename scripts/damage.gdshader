@@ -7,6 +7,8 @@ uniform vec4 spot[12];              // x, y, ghumao, size (manfi size = tukra ga
 uniform vec4 pic[12];               // decal sheet mein jagah (pixels)
 uniform float burnt = 0.0;          // 0 = saaf, 1 = koyla
 uniform float heat = 0.0;           // tapta hua laal
+uniform float glow = 0.0;            // fire ke baad garam barrel (1 -> 0)
+uniform float tip = 500.0;          // barrel ki lambai
 uniform vec2 shift = vec2(0.0);
 varying vec2 lp;
 
@@ -45,5 +47,7 @@ void fragment() {
 		}
 	}
 	c.rgb += vec3(0.9, 0.28, 0.04) * heat * (0.35 + 0.65 * g) * (0.75 + 0.25 * sin(TIME * 7.0 + lp.x * 0.05));
+	float hot = glow * smoothstep(tip * (0.75 - 0.6 * glow), tip, lp.x);
+	c.rgb = mix(c.rgb, c.rgb * 0.55, hot * 0.6) + mix(vec3(0.75, 0.10, 0.01), vec3(1.0, 0.52, 0.16), hot) * hot * (0.8 + 0.3 * g);
 	COLOR = c;
 }

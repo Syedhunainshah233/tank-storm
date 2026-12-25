@@ -31,6 +31,7 @@ func _ready() -> void:
 	Ads.banner(false)
 	FX.clear()
 	Sfx.stop_world()
+	Voice.hush()
 	Sfx.ambience("amb_night", -26.0)
 	mode = Game.garage_mode
 	look = Game.selected
@@ -242,7 +243,7 @@ func _price(b: Control, coins: int, gems: int, y: float) -> void:
 	var ic := UI.image("res://assets/icons/%s.png" % ("diamond" if gems > 0 else "coin"), Vector2(28, 28))
 	ic.position = Vector2(w * 0.5 - 46, y)
 	b.add_child(ic)
-	var l := UI.label(str(gems if gems > 0 else coins), 22, UI.CREAM if Game.can_pay(coins, gems) else Color("ff8a70"))
+	var l := UI.label(str(gems) if gems > 0 else Game.money(coins), 22, UI.CREAM if Game.can_pay(coins, gems) else Color("ff8a70"))
 	l.position = Vector2(w * 0.5 - 12, y)
 	b.add_child(l)
 
@@ -365,7 +366,7 @@ func _refresh() -> void:
 			b.disabled = now
 			UI.style(b, "green")
 		else:
-			b.text = str(t.gems if t.gems > 0 else t.price)
+			b.text = str(t.gems) if t.gems > 0 else Game.money(t.price)
 			UI.with_icon(b, "diamond" if t.gems > 0 else "coin", 38)
 			UI.style(b, "orange" if Game.can_pay(t.price, t.gems) else "red")
 		return
@@ -385,7 +386,7 @@ func _refresh() -> void:
 		UI.style(b, "green")
 	elif pick == have + 1:
 		var p := Game.part_price(look, pick)
-		b.text = str(p[1] if p[1] > 0 else p[0])
+		b.text = str(p[1]) if p[1] > 0 else Game.money(p[0])
 		UI.with_icon(b, "diamond" if p[1] > 0 else "coin", 38)
 		UI.style(b, "orange" if Game.can_pay(p[0], p[1]) else "red")
 	else:

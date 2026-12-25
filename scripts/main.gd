@@ -34,8 +34,8 @@ const WAVES := 2                     # ek ilaqe mein madad zyada se zyada kitni 
 const MAX_TANKS := 4                 # dushman ke tank ek waqt mein
 const MAX_MEN := 7                   # dushman ke soldier ek waqt mein
 const MAX_FRIENDS := 5               # aap ke soldier ek waqt mein
-const SOLDIER_COINS := 100
-const TANK_COINS := 2000
+const SOLDIER_COINS := 2500
+const TANK_COINS := 20000
 const TANK_GEMS := 2
 
 var state := State.INTRO
@@ -119,6 +119,8 @@ func _ready() -> void:
 	player.set_stats(Game.stats_of(Game.selected))
 	player.terrain = terrain
 	player.engine_volume = 1.0
+	player.hurt.connect(_we_are_hit)
+	Voice.say_later("move", 1.2)
 	player.set_dust_color(map.dust)
 	_label(player)
 	player.limit_hit.connect(func() -> void:
@@ -412,7 +414,8 @@ func _start_player_turn() -> void:
 	_show_ammo()
 	hud.banner("YOUR TURN")
 	if player.frozen:
-		hud.hint("Tracks frozen! You move very slowly this turn", 3.0)
+		Voice.say("frozen", true)
+		hud.hint("Tracks frozen! You cannot move this turn, but you can fire", 3.0)
 	elif player.jammed:
 		hud.hint("EMP hit! Your aim line is shorter for this turn", 3.0)
 	elif player.hurts.stage("track") >= 10:
@@ -447,6 +450,7 @@ func _run_clock(delta: float) -> void:
 			elif now == 30:
 				hud.hint("30 seconds left! Enemy backup is on the way", 3.0)
 				Sfx.ui("radio", -8.0)
+				Voice.say("hurry", true)
 				_warm_up()
 	hud.show_clock(clock if waves < WAVES else -1.0)
 	if on and clock <= 0.0 and player.alive and not _living().is_empty():
@@ -697,9 +701,20 @@ func _fire_button() -> void:
 	_touches.clear()
 	player.drive = 0.0
 	_shot_dealt = 0.0
+	Voice.say("air" if ammo == 2 else "fire", false, 0.75)
+	var had := _kills
 	await _shoot(player, ammo)
+	if player.alive:
+		if _kills > had:
+			if not _living().is_empty():
+				Voice.say("kill", true)
+		elif _shot_dealt >= 6.0:
+			Voice.say("hit", false, 0.7)
+		else:
+			Voice.say("miss", false, 0.6)
 	if player.frozen:
 		player.set_frozen(false)
+	player.slowed = maxi(player.slowed - 1, 0)
 	player.jammed = false
 	if not player.alive:                  # apna hi rocket apne upar
 		await _player_down()
@@ -862,6 +877,7 @@ func blast(pos: Vector2, spec: Dictionary, direct: Node2D, by: Node2D) -> void:
 	var hit_tank := direct as Tank
 	var hit_base := direct as EnemyBase
 	var side := _side(by)
+	_rock_all(pos, spec.size)
 	FX.explosion(pos, spec.size, terrain.map.dust, ("hit_" if hit_tank else "ground_") + id, fx)
 	if is_instance_valid(watching) or by == player:
 		camera.look_at_point(pos + Vector2(0, -70), 1.0, 3.6)
@@ -922,6 +938,10 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		return
 	t.killer = spec.get("id", "ranger")
 	var fx: String = spec.get("fx", "fire")
+	if t.cracked:                         # Ranger ne armour tora tha: yeh waar zyada lagta hai
+		t.cracked = false
+		dmg *= 1.4
+		FX.float_text(t.position + Vector2(0, -230), "WEAK SPOT HIT!", Color("ffd34d"), 32)
 	var real := t.take_damage(dmg, pos, zone, fx == "plasma")
 	FX.float_text(t.position + Vector2(0, -115), "-%d" % maxi(roundi(real), 1))
 	if _side(t) == -1 and _side(by) == 1:
@@ -941,8 +961,24 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 				FX.float_text(t.position + Vector2(0, -200), "SYSTEMS JAMMED!", Color("6ff0ff"), 32)
 			"napalm":
 				t.burn_turns = 3
-				t.burn_damage = spec.damage * 0.22
+				t.burn_damage = spec.damage * 0.28
 				FX.float_text(t.position + Vector2(0, -200), "BURNING!", Color("ff9a4a"), 32)
+		match String(spec.get("power", "")):
+			"crack":
+				t.cracked = true
+				FX.float_text(t.position + Vector2(0, -200), "ARMOUR BROKEN!", Color("ffd34d"), 32)
+			"cripple":
+				t.slowed = 2
+				FX.float_text(t.position + Vector2(0, -200), "TRACKS CRIPPLED!", Color("ffb27a"), 32)
+
+
+## Qareeb phatne wale rocket se tank hilte hain, nuqsaan na bhi ho
+func _rock_all(at: Vector2, size: float) -> void:
+	for t in _tanks():
+		var d := t.position.distance_to(at)
+		var far := 330.0 * size
+		if t.alive and d < far:
+			t.rock(at, (1.0 - d / far) * minf(size, 1.4))
 
 
 ## Aag lagi ho to bari ke shuru mein thora nuqsaan
@@ -967,6 +1003,7 @@ func _drum_boom(p: Prop) -> void:
 func _reward(c: int) -> void:
 	if c <= 0:
 		return
+	c *= Game.COMBAT
 	_earned += c
 	hud.earned(_earned)
 	Sfx.ui("coin", -6.0, randf_range(0.95, 1.08))
@@ -1059,6 +1096,7 @@ func _enemy_turns() -> void:
 			continue
 		if f is Tank and not guns.has(f):
 			f.set_frozen(false)
+			f.slowed = maxi(f.slowed - 1, 0)
 			f.jammed = false
 			continue
 		var goal := _victim()
@@ -1145,6 +1183,7 @@ func _tank_turn(e: Tank, goal: Node2D) -> void:
 	state = State.ENEMY
 	if e.frozen:
 		e.set_frozen(false)
+	e.slowed = maxi(e.slowed - 1, 0)
 	e.jammed = false
 
 
@@ -1217,6 +1256,7 @@ func _stage_clear() -> void:
 		_win()
 		return
 	hud.banner("AREA CLEAR!", Color("9be36a"))
+	Voice.say("clear", true)
 	Sfx.ui("win", -8.0, 1.3)
 	var heal := player.max_hp * 0.3
 	player.repair(heal)
@@ -1226,6 +1266,7 @@ func _stage_clear() -> void:
 	_spawn_stage()
 	# agla ilaqa: tank khud tez chal kar jata hai, darakht girte jate hain
 	var goal := PLAYER_START + AREA * stage
+	await _mount_up()
 	hud.advance(true)
 	Sfx.ui("advance", -2.0)
 	_allies_follow(goal)
@@ -1266,6 +1307,7 @@ func _stage_clear() -> void:
 	await wait(0.8)
 	if is_base:
 		hud.banner("DESTROY: %s" % foes[0].data.name, Color("ff9b52"))
+		Voice.say("base", true)
 	else:
 		hud.banner("ENEMY AHEAD!" if foes.size() == 1 else "TWO ENEMIES AHEAD!", Color("ffc98a"))
 	await wait(2.0)
@@ -1323,7 +1365,7 @@ func _win() -> void:
 	await wait(0.8)
 	var ratio := player.hp / player.max_hp
 	var stars := 1 if revives > 0 or ratio < 0.3 else (3 if ratio > 0.6 else 2)
-	var bonus := 110 + level * 25 + stars * 20 + (stages.size() - 1) * 60
+	var bonus := Game.mission_pay(level, stars, stages.size())
 	var gems := 1 if level % 5 == 0 and level >= Game.level else 0      # diamonds bohat rare: har 5th mission par ek
 	Game.wins += 1
 	Game.level = level + 1 if Game.unlocked else maxi(Game.level, level + 1)
@@ -1331,6 +1373,7 @@ func _win() -> void:
 	Game.earn(_earned + bonus, gems)
 	Sfx.ui("win", -2.0)
 	hud.banner("VICTORY!", UI.YELLOW)
+	Voice.say("win", true)
 	await _finish(true, stars, _earned + bonus, gems)
 
 
@@ -1338,10 +1381,11 @@ func _lose() -> void:
 	state = State.OVER
 	await wait(0.4)
 	Game.seen = true
-	Game.earn(_earned + 50, 0)
+	Game.earn(_earned + 1000, 0)
 	Sfx.ui("lose", -2.0)
 	hud.banner("DEFEATED", Color("ff8a70"))
-	await _finish(false, 0, _earned + 50, 0)
+	Voice.say("lose", true)
+	await _finish(false, 0, _earned + 1000, 0)
 
 
 ## Jang khatam -> ek ad -> nateeja (wahan DOUBLE REWARD ka button).
@@ -1614,9 +1658,11 @@ func _reinforce() -> void:
 		war.tween_interval(randf_range(0.4, 0.7))
 	await film_wait(1.1)
 	hud.banner("ENEMY REINFORCEMENTS!", Color("ff9b52"))
+	Voice.say("backup", true)
 	hud.note("+%d ENEMY TANK%s" % [plan.tanks, "" if plan.tanks == 1 else "S"] if plan.tanks > 0 else "+%d SOLDIERS" % plan.men)
 	var lead: Node2D = null
 	var prone: Soldier = null
+	var rides: Array[Tank] = []
 	var taken: Array[float] = []
 	for f in foes:                                 # toote hue tank ki jagah bhi khaali nahi
 		if f is Tank:
@@ -1658,13 +1704,43 @@ func _reinforce() -> void:
 			var post := _high_post(room, taken) if sniper else _post_near(want + i * 62.0, room, taken, 54.0)
 			taken.append(post)
 			var man := squad.add_man(post + 620.0 + i * 46.0, post, guns[i])
-			lead = man if lead == null else lead
 			prone = man if sniper else prone
+		# soldiers paidal nahi aate: tank par baith kar aate hain
+		var stop := minf(zone.y, want + 620.0)
+		for f in foes:
+			if f is not Squad and f.alive:
+				stop = maxf(stop, _edges(f).y + NOSE + 70.0)
+		var most := Terrain.width + Terrain.PAD - 260.0 - 240.0 * ceili(guns.size() / 5.0)
+		stop = minf(stop, most - 200.0)
+		rides = _carriers(squad, clampf(maxf(zone.y, stop) + 560.0, stop + 200.0, most), stop)
+		lead = rides[0]
+		for s in squad.men:
+			s.pace = 285.0
 	hud.set_foes(foes, false)
 	# un ke sath sath camera
 	var t0 := 0.0
-	while t0 < 9.0:
+	while t0 < 13.0:
 		var done := true
+		for t in rides:
+			if not t.has_meta("post"):
+				if absf(t.speed) > 8.0:
+					done = false
+				elif not t.has_meta("empty"):          # ruk gaya: sab kood jate hain
+					t.set_meta("empty", true)
+					Voice.say("drop_enemy")
+					for f in foes:
+						if f is Squad:
+							for s in f.men:
+								if s.ride == t:
+									s.leave()
+									lead = s
+					done = false
+				continue
+			t.cruise(t.position.x - t.get_meta("post"), 2.9)
+			if t.position.x - t.stop_gap() <= t.get_meta("post"):
+				t.drive = 0.0
+				t.remove_meta("post")
+			done = false
 		for f in foes:
 			if f is Tank and f.has_meta("post"):
 				f.cruise(f.position.x - f.get_meta("post"), 2.9)
@@ -1678,12 +1754,26 @@ func _reinforce() -> void:
 				done = false
 		if done:
 			break
+		if not is_instance_valid(lead):
+			lead = foes[-1]
 		if lead is Tank:
-			camera.look_at_point(lead.position + Vector2(190.0, -110.0), 0.85, 3.2)
+			camera.look_at_point(lead.position + Vector2(150.0, -100.0), 1.0 if not rides.is_empty() else 0.85, 3.2)
 		else:
 			camera.look_at_point(lead.position + Vector2(110.0, -70.0), 1.5, 3.2)
 		t0 += get_process_delta_time()
 		await film
+	for f in foes:
+		if f is Squad:
+			for s in f.men:
+				s.leave()
+				s.pace = Squad.RUN
+	for t in rides:                                # khaali tank wapas chale jate hain
+		t.facing = 1
+		t.autopilot = 2.9
+		t.drive = 1.0
+		var bye := t.create_tween()
+		bye.tween_interval(3.2)
+		bye.tween_callback(t.queue_free)
 	for f in foes:
 		if f is Tank and f.alive and f.autopilot > 1.0:
 			f.drive = 0.0
@@ -1695,6 +1785,7 @@ func _reinforce() -> void:
 	if prone and prone.alive:                      # sniper apni oonchi jagah par lait jata hai
 		camera.look_at_point(prone.position + Vector2(-60, -50), 1.7, 3.4)
 		hud.banner("SNIPER IN POSITION!", Color("ff9b52"))
+		Voice.say("sniper", true)
 		await film_wait(1.7)
 	# aakhir mein poora maidan
 	camera.look_at_point(Vector2(mid, terrain.height_at(mid) - 120.0), 0.6, 2.4)
@@ -1783,6 +1874,7 @@ func _call_soldier() -> void:
 	var s := team.add_man(maxf(post - 520.0, Terrain.X0 + 300.0), post, gun)
 	Sfx.ui("radio", -4.0)
 	hud.banner("%s SOLDIER JOINED!" % Squad.NAMES[gun], Color("9be36a"))
+	Voice.say("man", true)
 	hud.note("SNIPER TAKES THE HIGH GROUND" if gun == "g_sniper" else "HE FIRES AFTER YOUR SHOT")
 	var t := 0.0
 	while t < 5.0 and is_instance_valid(s) and absf(s.position.x - s.post) > 4.0:
@@ -1827,6 +1919,7 @@ func _call_tank() -> void:
 	t.limits = Vector2(zone.x + 72.0, maxf(t.position.x, player.position.x - 230.0))
 	hud.cinema(false)
 	hud.banner("%s READY TO FIGHT!" % t.foe_name, Color("9be36a"))
+	Voice.say("ally", true)
 	await wait(0.9)
 
 
@@ -1872,6 +1965,7 @@ func _ally_turns() -> void:
 			await _tank_turn(friend, _target())
 	if _friends() > 0 and _living().size() > 0:
 		hud.banner("YOUR SQUAD FIRES!", Color("9be36a"))
+		Voice.say("cover", false, 0.8)
 		await _squad_up()
 		await _squad_turn(team, _target())
 	watching = null
@@ -1902,6 +1996,59 @@ func _squad_up() -> void:
 		s.pace = Squad.RUN
 
 
+## Agle ilaqe se pehle: aap ke soldiers tank par charh kar baith jate hain
+func _mount_up() -> void:
+	if _friends() == 0:
+		return
+	var n := 0
+	for s in team.men:
+		if not s.alive:
+			continue
+		var t: Tank = friend if _has_friend() and n % 2 == 1 and absf(friend.position.x - player.position.x) < 950.0 else player
+		s.facing = 1
+		s.pace = 330.0
+		s.position.x = clampf(s.position.x, t.position.x - 560.0, t.position.x + 560.0)      # bohat door ho to camera se bahar se qareeb
+		s.board(t, n / 2 if _has_friend() else n)
+		n += 1
+	hud.note("SQUAD, ON THE TANK!")
+	Voice.say("mount")
+	var t0 := 0.0
+	while t0 < 4.5 and team.alive and not team.men.all(func(s: Soldier) -> bool: return s.seated() or not s.alive):
+		camera.look_at_point(player.position + Vector2(30, -80), 1.35, 3.0)
+		t0 += get_process_delta_time()
+		await tick
+	for s in team.men:
+		if s.alive and not s.seated() and s.ride != null:
+			s.board(s.ride, s.seat, true)
+	await wait(0.35)
+
+
+## Dushman ke soldiers ko lane wale tank: soldiers upar baithe hain
+func _carriers(squad: Squad, edge: float, stop: float) -> Array[Tank]:
+	var out: Array[Tank] = []
+	var n := ceili(squad.men.size() / 5.0)
+	for c in n:
+		var t: Tank = TANK.instantiate()
+		t.facing = -1
+		units.add_child(t)
+		var info := Game.enemy_for(level, 0)
+		t.dress(info.skin, info.parts)
+		t.set_stats(info)
+		t.terrain = terrain
+		t.engine_volume = 0.7
+		t.set_dust_color(terrain.map.dust)
+		t.position.x = edge + c * 240.0
+		t.position.y = terrain.height_at(t.position.x)
+		t.limits = Vector2(-INF, INF)
+		t.autopilot = 2.9
+		t.drive = -1.0
+		t.set_meta("post", stop + c * 240.0)
+		out.append(t)
+	for i in squad.men.size():
+		squad.men[i].board(out[i / 5], i % 5, true)
+	return out
+
+
 ## Agla ilaqa: dost tank aap ke peeche peeche chalta hai, soldiers daurte hain
 func _allies_follow(goal: float) -> void:
 	if _has_friend():
@@ -1911,7 +2058,6 @@ func _allies_follow(goal: float) -> void:
 	if _friends() > 0:
 		var i := 0
 		for s in team.men:
-			s.pace = 430.0
 			s.post = goal + 150.0 + i * 62.0
 			i += 1
 
@@ -1933,10 +2079,12 @@ func _allies_settle() -> void:
 		friend.autopilot = 1.0
 		friend.drive = 0.0
 	if _friends() > 0:
+		Voice.say("drop")
 		var taken: Array[float] = [player.position.x]
 		var zone: Vector2 = camps[0]
 		for s in team.men:
 			s.pace = Squad.RUN
+			s.leave()                              # tank ruka: kood kar apni jagah
 			s.position.x = maxf(s.position.x, player.position.x - 480.0)
 			if s.gun == "g_sniper":
 				s.post = _high_post(Vector2(maxf(zone.x + 50.0, player.position.x - 620.0), minf(zone.y - 50.0, player.position.x + 620.0)), taken)
@@ -2017,3 +2165,12 @@ func _notification(what: int) -> void:
 		_touches.clear()
 		if Game.mobile and state != State.OVER and state != State.DOWN and not hud.helping and not hud.paused:
 			hud.toggle_pause()
+
+
+func _we_are_hit(real: float) -> void:
+	if not player.alive or real < 4.0:
+		return
+	if player.hp < player.max_hp * 0.3:
+		Voice.say("low", true)
+	else:
+		Voice.say("hurt", false, 0.7)

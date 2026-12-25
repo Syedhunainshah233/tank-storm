@@ -18,7 +18,7 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
 - **Ghari 2:30** (har ilaqe ki apni): waqt khatam hote hi, chahe kisi ki bari ho ya rocket hawa mein ho (`_hold`) -> "TIME'S UP!" manzar (flares, jets, dhamake) -> dushman ki madad: tank ya soldiers.
   Level ke sath barhti hai: 1 se 4 tank, 2 se 7 soldiers. Ek ilaqe mein zyada se zyada 2 dafa. (`TIME`, `WAVES`, `_backup_plan` in `main.gd`)
 - **Soldiers** (`squad.gd`): zyada tar RPG, baaqi rifle / SMG / machine gun, aur ek SNIPER jo oonchi jagah par lait kar laser se nishana leta hai.
-- **HELP button** (upar baayein): soldier = 100 coins ya 1 ad (5 tak), friend tank = 2000 coins, 2 diamonds ya 1 ad. Saathi aap ke fire ke baad fire karte hain aur agle ilaqe mein sath jate hain. Pehli mission mein yeh button nahi hota.
+- **HELP button** (upar baayein): soldier = 2,500 coins ya 1 ad (5 tak), friend tank = 20,000 coins, 2 diamonds ya 1 ad. Saathi aap ke fire ke baad fire karte hain aur agle ilaqe mein sath jate hain. Pehli mission mein yeh button nahi hota.
 - **Tank ka wazan** (`tank.gd`: `_support`, `_stick_to_ground`): chalte raho to raftaar banti hai, tez raftaar mein gadhe ke kinare se uchhal kar zor se girta hai.
 - **Laal jhanda = 5 meter**: do tankon ke beech kam se kam 5 meter jagah rehti hai (`GAP`, `_fronts`, `_enemy_room` in `main.gd`). Aap fuel ke hisab se chal kar dushman ke 5 meter paas tak ja sakte hain; jhanda dushman ke sath khisakta hai.
 
@@ -28,7 +28,7 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
 | App khulna | app open |
 | Match start | interstitial |
 | Mission complete / fail | interstitial |
-| Double reward, revive, apna soldier, friend tank, +1 rocket, 100 coins, 1 diamond, daily x2 | rewarded |
+| Double reward, revive, apna soldier, friend tank, +1 rocket, 2,500 coins, 1 diamond, daily x2 | rewarded |
 | Home | banner |
 | Shop | native |
 
@@ -39,3 +39,10 @@ Ad tayyar na ho to 8 second (rewarded 10) "LOADING AD..." ka intezar. Google ke 
 
 ## Test APK
 Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamonds khule.
+
+## v1.2
+- Stage jeetne par soldiers tank par charh kar baithte hain (friend tank ho to aadhe us par), agle ilaqe mein kood kar utarte hain. Dushman ke soldiers bhi tank par baith kar aate hain, un ka tank phir wapas chala jata hai.
+- Rocket powers: Ranger armour torta hai (agla waar +40%), Dune Fox 2 bari dheema, Frostbite 1 bari hil nahi sakta (fire kar sakta hai), Inferno 3 bari aag, Voltage aim kharab.
+- Tanks 120K se 2M coins. Har part ke level: 10K, 25K, 50K, 100K, 200K. Mission inaam `Game.mission_pay()`.
+- Awazein: `voice.gd`, files `assets/voice/`. Settings mein Voices on/off.
+- Graphics: tank/base/unit atlas aur maps `realistic` pipeline se bante hain, `.import` mein lossy webp.

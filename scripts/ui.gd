@@ -223,5 +223,5 @@ class MoneyBar extends Control:
 		var k := 1.0 - exp(-7.0 * delta)
 		_coins = lerpf(_coins, Game.coins, k)
 		_gems = lerpf(_gems, Game.diamonds, k)
-		coin_label.text = str(roundi(_coins))
+		coin_label.text = Game.money(roundi(_coins))
 		gem_label.text = str(roundi(_gems))

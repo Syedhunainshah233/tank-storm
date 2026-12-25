@@ -14,7 +14,8 @@ signal limit_hit
 
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
-const ACCEL := 220.0
+const ACCEL := 175.0                 # bhaari: raftaar ahista banti hai
+const WEIGHT := {"ranger": 1.0, "dune": 0.78, "frost": 1.05, "iron": 1.32, "volt": 1.05, "inferno": 1.1, "viper": 0.92, "titan": 1.45, "tsunami": 1.15, "phantom": 1.0}
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
 const GRAVITY := 470.0
@@ -42,6 +43,11 @@ var alive := true
 var explode := 0.0                  # 0 = jura hua, 1 = parts alag alag
 var limits := Vector2(-INF, INF)    # kahan se kahan tak chal sakta hai
 var engine_volume := 0.0
+var mass := 1.0                      # is tank ka wazan (1 = aam)
+var slowed := 0                     # pahiye zakhmi: itni bari tak dheema
+var cracked := false                # armour toot gaya: agla waar zyada lagta hai
+var _heard := 0.0                   # engine ki awaz ki raftaar (ahista badalti hai)
+var hot := 0.0                      # barrel ki garmi: fire par 1, phir ahista thandi
 var on := {}                        # laga hua part: {"engine": 2, ...}
 var hurts: TankDamage
 var error := 9.0                    # dushman: nishane ki ghalti (har bari kam)
@@ -161,6 +167,7 @@ func part(n: String) -> Sprite2D:
 func dress(which: int, with_parts: Dictionary) -> void:
 	skin = which
 	on = with_parts.duplicate()
+	mass = WEIGHT.get(Game.TANKS[which].id, 1.0)
 	var id: String = Game.TANKS[which].id
 	var atlas: Texture2D = load("res://assets/tanks/%s.png" % id)
 	_art = TankArt.PARTS[id]
@@ -231,8 +238,10 @@ func speed_factor() -> float:
 	k *= 1.0 - 0.09 * hurts.wheels_lost()
 	if tracks.snapped:
 		k *= 0.5
-	if frozen:
-		k *= 0.35
+	if frozen:                              # baraf: hil nahi sakta (fire kar sakta hai)
+		return 0.0
+	if slowed > 0:
+		k *= 0.5
 	return maxf(k, 0.18)
 
 
@@ -261,10 +270,11 @@ func _move(delta: float) -> void:
 	if not fast:
 		want *= 1.0 + 0.75 * _rush
 	if in_air < 0.05 or (fast and absf(want) < absf(speed)):      # hawa mein na race lagti hai na brake (khud safar mein manzil par rukna zaroori hai)
-		speed = move_toward(speed, want, delta * (ACCEL if want != 0.0 else BRAKE))
+		speed = move_toward(speed, want, delta * ((ACCEL / mass if not fast else 220.0) if want != 0.0 else BRAKE))
 	# speed badalne par body aage/peeche jhukti hai
 	var dv := (speed - old) * facing
-	_pitch_v -= dv * 0.0105
+	_pitch_v -= dv * 0.0135 / sqrt(mass)
+	_bob_v += absf(dv) * 0.16
 	_antenna_v -= dv * 0.05
 	if treadmill:
 		_roll += speed * delta
@@ -388,6 +398,14 @@ func _land(hit: float, angle: float) -> void:
 	Sfx.play("land_heavy" if hit > 210.0 else "land", global_position, -9.0 + 8.0 * k, randf_range(0.9, 1.04))
 
 
+## Qareeb ka dhamaka: hawa ka dhakka bhaari tank ko bhi hilata hai
+func rock(from: Vector2, force: float) -> void:
+	var side := signf(global_position.x - from.x)
+	_pitch_v += side * facing * force * 0.9 / sqrt(mass)
+	_bob_v += force * 80.0
+	_antenna_v += side * facing * force * 7.0
+
+
 ## Dhamake ne neeche se uchala
 func toss(up: float) -> void:
 	_asleep = false
@@ -412,9 +430,9 @@ func _animate(delta: float) -> void:
 	var n := maxi(ceili(delta / 0.004), 1)
 	var h := delta / n
 	for i in n:
-		_pitch_v += (-_pitch * 95.0 - _pitch_v * 8.5) * h
+		_pitch_v += (-_pitch * 72.0 / mass - _pitch_v * 6.6) * h
 		_pitch += _pitch_v * h
-		_bob_v += (-_bob * 150.0 - _bob_v * 10.0) * h
+		_bob_v += (-_bob * 118.0 / mass - _bob_v * 8.0) * h
 		_bob += _bob_v * h
 		_antenna_v += (-_antenna * 85.0 - _antenna_v * 2.8) * h
 		_antenna = clampf(_antenna + _antenna_v * h, -0.7, 0.7)
@@ -554,7 +572,20 @@ func _recoil() -> float:
 	return 0.0
 
 
+## Garam barrel: laal, phir ahista thanda. Upar garam hawa
+func _cool(delta: float) -> void:
+	if hot <= 0.0:
+		return
+	hot = maxf(hot - delta * 0.30, 0.0)
+	hurts.barrel_glow(hot, muzzle.position.x)
+
+
 func _sounds(delta: float, run: float) -> void:
+	_cool(delta)
+	if autopilot > 1.0:                       # agle ilaqe ka safar: raftaar zyada, engine ki awaz aam
+		run = minf(run, 1.0)
+	_heard = lerpf(_heard, run, 1.0 - exp(-3.5 * delta))
+	run = _heard
 	var live := alive and engine_volume > 0.0
 	var gas := clampf(run * 1.3, 0.0, 1.0)
 	var vol := linear_to_db(maxf(engine_volume, 0.001))
@@ -631,6 +662,19 @@ func gun_point(along: float) -> Vector2:
 	return GUN + Vector2(cos(e), -sin(e)) * along
 
 
+## Soldier tank par kahan baithta hai (art ke pixel). Peeche ka deck, aage ki dhalan, phir turret
+const SEATS := [Vector2(-318, -300), Vector2(262, -266), Vector2(-408, -300), Vector2(338, -246), Vector2(20, -424), Vector2(-128, -424)]
+
+
+func seat(i: int) -> Vector2:
+	return (rig.global_transform * body.transform) * (SEATS[i % SEATS.size()] - Vector2(_base.get(body, Vector2.ZERO)))
+
+
+## Tank ka jhukao (baitha soldier us ke sath jhukta hai)
+func seat_angle() -> float:
+	return global_rotation + body.rotation * signf(rig.scale.x)
+
+
 ## Gola yahan se nikalta hai (body ke hilne ka asar is par nahi hota)
 func muzzle_pos() -> Vector2:
 	if explode > 0.001:                 # parts khule hue hain: barrel ka asli muh
@@ -641,11 +685,16 @@ func muzzle_pos() -> Vector2:
 
 ## Fire ka jhatka: barrel peeche, body upar, tank thora sa sarakta hai
 func fire_kick(strength := 1.0, heavy := false) -> void:
+	hot = 1.0
+	FX.heat(muzzle_pos() + aim_dir() * 30.0, 150.0 * global_scale.y, 1.6)
 	_since_fire = 0.0
 	_kick = strength
-	_pitch_v -= 1.0 * strength
-	_antenna_v -= 6.0 * strength
-	speed -= facing * 34.0 * strength
+	# poora wazan peeche dabta hai, phir suspension wapas uthati hai
+	_pitch_v -= 1.55 * strength / sqrt(mass)
+	_bob_v += 95.0 * strength
+	_antenna_v -= 7.0 * strength
+	if not frozen:
+		speed -= facing * 44.0 * strength / mass
 	FX.muzzle_flash(muzzle_pos(), aim_dir(), minf(strength, 1.25) * global_scale.y, heavy, "fire_" + String(Game.TANKS[skin].id), Color(rocket().glow))
 	if terrain:
 		FX.dust(global_position + Vector2(facing * 50, -2), 9, terrain.map.dust)
@@ -732,8 +781,9 @@ func take_damage(amount: float, from: Vector2, zone := "", pierce := false) -> f
 	hp -= real
 	var side := signf(global_position.x - from.x)
 	last_side = side if side != 0.0 else 1.0
-	speed += side * minf(amount, 40.0) * 1.9
-	_pitch_v += side * facing * minf(amount, 45.0) * 0.036
+	if not frozen:
+		speed += side * minf(amount, 40.0) * 1.9 / mass
+	_pitch_v += side * facing * minf(amount, 45.0) * 0.046 / sqrt(mass)
 	_bob_v -= minf(amount, 45.0) * 7.0
 	_antenna_v += side * facing * 6.0
 	if terrain and from.y > global_position.y - 26.0 and amount > 12.0 and in_air <= 0.0:
@@ -795,6 +845,8 @@ func repair(amount: float) -> void:
 	hp = minf(hp + amount, max_hp)
 	dress(skin, on)
 	burn_turns = 0
+	slowed = 0
+	cracked = false
 	if frozen:
 		set_frozen(false)
 	_bob_v -= 120.0
@@ -816,6 +868,8 @@ func revive() -> void:
 	rig.modulate = Color.WHITE
 	_tint = Color.WHITE
 	frozen = false
+	slowed = 0
+	cracked = false
 	jammed = false
 	burn_turns = 0
 	elevation = 25.0

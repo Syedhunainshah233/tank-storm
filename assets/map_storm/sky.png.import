@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bs4k45k6hglsn"
+uid="uid://dd543bwd0gad5"
 path="res://.godot/imported/sky.png-a46ea1552bae2c26f5e7f90dfae25915.ctex"
 metadata={
 "vram_texture": false
@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/sky.png-a46ea1552bae2c26f5e7f90dfae25915.ctex
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

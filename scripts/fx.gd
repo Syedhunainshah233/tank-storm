@@ -123,6 +123,7 @@ const HOT := {
 
 
 func boom(pos: Vector2, size: float, dirt := "bd9160", style := "fire") -> void:
+	heat(pos + Vector2(0, -70.0 * size), 420.0 * size, 2.4)
 	var soil := Color(dirt)
 	var hot: Array = HOT[style]
 	# 1. chamak
@@ -631,4 +632,46 @@ func _pop(tex: String, pos: Vector2, s0: float, s1: float, t: float, color: Colo
 	var tw := s.create_tween().set_parallel()
 	tw.tween_property(s, "scale", Vector2.ONE * s1, t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
 	tw.tween_property(s, "modulate:a", 0.0, t).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.chain().tween_callback(s.queue_free)
+
+
+# ------------------------------------------------------------- GARAM HAWA
+const HAZE := """shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
+uniform float power = 1.0;
+varying float z;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+void fragment() {
+	vec2 q = UV * vec2(7.0, 5.0) + vec2(0.0, TIME * 3.2);
+	vec2 d = vec2(n(q) - 0.5, n(q + 37.0) - 0.5);
+	float m = 1.0 - smoothstep(0.25, 0.5, length(UV - 0.5));
+	COLOR = vec4(textureLod(screen, SCREEN_UV + d * SCREEN_PIXEL_SIZE * 15.0 * power * m, 0.0).rgb, m * min(power * 3.0, 1.0));
+}"""
+var _haze_shader: Shader
+var _hazes := 0
+
+
+## Garam hawa jo peeche ki tasveer lehrati hai. Ek waqt mein 3 se zyada nahi (phone par halka)
+func heat(pos: Vector2, size: float, seconds: float) -> void:
+	if _hazes >= 3 or Game.quality() < 0.6:
+		return
+	if _haze_shader == null:
+		_haze_shader = Shader.new()
+		_haze_shader.code = HAZE
+	var s := Sprite2D.new()
+	s.texture = preload("res://assets/fx/glow.png")
+	s.material = ShaderMaterial.new()
+	s.material.shader = _haze_shader
+	s.scale = Vector2(1.0, 1.25) * size / s.texture.get_width()
+	s.position = pos
+	s.z_index = 2
+	_layer.add_child(s)
+	_hazes += 1
+	s.tree_exited.connect(func() -> void: _hazes -= 1)
+	var tw := s.create_tween().set_parallel()
+	tw.tween_property(s, "position:y", pos.y - size * 0.45, seconds)
+	tw.tween_method(func(v: float) -> void: s.material.set_shader_parameter("power", v), 1.0, 0.0, seconds)
 	tw.chain().tween_callback(s.queue_free)

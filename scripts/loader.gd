@@ -226,6 +226,7 @@ func go(where: String) -> void:
 	get_tree().paused = false
 	FX.clear()
 	Sfx.stop_world()
+	Voice.hush()
 	var start := Time.get_ticks_msec()
 	await load_all(_needs(where), 0.0, 0.9)
 	var least := 2300 if battle else 500

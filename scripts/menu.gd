@@ -26,6 +26,7 @@ func _ready() -> void:
 	Ads.in_battle = false
 	FX.clear()
 	Sfx.stop_world()
+	Voice.hush()
 	FX.camera = camera
 	var map: Dictionary = Game.MAPS[4]
 	terrain.generate(77, map, 1, [Vector2(1720, 2080)] as Array[Vector2])
@@ -369,7 +370,7 @@ func _garage(mode: String) -> void:
 func _make_shop(c: Control) -> void:
 	var p := _page(c, "SHOP", Vector2(1200, 440), -40)
 	# upar: ad dekh kar muft cheezen
-	var free := [["coins", "coin", "+100 COINS"], ["gems", "diamond", "+1 DIAMOND"], ["heavy", "ammo_heavy", "+1 HEAVY ROUND"], ["air", "ammo_air", "+1 AIRSTRIKE"]]
+	var free := [["coins", "coin", "+2,500 COINS"], ["gems", "diamond", "+1 DIAMOND"], ["heavy", "ammo_heavy", "+1 HEAVY ROUND"], ["air", "ammo_air", "+1 AIRSTRIKE"]]
 	for i in 4:
 		var x := 26.0 + i * 289.0
 		var f := _card(p, Vector2(x, 24), Vector2(280, 158), free[i][1], free[i][2], "Free: watch one ad")
@@ -421,7 +422,7 @@ func _free(what: String) -> void:
 	if await Ads.rewarded():
 		Game.ad_reward(what)
 		Sfx.ui("diamond" if what == "gems" else "ui_buy", -2.0)
-		_say({"coins": "+100 coins!", "gems": "+1 diamond!", "heavy": "+1 heavy round!", "air": "+1 airstrike!"}[what])
+		_say({"coins": "+2,500 coins!", "gems": "+1 diamond!", "heavy": "+1 heavy round!", "air": "+1 airstrike!"}[what])
 	else:
 		Sfx.ui("ui_error", -6.0)
 		_say("No ad available right now, try again soon")
@@ -468,7 +469,7 @@ func _fill_daily() -> void:
 		var ic := UI.image("res://assets/icons/%s.png" % ("diamond" if last else "coin"), Vector2(84, 84))
 		ic.position = Vector2(w * 0.5 - 42, 44)
 		f.add_child(ic)
-		var n := UI.center(UI.label(("1 + %d coins" if last else "%d") % Game.DAILY[i][0], 26 if not last else 24))
+		var n := UI.center(UI.label(("1 + %s coins" if last else "%s") % Game.money(Game.DAILY[i][0]), 26 if not last else 24))
 		f.add_child(n)
 		n.position = Vector2(0, 142)
 		n.size = Vector2(w, 40)
@@ -536,16 +537,17 @@ func _make_settings(c: Control) -> void:
 			Game.save_game()
 			Sfx.ui("coin", -4.0))
 	_toggle(p, "Screen shake", "shake", Vector2(34, 172))
+	_toggle(p, "Voices", "voice", Vector2(34, 262))
 	_toggle(p, "Vibration" if Game.mobile else "Full screen", "vibrate" if Game.mobile else "fullscreen", Vector2(464, 172))
 	var ql := UI.label("Graphics", 25)
-	ql.position = Vector2(34, 278)
+	ql.position = Vector2(464, 278)
 	p.add_child(ql)
 	var qb: Array[Button] = []
 	for i in 3:
-		var b := UI.button(["AUTO", "LOW", "HIGH"][i], 24, "steel", func() -> void: pass)
+		var b := UI.button(["AUTO", "LOW", "HIGH"][i], 21, "steel", func() -> void: pass)
 		p.add_child(b)
-		b.position = Vector2(260 + i * 204, 262)
-		b.size = Vector2(192, 70)
+		b.position = Vector2(578 + i * 96, 262)
+		b.size = Vector2(90, 70)
 		qb.append(b)
 	var paint := func() -> void:
 		for i in 3:
@@ -621,6 +623,8 @@ SOUNDS, CC BY (creativecommons.org/licenses/by/4.0 and /by/3.0), edited and mixe
 WEL (machine gun), DoctorBoomstick (rifle), battlestar10 (M1 Garand), CGEffex (rocket), Yuval (crane idle),
 BoilingSand (Bobcat idling), cliftonmcarlson (Jet Plane 6), mystiscool (fire), ducksingel (Birds of the Weerribben),
 Halleck (vehicle hits), JoelAudio (metal hits), Glaneur de sons (fire ignition), FST180081 (brass eject)
+
+VOICES: made with Kokoro-82M (Apache License 2.0)
 
 SOUNDS, CC0
 LeMudCrab, morganpurkis, Ali@k, chrscrwfrd18, daveincamas, Walter_Odington, C_Rogers, gevaroy, ngruber, m1a2t3z4,

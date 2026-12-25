@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://76dk5woi8710"
+uid="uid://iiyxwp7i0krj"
 path="res://.godot/imported/viper.png-c7c3785a7366d42ccaf54db287536afa.ctex"
 metadata={
 "vram_texture": false
@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/viper.png-c7c3785a7366d42ccaf54db287536afa.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

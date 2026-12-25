@@ -252,3 +252,9 @@ static func new_material() -> ShaderMaterial:
 	m.shader = SHADER
 	m.set_shader_parameter("decals", SHEET)
 	return m
+
+
+func barrel_glow(k: float, length: float) -> void:
+	var m := _mat(tank.barrel) as ShaderMaterial
+	m.set_shader_parameter("glow", k)
+	m.set_shader_parameter("tip", length)

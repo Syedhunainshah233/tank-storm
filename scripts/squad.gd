@@ -103,7 +103,7 @@ func edges() -> Vector2:
 
 func arrived() -> bool:
 	for s in men:
-		if s.alive and absf(s.position.x - s.post) > 4.0:
+		if s.alive and (s.ride != null or s._air != Vector2.INF or absf(s.position.x - s.post) > 4.0):
 			return false
 	return true
 

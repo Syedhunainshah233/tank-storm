@@ -734,15 +734,15 @@ func offer_help(men: int, most: int, has_tank: bool) -> String:
 		var full := men >= most
 		var a := _help_card(box, 24, "SOLDIER", "man_%s" % ["rpg", "sniper", "rifle", "lmg"].pick_random(),
 			"Random weapon: RPG, sniper\nor machine gun", "SQUAD FULL" if full else "IN YOUR SQUAD: %d / %d" % [men, most])
-		_help_buy(a, 16, 188, "%d" % get_parent().SOLDIER_COINS, "coin", "orange", "man_coins", full, not Game.can_pay(get_parent().SOLDIER_COINS, 0))
+		_help_buy(a, 16, 188, Game.money(get_parent().SOLDIER_COINS), "coin", "orange", "man_coins", full, not Game.can_pay(get_parent().SOLDIER_COINS, 0))
 		_help_buy(a, 212, 188, "FREE", "ad", "green", "man_ad", full)
 		var b := _help_card(box, 456, "FRIEND TANK", Game.TANKS[(Game.selected + 3) % Game.TANKS.size()].id,
 			"Fights beside you until\nhe is destroyed", "ALREADY WITH YOU" if has_tank else "READY")
-		_help_buy(b, 14, 130, "%d" % get_parent().TANK_COINS, "coin", "orange", "tank_coins", has_tank, not Game.can_pay(get_parent().TANK_COINS, 0))
+		_help_buy(b, 14, 130, Game.money(get_parent().TANK_COINS), "coin", "orange", "tank_coins", has_tank, not Game.can_pay(get_parent().TANK_COINS, 0))
 		_help_buy(b, 152, 108, "%d" % get_parent().TANK_GEMS, "diamond", "blue", "tank_gems", has_tank, not Game.can_pay(0, get_parent().TANK_GEMS))
 		_help_buy(b, 268, 138, "FREE", "ad", "green", "tank_ad", has_tank)
 		_help_info = _title(box, "", 21, UI.SOFT, 424)
-		help_note("Green button = watch a short ad.   Damage grows with your level.   You have %d coins, %d diamonds" % [Game.coins, Game.diamonds], UI.SOFT)
+		help_note("Green button = watch a short ad.   Damage grows with your level.   You have %s coins, %d diamonds" % [Game.money(Game.coins), Game.diamonds], UI.SOFT)
 		var x := UI.icon_button("back", "steel", func() -> void: _help_choice.emit(""))
 		box.add_child(x)
 		x.position = Vector2(18, 12)
@@ -828,14 +828,14 @@ func show_end(won: bool, stars: int, coins: int, gems: int, first := false) -> v
 	if gems > 0:
 		_prize(box, "diamond", gems, Vector2(340, 180), 1.3)
 	# DOUBLE REWARD: ad dekho, coins dugne
-	var twice: Button = _big(box, "DOUBLE REWARD   +%d" % coins, "green", 272, func() -> void: pass, "ad")
+	var twice: Button = _big(box, "DOUBLE REWARD   +%s" % Game.money(coins), "green", 272, func() -> void: pass, "ad")
 	twice.size.y = 90
 	twice.pivot_offset = twice.size * 0.5
 	var pulse := twice.create_tween().set_loops()
 	pulse.tween_property(twice, "scale", Vector2.ONE * 1.03, 0.5).set_trans(Tween.TRANS_SINE)
 	pulse.tween_property(twice, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
 	var total := _title(box, "", 19, UI.SOFT, 548)
-	var show_total := func() -> void: total.text = "You have  %d coins,  %d diamonds" % [Game.coins, Game.diamonds]
+	var show_total := func() -> void: total.text = "You have  %s coins,  %d diamonds" % [Game.money(Game.coins), Game.diamonds]
 	show_total.call()
 	var state := {"busy": false}
 	twice.pressed.connect(func() -> void:

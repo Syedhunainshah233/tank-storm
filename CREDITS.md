@@ -33,6 +33,7 @@ The sounds are mixes of the free recordings below. Names marked CC BY must stay 
 - Massive Explosion 1 (589793), Massive Explosion 2 (DRAGON-STUDIO)
 
 ## Software
+- Voices: made with Kokoro-82M (Apache License 2.0, github.com/hexgrad/kokoro)
 - Godot Engine (MIT License, godotengine.org/license)
 - Godot AdMob plugin: Poing Studios (MIT License, addons/admob/LICENSE)
 - Saira Condensed font (SIL Open Font License, assets/font/OFL_LICENSE.txt)
