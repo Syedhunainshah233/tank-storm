@@ -1,0 +1,14 @@
+--- internet disable
+--- internet enable
+try 1: 24 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 1: 36 s: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103
+try 1: START: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 1: battle: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 2: 24 s: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103
+try 2: 36 s: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103
+try 2: START: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103
+try 2: battle: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 3: 24 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 3: 36 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103
+try 3: START: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103
+try 3: battle: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: 103

@@ -1,0 +1,18 @@
+          timestamp=2026-12-26 19:44:00.108 pid=7357 realUid=99001 packageUid=10192 definingUid=10133 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=84MB rss=157MB description=isolated not needed state=empty trace=null
+          timestamp=2026-12-26 19:44:00.107 pid=7278 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=300MB rss=441MB description=stop com.syedtechdevelopers.tankstorm due to from pid 7658 state=empty trace=null
+          timestamp=2026-12-26 19:42:39.207 pid=6215 realUid=99000 packageUid=10192 definingUid=10133 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=86MB rss=184MB description=isolated not needed state=empty trace=null
+          timestamp=2026-12-26 19:42:39.201 pid=5957 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=184MB rss=247MB description=stop com.syedtechdevelopers.tankstorm due to from pid 7234 state=empty trace=null
+          timestamp=2026-12-26 19:41:19.843 pid=5392 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=239MB rss=338MB description=stop com.syedtechdevelopers.tankstorm due to from pid 5854 state=empty trace=null
+          timestamp=2026-12-26 19:40:22.170 pid=4749 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=236MB rss=335MB description=stop com.syedtechdevelopers.tankstorm due to from pid 5341 state=empty trace=null

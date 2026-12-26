@@ -1,0 +1,25 @@
+12-26 19:39:38.071   547   602 I ActivityManager: Killing 4146:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 19:40:03.421   547  2157 I ActivityManager: Process com.google.android.gms.persistent (pid 1513) has died: fg  BTOP
+12-26 19:40:03.482   547   561 I ActivityManager: Process com.google.android.gms (pid 1570) has died: fg  FGS 
+12-26 19:40:03.899   547  2892 I ActivityManager: Process com.google.android.gms.ui (pid 4502) has died: svc SVC 
+12-26 19:40:22.167   547  2580 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5341
+12-26 19:40:22.170   547  2580 I ActivityManager: Killing 4749:com.syedtechdevelopers.tankstorm/u0a192 (adj 0): stop com.syedtechdevelopers.tankstorm due to from pid 5341
+12-26 19:40:22.237   547  2854 I WindowManager: WIN DEATH: Window{f2d2867 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 19:40:24.419   547  1805 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5366
+12-26 19:41:18.259   547   602 I ActivityManager: Killing 4221:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 19:41:19.841   547  1882 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5854
+12-26 19:41:19.843   547  1882 I ActivityManager: Killing 5392:com.syedtechdevelopers.tankstorm/u0a192 (adj 700): stop com.syedtechdevelopers.tankstorm due to from pid 5854
+12-26 19:42:17.348   547  2727 I ActivityManager: Process com.android.settings (pid 1150) has died: cch+65 TRNB
+12-26 19:42:20.908   547  2303 I ActivityManager: Process com.android.emergency (pid 4483) has died: cch+55 CEM 
+12-26 19:42:20.934   547   561 I ActivityManager: Process com.google.android.gms.ui (pid 5212) has died: cch+99 CEM 
+12-26 19:42:20.942   547  2871 I ActivityManager: Process com.google.android.cellbroadcastreceiver (pid 1328) has died: cch+99 CEM 
+12-26 19:42:21.000   547   561 I ActivityManager: Process com.android.traceur (pid 3142) has died: cch+55 CEM 
+12-26 19:42:21.010   547  2303 I ActivityManager: Process com.google.android.healthconnect.controller (pid 4531) has died: cch+85 CEM 
+12-26 19:42:39.197   547   561 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 7234
+12-26 19:42:39.201   547   561 I ActivityManager: Killing 5957:com.syedtechdevelopers.tankstorm/u0a192 (adj 0): stop com.syedtechdevelopers.tankstorm due to from pid 7234
+12-26 19:42:39.207   547   561 I ActivityManager: Killing 6215:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-26 19:42:39.306   547   624 I WindowManager: WIN DEATH: Window{be66463 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 19:44:00.106   547   624 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 7658
+12-26 19:44:00.107   547   624 I ActivityManager: Killing 7278:com.syedtechdevelopers.tankstorm/u0a192 (adj 0): stop com.syedtechdevelopers.tankstorm due to from pid 7658
+12-26 19:44:00.108   547   624 I ActivityManager: Killing 7357:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 0): isolated not needed
+12-26 19:44:00.241   547  2157 I WindowManager: WIN DEATH: Window{c0fb003 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
