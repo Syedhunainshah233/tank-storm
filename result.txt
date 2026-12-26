@@ -1,0 +1,6 @@
+launch 1: game running
+mission 1: game running
+shot 1: game running
+shot 2: game running
+shot 3: game running
+tiger: game running
