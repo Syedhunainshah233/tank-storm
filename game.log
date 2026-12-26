@@ -1,0 +1,4 @@
+12-26 19:39:54.401   546   600 I ActivityManager: Killing 2478:com.google.android.gm/u0a138 (adj 0): change com.google.android.gm
+12-26 19:39:56.066   546   600 I ActivityManager: Killing 4181:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 19:39:56.117   546   600 I ActivityManager: Killing 4230:com.google.android.settings.intelligence/u0a118 (adj -10000): change com.google.android.settings.intelligence
+12-26 19:40:08.215   546   623 I ActivityManager: Process com.android.externalstorage (pid 2993) has died: cch+65 CEM 

@@ -1,0 +1,47 @@
+--- internet disable
+15 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+30 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+45 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+60 s:  | crashes 0 | 0 not-responding | net 
+75 s: EMULATOR DEAD
+90 s: EMULATOR DEAD
+105 s: EMULATOR DEAD
+120 s: EMULATOR DEAD
+135 s: EMULATOR DEAD
+150 s: EMULATOR DEAD
+165 s: EMULATOR DEAD
+180 s: EMULATOR DEAD
+195 s: EMULATOR DEAD
+210 s: EMULATOR DEAD
+225 s: EMULATOR DEAD
+240 s: EMULATOR DEAD
+255 s: EMULATOR DEAD
+270 s: EMULATOR DEAD
+285 s: EMULATOR DEAD
+300 s: EMULATOR DEAD
+315 s: EMULATOR DEAD
+330 s: EMULATOR DEAD
+345 s: EMULATOR DEAD
+360 s: EMULATOR DEAD
+375 s: EMULATOR DEAD
+390 s: EMULATOR DEAD
+405 s: EMULATOR DEAD
+420 s: EMULATOR DEAD
+435 s: EMULATOR DEAD
+450 s: EMULATOR DEAD
+465 s: EMULATOR DEAD
+480 s: EMULATOR DEAD
+495 s: EMULATOR DEAD
+510 s: EMULATOR DEAD
+525 s: EMULATOR DEAD
+540 s: EMULATOR DEAD
+555 s: EMULATOR DEAD
+570 s: EMULATOR DEAD
+585 s: EMULATOR DEAD
+600 s: EMULATOR DEAD
+615 s: EMULATOR DEAD
+630 s: EMULATOR DEAD
+645 s: EMULATOR DEAD
+660 s: EMULATOR DEAD
+HTEST battle 0  fps 4.0 mem 120
+end: EMULATOR DEAD
