@@ -44,11 +44,15 @@ func _ready() -> void:
 	# maqsad
 	var goals := Game.goals_for(lv)
 	for i in goals.size():
-		var ic := UI.image("res://assets/icons/%s.png" % ("base" if String(goals[i]).contains("base") else "skull_tank"), Vector2(44, 44))
-		ic.position = Vector2(36, 118 + i * 52)
+		var many := goals.size() > 2                 # teen maqsad: qataarein zara qareeb
+		var gap := 41.0 if many else 52.0
+		var top := 108.0 if many else 118.0
+		var pic := "base" if String(goals[i]).contains("base") else ("heli" if String(goals[i]).contains("helicopter") else "skull_tank")
+		var ic := UI.image("res://assets/icons/%s.png" % pic, Vector2(38, 38) if many else Vector2(44, 44))
+		ic.position = Vector2(36, top + i * gap)
 		p.add_child(ic)
-		var g := UI.label(goals[i], 27)
-		g.position = Vector2(94, 121 + i * 52)
+		var g := UI.label(goals[i], 25 if many else 27)
+		g.position = Vector2(94, top + 3 + i * gap)
 		p.add_child(g)
 	# aage kaun hai: har marhale ka khaka
 	var stages := Game.stages_for(lv)
@@ -63,23 +67,27 @@ func _ready() -> void:
 		var s := UI.label("STAGE %d" % (i + 1), 17, UI.SOFT)
 		s.position = Vector2(12, 4)
 		c.add_child(s)
+		# is marhale mein kaun kaun: tank, base, helicopter (tasveerein barabar barabar)
+		var who: Array = []
 		if stages[i] == "base":
-			var b := UI.image("res://assets/icons/base.png", Vector2(70, 70))
-			b.position = Vector2(w * 0.5 - 35, 18)
-			c.add_child(b)
-			_name(c, BaseData.BASES[Game.base_for(lv)].name, w)
-		else:
-			var many := 2 if stages[i] == "duo" else 1
-			var text := ""
-			for k in many:
-				var info := Game.enemy_for(lv, n)
-				n += 1
-				var pic := UI.image("res://assets/portraits/%s.png" % Game.TANKS[info.skin].id, Vector2(minf(w / many - 10.0, 150.0), 74))
-				pic.flip_h = true
-				pic.position = Vector2(w * (k + 0.5) / many - pic.size.x * 0.5, 20)
-				c.add_child(pic)
-				text += ("" if k == 0 else " + ") + String(info.name)
-			_name(c, text, w)
+			who.append(["res://assets/icons/base.png", BaseData.BASES[Game.base_for(lv)].name])
+		for k in Game.tanks_at(lv, i):
+			var info := Game.enemy_for(lv, n)
+			n += 1
+			who.append(["res://assets/portraits/%s.png" % Game.TANKS[info.skin].id, String(info.name)])
+		if Game.heli_at(lv, i):
+			who.append(["res://assets/portraits/heli.png", "HELICOPTER"])
+		var names: Array[String] = []
+		for k in who.size():
+			var box := Vector2(minf(w / who.size() - 10.0, 150.0), 74)
+			if String(who[k][0]).contains("icons"):
+				box = Vector2.ONE * minf(70.0, box.x)
+			var pic := UI.image(who[k][0], box)
+			pic.flip_h = true
+			pic.position = Vector2(w * (k + 0.5) / who.size() - box.x * 0.5, 20)
+			c.add_child(pic)
+			names.append(who[k][1])
+		_name(c, " + ".join(names), w)
 	# extra rockets
 	var e := UI.label("EXTRA AMMO", 20, UI.SOFT)
 	e.position = Vector2(36, 374)
@@ -112,7 +120,10 @@ func _ready() -> void:
 
 
 func _name(c: Control, text: String, w: float) -> void:
-	var l := UI.center(UI.label(text, 19, Color("ffc98a")))
+	var size := 19
+	while size > 12 and UI.F8.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w - 12.0:
+		size -= 1
+	var l := UI.center(UI.label(text, size, Color("ffc98a")))
 	c.add_child(l)
 	l.position = Vector2(0, 94)
 	l.size = Vector2(w, 28)

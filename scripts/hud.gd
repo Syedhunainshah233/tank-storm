@@ -140,6 +140,9 @@ func set_foes(foes: Array[Node2D], fresh := true) -> void:
 		elif f is Squad:
 			b.title = f.data.name
 			b.portrait = SQUAD_PIC
+		elif f is Heli:
+			b.title = f.data.name
+			b.portrait = load("res://assets/portraits/heli.png")
 		else:
 			b.title = f.data.name
 			b.portrait = load("res://assets/icons/base.png")
@@ -153,7 +156,16 @@ func set_foes(foes: Array[Node2D], fresh := true) -> void:
 		return
 	_info_time = 9.0
 	labels.goal.text = "STAGE %d / %d   %s" % [get_parent().stage + 1, get_parent().stages.size(),
-		"DESTROY THE BASE" if foes[0] is EnemyBase else ("DESTROY THE ENEMY TANK" if foes.size() == 1 else "DESTROY BOTH TANKS")]
+		_goal_text(foes)]
+
+
+func _goal_text(foes: Array[Node2D]) -> String:
+	var air := foes.any(func(f: Node2D) -> bool: return f is Heli)
+	if foes[0] is EnemyBase:
+		return "DESTROY THE BASE" + (" AND HELICOPTER" if air else "")
+	if air:
+		return "DESTROY THE TANK AND HELICOPTER"
+	return "DESTROY THE ENEMY TANK" if foes.size() == 1 else "DESTROY BOTH TANKS"
 
 
 func _process(delta: float) -> void:
@@ -380,16 +392,17 @@ func _make_controls() -> void:
 	# daayan angutha: FIRE, us ke barabar rockets aur repair
 	_turn_ring = Control.new()             # FIRE button ke gird 25 second ka ghera
 	_turn_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_fire_box, _turn_ring, Vector2(-148, -186), Vector2(144, 184), 1, 1)
+	const EDGE := Vector2(-28, -20)        # screen ke kinare se fasla
+	UI.place(_fire_box, _turn_ring, Vector2(-148, -186) + EDGE, Vector2(144, 184), 1, 1)
 	_turn_ring.draw.connect(_draw_turn)
-	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136), 124, 1, 1, "round_red")
+	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136) + EDGE, 124, 1, 1, "round_red")
 	fire_button.down.connect(func() -> void: fire_pressed.emit())
 	for i in 3:
-		var b := _btn(_deck, ["ammo_shell", "ammo_heavy", "ammo_air"][i], Vector2(-466 + i * 79, -81), 64, 1, 1)
+		var b := _btn(_deck, ["ammo_shell", "ammo_heavy", "ammo_air"][i], Vector2(-489 + i * 79, -81), 64, 1, 1)
 		b.grow = 6.0
 		b.down.connect(func() -> void: ammo_pressed.emit(i))
 		ammo_buttons.append(b)
-	repair_button = _btn(_deck, "repair", Vector2(-229, -81), 64, 1, 1)
+	repair_button = _btn(_deck, "repair", Vector2(-252, -81), 64, 1, 1)
 	repair_button.grow = 6.0
 	repair_button.down.connect(func() -> void: repair_pressed.emit())
 	# zoom: sirf dekhne ke liye, upar kone mein
@@ -520,7 +533,7 @@ func _make_pointer() -> void:
 		var s := _arrow.size
 		var right := _pointer.x > s.x * 0.5
 		var x := s.x - 34.0 if right else 34.0
-		var y := clampf(_pointer.y, 250.0, s.y - 236.0)      # FIRE ke gird timer se upar
+		var y := clampf(_pointer.y, 250.0, s.y - 256.0)      # FIRE ke gird timer se upar
 		var d := 1.0 if right else -1.0
 		var bob := sin(Time.get_ticks_msec() * 0.006) * 4.0
 		var c := Color("ff9b52")
@@ -717,10 +730,38 @@ func _ask_leave() -> void:
 	_big(box, "LEAVE", "red", 280, func() -> void: go.emit("leave"))
 
 
+var _off_box: Control = null
+
+
 func close_leave() -> void:
 	if is_instance_valid(_leave_box):
 		_leave_box.queue_free()
 	_leave_box = null
+
+
+## 1 VS 1: net chala gaya. Jang ruki hui hai (tree paused), sirf yeh dabba chalta hai
+func show_offline() -> void:
+	if is_instance_valid(_off_box):
+		return
+	release_all()
+	_off_box = _overlay(Vector2(600, 330))
+	var box: Control = _off_box.get_node("Box")
+	_title(box, "YOU ARE OFFLINE", 50, Color("ff8a70"), 22)
+	_title(box, "The battle has stopped", 26, CREAM, 92)
+	_title(box, "Turn on Wi-Fi or mobile data", 22, UI.SOFT, 130)
+	var dots := _title(box, "RECONNECTING...", 24, UI.YELLOW, 172)
+	var tw := dots.create_tween().set_loops()
+	tw.tween_property(dots, "modulate:a", 0.3, 0.6)
+	tw.tween_property(dots, "modulate:a", 1.0, 0.6)
+	_big(box, "LEAVE", "red", 232, func() -> void:
+		get_tree().paused = false
+		go.emit("leave"))
+
+
+func close_offline() -> void:
+	if is_instance_valid(_off_box):
+		_off_box.queue_free()
+	_off_box = null
 
 
 func duel_setup(my_name: String) -> void:

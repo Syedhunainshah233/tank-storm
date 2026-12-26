@@ -18,11 +18,15 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
 - **Ghari 2:30** (har ilaqe ki apni): waqt khatam hote hi, chahe kisi ki bari ho ya rocket hawa mein ho (`_hold`) -> "TIME'S UP!" manzar (flares, jets, dhamake) -> dushman ki madad: tank ya soldiers.
   Level ke sath barhti hai: 1 se 4 tank, 2 se 7 soldiers. Ek ilaqe mein zyada se zyada 2 dafa. (`TIME`, `WAVES`, `_backup_plan` in `main.gd`)
 - **Soldiers** (`squad.gd`): zyada tar RPG, baaqi rifle / SMG / machine gun, aur ek SNIPER jo oonchi jagah par lait kar laser se nishana leta hai.
+- **HELICOPTER** (`heli.gd`, `heli_pilot.gd`): har mission ke doosre marhale mein (`Game.heli_at`), aur kabhi kabhi madad mein (`HELI_ODDS`). Hawa mein thehrta hai, apni bari mein jagah badal kar gun, 4 rockets ya missile.
+  Sirf seedha rocket (ya bohat qareeb ka dhamaka) lagta hai. Tabahi 5 tarah ki (`_end_*`): hawa mein phatna, gir kar dhamaka, utar jana (2 pilot nikal kar larte hain), dum tootna, pilot parachute se kood jana.
 - **HELP button** (upar baayein): soldier = 2,500 coins ya 1 ad (5 tak), friend tank = 20,000 coins, 2 diamonds ya 1 ad. Saathi aap ke fire ke baad fire karte hain aur agle ilaqe mein sath jate hain. Pehli mission mein yeh button nahi hota.
 - **Tank ka wazan** (`tank.gd`: `_support`, `_stick_to_ground`): chalte raho to raftaar banti hai, tez raftaar mein gadhe ke kinare se uchhal kar zor se girta hai.
 - **Laal jhanda = 5 meter**: do tankon ke beech kam se kam 5 meter jagah rehti hai (`GAP`, `_fronts`, `_enemy_room` in `main.gd`). Aap fuel ke hisab se chal kar dushman ke 5 meter paas tak ja sakte hain; jhanda dushman ke sath khisakta hai.
 
 ## Ads (`scripts/ads.gd`)
+**Google ka hissa (`MobileAds.initialize`) tayyar hone se pehle koi ad ya banner mat mango (`_up`)**: warna Android poori game band kar deta hai (1.3.2 tak offline crash ki wajah yehi thi).
+
 | Kahan | Qism |
 |---|---|
 | App khulna | app open |
@@ -85,3 +89,5 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 ## Fuel upgrade (1.3.1)
 - Modify Room has a sixth slot, FUEL (`Game.SLOTS`): +12% fuel per part, 5 parts, same prices as the other slots. The part hangs behind the hull (`Fuel` node in tank.tscn, art `assets/tanks/fuel.png`, `TankArt.FUEL`, same for every tank). It is never damaged, so it has no icon under the health bar.
 - 1 VS 1 stays equal: everybody has the same fuel there (`Game.duel_stats`), the part is only for looks.
+- Net jana (1.4.0): online 1 VS 1 (asli khiladi ya bot) mein net jaye to jang ruk jati hai, "YOU ARE OFFLINE". Net wapas aate hi doosra jeetta hai aur aap ki haar likhi jati hai. 20 second se zyada app se bahar (`Duel.AWAY_MOST`), ya game band kar di (`Game.duel_open`): haar.
+  Bot sirf tab milta hai jab isi lamhe ki nayi jaanch kamyab ho (`Net.check_now`). `Net.fast` = online match ke dauran har 3 second jaanch; 2.5 second lagataar net na ho tab offline.

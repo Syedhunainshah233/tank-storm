@@ -9,12 +9,17 @@ signal changed
 const PLACES := [["https://connectivitycheck.gstatic.com/generate_204", 204], ["https://syedhunainshah233.github.io/tank-storm/online.txt", 200]]
 const EVERY := 12.0                  # itne second baad dobara jaanch
 const EVERY_OFFLINE := 5.0
+const EVERY_FAST := 3.0                # online 1 VS 1 ke dauran: net jaye to 4-5 second mein pata chale
 
 var online := false
 var skip := false                    # sirf developer ke test
 var _http: HTTPRequest
+var fast := false                    # online 1 VS 1 chal raha hai ya khiladi dhoondha ja raha hai
 var _busy := false
+var _sees_ip := false                # net chalte waqt phone ka apna pata nazar aata hai (har phone par nahi)
+var _ok := false                     # sab se aakhri jaanch ka nateeja
 var _misses := 0
+var _miss_at := 0.0                  # nakaam jaanchein kab se ho rahi hain
 var _next := 0.0
 var _places: Array = PLACES
 var _started := false
@@ -46,15 +51,44 @@ func begin() -> void:
 		_check()
 
 
-## Abhi, isi waqt net hai?
-func check_now() -> bool:
+## Abhi, isi waqt net hai? Hamesha nayi jaanch: purani khabar par bharosa nahi. Ek dafa nakaam ho to foran doosri
+## patience = zyada se zyada itne second. Itni der mein jawab na aaye to "nahi"
+func check_now(patience := 12.0) -> bool:
 	if skip:
 		return online
-	if not _busy:
-		_check()
-	while _busy:
+	_started = true
+	var end := _now() + patience
+	while _busy and _now() < end:
 		await get_tree().process_frame
-	return online
+	for i in 2:
+		if not _busy:
+			_check()
+		while _busy and _now() < end:
+			await get_tree().process_frame
+		if _busy:
+			return false
+		if _ok:
+			return true
+	return false
+
+
+## Phone ke paas net ka koi pata (IP) hi nahi: Wi-Fi aur data dono band. Is par tabhi bharosa jab net chalte waqt pata nazar aa chuka ho
+func _no_address() -> bool:
+	var all := IP.get_local_addresses()
+	for a in all:
+		if not (a.begins_with("127.") or a.begins_with("169.254.") or a.to_lower().begins_with("fe80") or a in ["::1", "0:0:0:0:0:0:0:1", "0.0.0.0", "::"]):
+			return false
+	return not all.is_empty()
+
+
+## Net on hai aur aakhri jaanch bhi kamyab thi
+func steady() -> bool:
+	return skip and online or online and _misses == 0
+
+
+## Kisi aur jagah net ka masla nazar aaya: agli jaanch abhi
+func hurry() -> void:
+	_next = 0.0
 
 
 ## Pehli jaanch poori hone ka intezar (zyada se zyada itne second)
@@ -74,7 +108,8 @@ func _process(_delta: float) -> void:
 func _check() -> void:
 	_busy = true
 	var ok := false
-	for p: Array in _places:
+	var dead := _sees_ip and _no_address()      # Wi-Fi aur data dono band: poochne ki zaroorat nahi, foran pata chal gaya
+	for p: Array in ([] if dead else _places):
 		if _http.request(p[0], ["Cache-Control: no-cache"]) == OK:
 			var r: Array = await _http.request_completed
 			ok = r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == p[1]
@@ -84,14 +119,26 @@ func _check() -> void:
 						_clock = maxf(read_date(h.substr(5)) - _now(), 0.0)
 		if ok:
 			break
+	if ok and not _sees_ip:
+		_sees_ip = not _no_address()
+	_ok = ok
+	if not ok and _misses == 0:
+		_miss_at = _now()
 	_misses = 0 if ok else _misses + 1
-	_next = _now() + (EVERY if ok else (EVERY_OFFLINE if not online or _misses >= 2 else 1.0))
+	# online 1 VS 1 mein 2.5 second lagataar net na ho tab "offline": Wi-Fi se mobile data par jaate waqt ka jhatka haar na bane
+	var gone := _misses >= 2 and (not fast or _now() - _miss_at >= 2.5)
+	if ok:
+		_next = _now() + (EVERY_FAST if fast else EVERY)
+	elif online and not gone:
+		_next = _now() + 1.0
+	else:
+		_next = _now() + (2.0 if fast else EVERY_OFFLINE)
 	if ok and not online:
 		online = true
 		_busy = false
 		changed.emit()
 		back_online.emit()
-	elif not ok and online and _misses >= 2:
+	elif gone and online:
 		online = false
 		_busy = false
 		changed.emit()

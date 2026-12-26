@@ -69,3 +69,28 @@ const GUNS := {
 	"giant_b": [652, 8, 769, 192, -233, -100]
 }
 
+## HELICOPTER (assets/air/heli.png, pack.py): dum ke bina jism 3 dafa: 2 pilot, 1 pilot, khaali cockpit
+const HELI := {
+	"body": [4, 4, 678, 373, -684.5, 70.5],
+	"body1": [688, 4, 678, 373, -684.5, 70.5],
+	"body0": [1366, 4, 678, 373, -684.5, 70.5],
+	"tail": [4, 392, 382, 247, -1048.5, 163.0],
+	"tdisc": [400, 392, 180, 180, -90.0, -90.0],
+	"tblade": [592, 392, 174, 174, -87.0, -87.0],
+	"disc": [780, 392, 966, 52, -483.0, -26.0],
+	"blade": [780, 460, 460, 20, 22.5, -10.0],
+	"gun": [780, 496, 130, 31, -25.5, -17.5],
+	"missile": [930, 496, 141, 31, -72.0, -15.5],
+	"rocket": [1090, 496, 69, 19, -34.5, -9.5]
+}
+
+## Hisse helicopter par kahan lagte hain (isi tasveer ke pixel, naak = 0)
+const HELI_AT := {
+	"mast": Vector2(-433.5, 147.0),
+	"tail": Vector2(-984.8, 194.2),
+	"gun": Vector2(-159.0, 377.2),
+	"mis": [Vector2(-486.0, 365.2), Vector2(-486.0, 391.5)],
+	"pod": Vector2(-363.0, 373.5),
+	"mid": Vector2(-480.0, 300.0),
+	"wheel": Vector2(-294.0, 440.2)
+}

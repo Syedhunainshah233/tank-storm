@@ -5,13 +5,13 @@ extends Node
 ## (AudioStreamPlayer2D har frame audio thread ko chherta hai, isliye istemal nahi kiya.)
 
 const DIR := "res://assets/sound/"
-const GROUPS := {"explosion": 4, "armor": 4, "casing": 3, "ricochet": 3, "rifle": 3, "mg": 2, "bullet": 2, "part": 3, "collapse": 3, "thunder": 3}
+const GROUPS := {"explosion": 4, "armor": 4, "casing": 3, "ricochet": 3, "rifle": 3, "mg": 2, "bullet": 2, "part": 3, "collapse": 3, "thunder": 3, "heli_gun": 3}
 ## Har rocket ki 4 apni awazein: fire_, ground_ (zameen), hit_ (tank par), kill_ (tank tabah)
 const ROCKET_SOUNDS := ["fire_", "ground_", "hit_", "kill_"]
 const SINGLE := ["jet", "bomb_fall", "shell_fly", "reload", "tree", "dirt", "land", "land_heavy", "alarm", "wheel_off", "equip", "unequip", "hatch", "tiger_scene",
 	"hmg", "sniper", "rpg", "mortar", "tesla", "cargo", "parachute", "radio", "slowmo", "split", "steer", "ui_click", "ui_hover",
-	"ui_error", "ui_buy", "ui_whoosh", "ui_go", "ui_beep", "coin", "coin_tick", "diamond", "win", "lose"]
-const LOOPS := ["engine_idle", "engine_drive", "tracks", "turret", "fire_loop", "siren", "amb_birds", "amb_wind", "amb_night", "amb_rain",
+	"heli_missile", "heli_boom", "heli_boom2", "heli_pass", "heli_warn", "ui_error", "ui_buy", "ui_whoosh", "ui_go", "ui_beep", "coin", "coin_tick", "diamond", "win", "lose"]
+const LOOPS := ["engine_idle", "engine_drive", "tracks", "turret", "fire_loop", "siren", "heli_loop", "amb_birds", "amb_wind", "amb_night", "amb_rain",
 	"distant_battle"]
 var _streams := {}
 var _bags := {}

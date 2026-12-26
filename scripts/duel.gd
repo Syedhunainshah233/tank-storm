@@ -8,6 +8,7 @@ signal news(text: String)                # "SEARCHING..." jaisi baat
 signal found                             # match pakka
 signal failed(text: String)              # nahi ho saka, wajah
 signal lost(why: String)                 # match ke beech raabta toota: "left" / "net"
+signal came_back(away: float)            # phone par dobara game khuli, itne second bahar rahe
 
 const VERSION := 1
 const SEARCH := 15.0                     # itne second khiladi dhoondna, phir computer
@@ -15,6 +16,8 @@ const WIN_ONLINE := 6000
 const LOSE_ONLINE := 1500
 const WIN_BLUE := 2000
 const LOSE_BLUE := 800
+const OFFLINE := "You are offline"
+const AWAY_MOST := 20.0                  # online match mein itne second se zyada bahar = haar (doosre phone ko 26 second mein pata chalta hai)
 const BLUE_PAID := 5                     # Bluetooth ke itne match roz inaam dete hain
 
 var mode := ""                           # "online", "blue"
@@ -27,6 +30,7 @@ var inbox: Array[Dictionary] = []
 var cloud: Cloud
 var blue: Blue
 var _away := 0.0
+var _away_date := 0.0
 var _busy := 0
 
 
@@ -82,23 +86,32 @@ func search() -> void:
 	_busy += 1
 	var me := _busy
 	news.emit("SEARCHING FOR AN OPPONENT")
-	var r := await _net().find(card(), SEARCH)
+	Net.fast = true
+	var got := [""]
+	_look_for(got)
+	var end := Cloud.now() + SEARCH + 3.0       # net atka hua ho to bhi is se zyada intezar nahi
+	while me == _busy and got[0] == "" and Net.online and Cloud.now() < end:
+		await get_tree().process_frame
 	if me != _busy:
 		return
-	match r:
-		"found":
-			_begin(cloud.rival, cloud.match_seed, cloud.side == "h")
-		"stop":
-			pass
-		"net":
-			if await Net.check_now():         # net to hai, server tak nahi pohanche
-				_versus_computer()
-			else:
-				failed.emit("Online battle needs internet. Turn on Wi-Fi or mobile data")
-		"full":
-			_versus_computer()
-		_:
-			_versus_computer()
+	if got[0] == "found":
+		_begin(cloud.rival, cloud.match_seed, cloud.side == "h")
+		return
+	if got[0] == "":
+		cloud.give_up()
+	# koi khiladi nahi mila. Bot sirf tab jab net waqai chal raha ho
+	var ok: bool = Net.steady() and await Net.check_now(8.0)
+	if me != _busy:
+		return
+	if ok:
+		_versus_computer()
+	else:
+		Net.fast = false
+		failed.emit(OFFLINE)
+
+
+func _look_for(got: Array) -> void:
+	got[0] = await _net().find(card(), SEARCH)
 
 
 func _versus_computer() -> void:
@@ -224,6 +237,7 @@ func finish() -> void:
 	if not on:
 		return
 	on = false
+	Net.fast = false
 	inbox.clear()
 	_busy += 1
 	if computer:
@@ -242,19 +256,24 @@ func finish() -> void:
 func stop() -> void:
 	_busy += 1
 	on = false
+	Net.fast = false
 	inbox.clear()
 	if blue:
 		blue.stop()
 	if cloud and cloud.slot != "":
 		cloud.cancel()
 	elif cloud:
-		cloud._run += 1
+		cloud.give_up()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_away = Cloud.now()
+		_away_date = Time.get_unix_time_from_system()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and _away > 0.0:
+		# phone so jaye to andar ki ghari ruk jati hai, is liye tareekh wali ghari bhi dekho
+		var gone_for := maxf(Cloud.now() - _away, clampf(Time.get_unix_time_from_system() - _away_date, 0.0, 86400.0))
 		if cloud:
-			cloud.woke(Cloud.now() - _away)
+			cloud.woke(gone_for)
 		_away = 0.0
+		came_back.emit(gone_for)

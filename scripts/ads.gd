@@ -41,6 +41,7 @@ var in_battle := false
 var showing := false
 var live := false                    # plugin maujood hai (Android)
 var _started := false
+var _up := false                     # AdMob tayyar hai. Is se pehle ek bhi ad mangi to Google ka hissa poori game band kar deta hai
 var _ads := {}                       # kind -> ad
 var _born := {}                      # kind -> kab load hua
 var _loading := {}
@@ -105,10 +106,13 @@ func _init_ads() -> void:
 	MobileAds.set_request_configuration(conf)
 	var done := OnInitializationCompleteListener.new()
 	done.on_initialization_complete = func(_s: InitializationStatus) -> void:
+		_up = true
 		for kind: String in ["open", "interstitial", "rewarded", "bonus"]:
 			_load(kind)
 		if _banner_on:
 			banner(true)
+		if _native_on:
+			native(true)
 	MobileAds.initialize(done)
 
 
@@ -124,7 +128,7 @@ func show_choices() -> void:
 
 # ------------------------------------------------------------- LOAD
 func _load(kind: String) -> void:
-	if not live or _loading.get(kind, false) or _ads.has(kind) or now() < _again.get(kind, 0.0):
+	if not live or not _up or _loading.get(kind, false) or _ads.has(kind) or now() < _again.get(kind, 0.0):
 		return
 	_loading[kind] = true
 	var good := func(ad: Variant) -> void:
@@ -164,7 +168,7 @@ func _load(kind: String) -> void:
 
 ## Net wapas aaya: jo ads nahi hain woh foran mango, banner bhi
 func reload() -> void:
-	if not live or not _started:
+	if not live or not _up:
 		return
 	for kind: String in ["open", "interstitial", "rewarded", "bonus"]:
 		_again[kind] = 0.0
@@ -326,7 +330,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------- BANNER (menu) aur NATIVE (shop)
 func banner(on: bool) -> void:
 	_banner_on = on
-	if not live or not _started:
+	if not live or not _up:
 		return
 	if on and _banner == null:
 		_banner = AdView.new(_ids.banner, AdSize.BANNER, AdPosition.TOP)
@@ -348,7 +352,7 @@ func banner_hide(yes: bool) -> void:
 ## Shop mein: screen ke neeche beech mein (wahan jagah khaali chhori hui hai)
 func native(on: bool) -> void:
 	_native_on = on
-	if not live or not _started:
+	if not live or not _up:
 		return
 	if on:
 		if _native == null:
