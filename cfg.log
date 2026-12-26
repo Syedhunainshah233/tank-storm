@@ -1,0 +1,400 @@
+12-26 03:41:14.168   550  2267 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-26 03:41:14.565  3672  3672 D nativeloader: Configuring product-clns-6 for unbundled product apk /product/priv-app/GoogleOneTimeInitializer/GoogleOneTimeInitializer.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/GoogleOneTimeInitializer/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.onetimeinitializer:/product/lib64:/system/product/lib64
+12-26 03:41:14.706  1581  1652 I native  : I0000 00:00:1798256474.706406    1652 permission-checker.cc:82] Creating PermissionChecker based on ACL with config_version 1 having 12 permissions defined.
+12-26 03:41:14.988  2830  2960 D nativeloader: Configuring clns-11 for other apk . target_sdk_version=33, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+12-26 03:41:15.228  1139  1139 D CarrierConfigLoader: mHandler: EVENT_SYSTEM_UNLOCKED phoneId: 0
+12-26 03:41:15.228  1139  1139 D CarrierConfigLoader: System unlocked
+12-26 03:41:15.228  1139  1139 D CarrierConfigLoader: mHandler: EVENT_DO_FETCH_DEFAULT phoneId: 0
+12-26 03:41:15.270  1139  1139 D CarrierConfigLoader: File not found : /data/user_de/0/com.android.phone/files/carrierconfig-com.android.carrierconfig-override-89860***************-1.xml
+12-26 03:41:15.271  1581  3325 I EnterpriseLoader: [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-26 03:41:15.288  1139  1139 D CarrierConfigLoader: Loaded config from XML. package=com.android.carrierconfig phoneId=0
+12-26 03:41:15.312  1139  1139 D CarrierConfigLoader: mHandler: EVENT_FETCH_DEFAULT_DONE phoneId: 0
+12-26 03:41:15.323  1139  1139 D CarrierConfigLoader: updateSubscriptionDatabase: phoneId=0
+12-26 03:41:15.542  1139  1348 D CellBroadcastConfigTracker-0: IdleState message:5
+12-26 03:41:15.556  1139  1348 D CellBroadcastConfigTracker-0: DefaultState message:5
+12-26 03:41:15.566  1139  1139 D CarrierConfigLoader: mHandler: EVENT_SUBSCRIPTION_INFO_UPDATED phoneId: 0
+12-26 03:41:15.618  1139  1139 D CarrierConfigLoader: Broadcast CARRIER_CONFIG_CHANGED for phone 0, subId=1
+12-26 03:41:15.629  1139  1139 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+12-26 03:41:15.629  1139  1139 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+12-26 03:41:15.630  1139  1139 D MultiSimSettingController: isReadyToReevaluate: subInfoInitialized=true, carrierConfigsLoaded=true
+12-26 03:41:15.723  1087  1109 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-26 03:41:16.324  1139  1139 I Telephony: Carrier-config changed, checking for phone account updates.
+12-26 03:41:16.324  1139  1139 D Telephony: TelecomAccountRegistry: handleCarrierConfigChange: subId=1, accountSubId=1
+12-26 03:41:16.367  3752  3752 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=1000, uses_libraries=ALL, library_path=/product/app/Camera2/lib/x86_64:/product/app/Camera2/Camera2.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.camera2
+12-26 03:41:16.377  3752  3752 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/app/Camera2/Camera2.apk. target_sdk_version=1000, uses_libraries=, library_path=/product/app/Camera2/lib/x86_64:/product/app/Camera2/Camera2.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.camera2:/product/lib64:/system/product/lib64
+12-26 03:41:16.427  1139  1139 I ImsResolver: Received Carrier Config Changed for SlotId: 0, SubId: 1, sim state: 5
+12-26 03:41:16.428  1139  1453 I ImsResolver: updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=false
+12-26 03:41:16.428  1139  1453 I ImsResolver: updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=true
+12-26 03:41:16.428  1139  1453 I ImsResolver: updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=true
+12-26 03:41:16.547  3795  3795 D nativeloader: Configuring clns-shared-6 for other apk /apex/com.android.rkpd/priv-app/rkpdapp.google@340818080/rkpdapp.google.apk. target_sdk_version=34, uses_libraries=, library_path=/apex/com.android.rkpd/priv-app/rkpdapp.google@340818080/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.rkpdapp:/apex/com.android.rkpd/priv-app/rkpdapp.google@340818080:/system/lib64:/system_ext/lib64
+12-26 03:41:16.547  3800  3800 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/DynamicSystemInstallationService/lib/x86_64:/system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.dynsystem:/system/priv-app/DynamicSystemInstallationService:/system/lib64:/system_ext/lib64
+12-26 03:41:16.580  3832  3832 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/IntentResolver/IntentResolver.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/IntentResolver/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.intentresolver:/system/priv-app/IntentResolver:/system/lib64:/system_ext/lib64
+12-26 03:41:16.719  3795  3795 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-26 03:41:17.051   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:17.167  1140  1140 D BatterySettingsMigrateChecker: invoke verifySaverConfiguration()
+12-26 03:41:17.235  3865  3865 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/DynamicSystemInstallationService/lib/x86_64:/system/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.dynsystem:/system/priv-app/DynamicSystemInstallationService:/system/lib64:/system_ext/lib64
+12-26 03:41:17.283  3881  3881 D nativeloader: Configuring clns-shared-6 for other apk /system/app/NfcNci/NfcNci.apk. target_sdk_version=34, uses_libraries=, library_path=/system/app/NfcNci/lib/x86_64:/system/app/NfcNci/NfcNci.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.nfc:/system/app/NfcNci:/system/lib64:/system_ext/lib64
+12-26 03:41:17.418   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:17.427  3928  3928 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/Shell/Shell.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/Shell/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.shell:/system/priv-app/Shell:/system/lib64:/system_ext/lib64
+12-26 03:41:17.547   550  3955 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SystemConfigService
+12-26 03:41:17.547   550  3955 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SystemConfigService took to complete: 1ms
+12-26 03:41:17.547   550  3955 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.deviceconfig.DeviceConfigInit$Lifecycle
+12-26 03:41:17.547   550  3955 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.deviceconfig.DeviceConfigInit$Lifecycle took to complete: 0ms
+12-26 03:41:17.755   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:17.759   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:17.828   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:17.850   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:18.111  3307  3497 D ThemeSanitizerReceiver: No config existed, skipping theme sanitizer
+12-26 03:41:18.276   550   833 D WifiConfigManager: Remove all networks for app ApplicationInfo{839e87d com.android.nfc}
+12-26 03:41:18.308   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:18.329   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:18.340   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:18.354   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:18.373   550   833 D WifiConfigStore: Writing to stores completed in 96 ms.
+12-26 03:41:18.853   550   581 I ActivityManager: Start proc 3997:com.google.android.configupdater/u0a130 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-26 03:41:18.855  3997  3997 I d.configupdater: Using CollectorTypeCC GC.
+12-26 03:41:18.857  3997  3997 W d.configupdater: Unexpected CPU variant for x86: x86_64.
+12-26 03:41:18.857  3997  3997 W d.configupdater: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 03:41:18.859  3997  3997 E d.configupdater: Not starting debugger since process cannot load the jdwp agent.
+12-26 03:41:19.132  3997  3997 D nativeloader: Configuring product-clns-6 for unbundled product apk /product/priv-app/ConfigUpdater/ConfigUpdater.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/ConfigUpdater/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.configupdater:/product/lib64:/system/product/lib64
+12-26 03:41:19.168  3997  3997 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.configupdater: false
+12-26 03:41:19.168  3997  3997 V GraphicsEnvironment: com.google.android.configupdater is not listed in per-application setting
+12-26 03:41:19.409  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.424  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.439  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.450  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.485  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.492  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.512  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.524  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.525  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.548  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.554  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.583  3997  3997 E ConfigUpdater: ignoring update request
+12-26 03:41:19.993   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:20.135  1581  3336 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-26 03:41:20.136  1581  3336 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-26 03:41:20.137  1581  3336 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.cast [CONTEXT service_id=231 ]
+12-26 03:41:20.137  1581  3336 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.mobile_data_plan [CONTEXT service_id=231 ]
+12-26 03:41:20.166  4075  4075 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/GooglePackageInstaller/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.google.android.packageinstaller:/system/priv-app/GooglePackageInstaller:/system/lib64:/system_ext/lib64
+12-26 03:41:20.216  1581  3336 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-26 03:41:20.494  1526  3236 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator started execution. cause:7 exec_start_elapsed_seconds: 50 [CONTEXT service_id=218 ]
+12-26 03:41:20.718  4106  4106 D nativeloader: Configuring product-clns-6 for unbundled product apk /product/priv-app/AndroidAutoStubPrebuilt/AndroidAutoStubPrebuilt.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/AndroidAutoStubPrebuilt/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.projection.gearhead:/product/lib64:/system/product/lib64
+12-26 03:41:21.000     0     0 I servicemanager: Since 'android.hardware.drm.IDrmFactory/clearkey' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-26 03:41:21.089  4148  4148 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/app/PrebuiltGmail/lib/x86_64:/product/app/PrebuiltGmail/PrebuiltGmail.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gm
+12-26 03:41:21.113  1917  2373 I GsaConfigFlagsSyncer: Flag sync cancelled.
+12-26 03:41:21.130  4148  4148 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/app/PrebuiltGmail/PrebuiltGmail.apk. target_sdk_version=33, uses_libraries=, library_path=/product/app/PrebuiltGmail/lib/x86_64:/product/app/PrebuiltGmail/PrebuiltGmail.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gm:/product/lib64:/system/product/lib64
+12-26 03:41:21.353  4179  4179 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence
+12-26 03:41:21.396  4179  4179 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence:/product/lib64:/system/product/lib64
+12-26 03:41:21.453   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.455   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.455   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.455   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.455   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.456   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.457   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.458   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.458   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.460   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.470   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.489   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.536   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.536   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:21.810  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:21.810  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:21.810  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:21.810  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:21.811  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:21.811  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:21.811  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:21.811  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:21.811  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:21.811  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue=2
+12-26 03:41:21.899   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:21.977   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:22.241  4287  4287 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence
+12-26 03:41:22.243  4287  4287 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence:/product/lib64:/system/product/lib64
+12-26 03:41:22.651   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:22.724  3207  4342 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES" ]
+12-26 03:41:22.765   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:23.522   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:23.591  1917  2377 I A       : Cobalt: try to find ProjectConfig for given tags
+12-26 03:41:23.591  1917  2377 W A       : Cobalt: couldn't find ProjectConfig for given tags
+12-26 03:41:23.599  1917  2377 I A       : Cobalt: try to find ProjectConfig for given tags
+12-26 03:41:23.599  1917  2377 W A       : Cobalt: couldn't find ProjectConfig for given tags
+12-26 03:41:23.601  1917  2377 I A       : Cobalt: try to find ProjectConfig for given tags
+12-26 03:41:23.601  1917  2377 W A       : Cobalt: couldn't find ProjectConfig for given tags
+12-26 03:41:23.690   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:23.727   550   550 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.syedtechdevelopers.tankstorm
+12-26 03:41:23.792   550   550 V GameManagerService: Package configuration not found for com.syedtechdevelopers.tankstorm
+12-26 03:41:24.057   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:24.065  3207  4342 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-26 03:41:24.067  3207  4342 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-26 03:41:24.116   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:24.780   550   573 W system_server: Long monitor contention with owner binder:550_17 (2266) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.InputMonitor$UpdateInputWindows.run() for 195ms
+12-26 03:41:24.780   550   581 W system_server: Long monitor contention with owner binder:550_17 (2266) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.ActivityTaskManagerService$LocalService.onProcessMapped(int, com.android.server.wm.WindowProcessController) for 171ms
+12-26 03:41:25.045  3997  4458 D ProfileInstaller: Installing profile for com.google.android.configupdater
+12-26 03:41:25.536  1140  1169 D VoNrSettings: mHas5gCapability: true,mIsNrEnabledFromCarrierConfig: true,mIsVonrEnabledFromCarrierConfig: false,mIsVonrVisibleFromCarrierConfig: true
+12-26 03:41:25.542  1140  1169 D VoNrSettings: mHas5gCapability: true,mIsNrEnabledFromCarrierConfig: true,mIsVonrEnabledFromCarrierConfig: false,mIsVonrVisibleFromCarrierConfig: true
+12-26 03:41:25.558  1140  1169 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-15502541 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-26 03:41:25.610  1140  1169 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-15502541 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-26 03:41:26.166   550   971 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.200 fontWeightAdjustment=0}
+12-26 03:41:26.230  4429  4429 D nativeloader: Configuring clns-6 for other apk /data/app/~~OZfc2ssugNyS6xH2b35pIg==/com.syedtechdevelopers.tankstorm-swsary3CBqLDzvL_OqO-xA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~OZfc2ssugNyS6xH2b35pIg==/com.syedtechdevelopers.tankstorm-swsary3CBqLDzvL_OqO-xA==/lib/x86_64:/data/app/~~OZfc2ssugNyS6xH2b35pIg==/com.syedtechdevelopers.tankstorm-swsary3CBqLDzvL_OqO-xA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.syedtechdevelopers.tankstorm
+12-26 03:41:26.389  4429  4429 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-26 03:41:26.485   550   971 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.200 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-26 03:41:26.489   550   971 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.200 fontWeightAdjustment=0} for displayId=0
+12-26 03:41:26.500  1669  1669 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.200 fontWeightAdjustment=0}
+12-26 03:41:26.500  1669  1669 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-26 03:41:26.519   550   573 W system_server: Long monitor contention with owner binder:550_6 (971) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.InputMonitor$UpdateInputWindows.run() for 882ms
+12-26 03:41:26.520   550   572 W system_server: Long monitor contention with owner binder:550_6 (971) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.ActivityRecord$2.run() for 706ms
+12-26 03:41:26.520   550  2274 W system_server: Long monitor contention with owner binder:550_6 (971) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=2 in android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.getTaskSnapshot(int, boolean, boolean) for 632ms
+12-26 03:41:26.520   550  2167 W system_server: Long monitor contention with owner binder:550_6 (971) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=4 in boolean com.android.server.wm.ActivityTaskManagerService.isControllerAMonkey() for 439ms
+12-26 03:41:26.535   550   658 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO
+12-26 03:41:26.537  1179  1179 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.200 fontWeightAdjustment=0}
+12-26 03:41:26.780  1526  2412 W .gms.persistent: Long monitor contention with owner main (1526) at boolean android.app.ResourcesManager.applyConfigurationToResources(android.content.res.Configuration, android.content.res.CompatibilityInfo)(ResourcesManager.java:1388) waiters=0 in android.content.res.Resources android.app.ResourcesManager.createResources(android.content.res.ResourcesKey, java.lang.ClassLoader, android.app.ResourcesManager$ApkAssetsSupplier) for 165ms
+12-26 03:41:27.041   908   908 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.258 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-26 03:41:27.043   908   908 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.258 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.195 fontWeightAdjustment=0}
+12-26 03:41:27.075   908   908 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.258 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.258 fontWeightAdjustment=0}
+12-26 03:41:27.145  1087  1109 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-26 03:41:27.145  1087  1109 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-26 03:41:27.431  1917  3201 W A       : Detected orientation mismatch: DisplayMetrics{density=2.625, width=2272, height=1017, scaledDensity=2.625, xdpi=420.0, ydpi=420.0} config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0}
+12-26 03:41:27.537   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:27.703  1179  1179 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.200 fontWeightAdjustment=0}
+12-26 03:41:27.704  1179  1179 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-26 03:41:27.825   550  2266 W system_server: Long monitor contention with owner binder:550_B (1797) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 143ms
+12-26 03:41:27.826   550  2272 W system_server: Long monitor contention with owner binder:550_B (1797) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=2 in void com.android.server.wm.ActivityClientController.setTaskDescription(android.os.IBinder, android.app.ActivityManager$TaskDescription) for 143ms
+12-26 03:41:27.831  4429  4429 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 03:41:27.833  4429  4429 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } with parameters []
+12-26 03:41:27.858  4429  4429 V GodotActivity: Creating new Godot fragment instance.
+12-26 03:41:28.018  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:28.018  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:28.019  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:28.019  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:28.019  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:28.019  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue=1
+12-26 03:41:28.019  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue empty, scan stopped
+12-26 03:41:28.118  4429  4429 V Godot   : Initializing Godot plugin registry
+12-26 03:41:28.235   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:28.294  4429  4429 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 03:41:28.349   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:28.352  4429  4429 V Godot   : Godot native layer initialization completed: true
+12-26 03:41:28.353  4429  4429 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-26 03:41:28.515   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:28.532   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:28.565  4429  4429 V Godot   : Godot native layer setup completed
+12-26 03:41:28.568  4429  4429 V Godot   : OnInitRenderView: GodotFragment{f6f6853} (ce1546a8-9ae1-41a2-9e92-3d5c7eb8a9d3 id=0x7f0800a7)
+12-26 03:41:28.635   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.637   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.644   550  2298 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{ddc9c32 com.android.carrierconfig.auto_generated_rro_vendor__/10077} BLOCKED
+12-26 03:41:28.645   550  2298 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{f1cac71 com.google.android.configupdater/10130} BLOCKED
+12-26 03:41:28.652   550  2298 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{6e67a54 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-26 03:41:28.655   550  2298 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{30ffc1c com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-26 03:41:28.659   550  2298 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{faccbd9 com.google.android.overlay.pixelconfigcommon/10013} BLOCKED
+12-26 03:41:28.673   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.675   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.687   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.688   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.709   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.728   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:28.878  4429  4429 V Godot   : OnStart: GodotFragment{f6f6853} (ce1546a8-9ae1-41a2-9e92-3d5c7eb8a9d3 id=0x7f0800a7)
+12-26 03:41:28.940   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{ddc9c32 com.android.carrierconfig.auto_generated_rro_vendor__/10077} BLOCKED
+12-26 03:41:28.940   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{f1cac71 com.google.android.configupdater/10130} BLOCKED
+12-26 03:41:28.977   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{6e67a54 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-26 03:41:28.984   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{30ffc1c com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-26 03:41:28.984   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{faccbd9 com.google.android.overlay.pixelconfigcommon/10013} BLOCKED
+12-26 03:41:28.995  4429  4429 V Godot   : OnResume: GodotFragment{f6f6853} (ce1546a8-9ae1-41a2-9e92-3d5c7eb8a9d3 id=0x7f0800a7)
+12-26 03:41:29.145  4429  4482 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-26 03:41:30.245  1581  3336 W PhenotypeRegOp: 	at com.google.android.gms.common.config.PhenotypeRegistrationOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:41:30.245  1581  3336 W PhenotypeRegOp: 	at com.google.android.gms.common.config.PhenotypeRegistrationOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):19)
+12-26 03:41:30.849   550  1946 D WifiApConfigStore: Fallback to use default AP configuration
+12-26 03:41:30.992   550  1946 W FileUtils: Failed to chmod(/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml, 384): 
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiConfigStore$StoreFile.writeBufferedRawData(WifiConfigStore.java:941)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiConfigStore.writeBufferedData(WifiConfigStore.java:506)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiConfigStore.write(WifiConfigStore.java:430)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiConfigManager.saveToStore(WifiConfigManager.java:3688)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiApConfigStore.persistConfigAndTriggerBackupManagerProxy(WifiApConfigStore.java:372)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiApConfigStore.getApConfiguration(WifiApConfigStore.java:156)
+12-26 03:41:30.992   550  1946 W FileUtils: 	at com.android.server.wifi.WifiServiceImpl.getSoftApConfiguration(WifiServiceImpl.java:2823)
+12-26 03:41:31.035   550  1946 D WifiConfigStore: Writing to stores completed in 80 ms.
+12-26 03:41:33.108  1773  1796 I AiAiEcho: Settings changed for uri: content://settings/secure/config_update_certificate
+12-26 03:41:33.898  4618  4618 D nativeloader: Configuring clns-shared-6 for other apk /system_ext/priv-app/EmergencyInfo/EmergencyInfo.apk. target_sdk_version=34, uses_libraries=, library_path=/system_ext/priv-app/EmergencyInfo/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.emergency:/system_ext/priv-app/EmergencyInfo:/system/lib64:/system_ext/lib64
+12-26 03:41:33.907  4628  4628 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltBugle/lib/x86_64:/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.messaging
+12-26 03:41:33.924  4649  4649 D nativeloader: Configuring product-clns-6 for unbundled product apk /product/app/talkback/talkback.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/talkback/lib/x86_64:/product/app/talkback/talkback.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.marvin.talkback:/product/lib64:/system/product/lib64
+12-26 03:41:33.933  4628  4628 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/PrebuiltBugle/PrebuiltBugle.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/PrebuiltBugle/lib/x86_64:/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.messaging:/product/lib64:/system/product/lib64
+12-26 03:41:33.937  4619  4619 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 03:41:33.945  4619  4619 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 03:41:33.957  4619  4619 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 03:41:34.047  4677  4677 D nativeloader: Configuring clns-shared-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@340818080/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.healthconnect.controller:/apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@340818080:/system/lib64:/system_ext/lib64
+12-26 03:41:34.069  4677  4677 D nativeloader: Configuring clns-shared-7 for other apk /apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@340818080/HealthConnectControllerGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@340818080/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.healthconnect.controller:/apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@340818080:/system/lib64:/system_ext/lib64
+12-26 03:41:34.082  4619  4619 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-26 03:41:34.619  1581  4552 I EnterpriseLoader: [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-26 03:41:34.785  3016  3352 E AndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:34.785  3016  3352 E AndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:34.852  3016  3352 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:34.852  3016  3352 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:34.852  3016  3352 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:34.853  3016  3352 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:34.853  3016  3352 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:34.853  3016  3352 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:35.307  3016  3352 E AndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:35.307  3016  3352 E AndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:35.318  3016  3352 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:35.318  3016  3352 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:35.318  3016  3352 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:35.336  3016  3352 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:35.336  3016  3352 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:35.336  3016  3352 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:35.633  1773  1807 I AiAiEcho: Settings changed for uri: content://settings/secure/config_update_certificate
+12-26 03:41:36.212  3207  3480 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:36.212  3207  3480 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.212  3207  3480 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.220  3207  3428 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:36.220  3207  3428 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.220  3207  3428 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.363  1581  1652 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.chimera.container.GmsModuleFinder$ConfigUpdateIntentOperation for action com.google.gservices.intent.action.GSERVICES_CHANGED (4554) at android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean)(ActivityThread.java:7464) waiters=0 in android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean) for 113ms
+12-26 03:41:36.500  3207  3428 E svj     : 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.500  3207  3428 E svj     : 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.500  3207  3428 E svj     : 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.500  3207  3428 E svj     : 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.500  3207  3428 E DialerAndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.500  3207  3428 E DialerAndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.538  3207  3480 E DialerAndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.538  3207  3480 E DialerAndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.539  3207  3480 E DialerAndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.539  3207  3480 E DialerAndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:36.543  3207  3480 E DialerAndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:36.543  3207  3480 E DialerAndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:38.299  1581  4847 D LT_PhenotypeApiImplV12: Retrieve experiment configurations
+12-26 03:41:39.612  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:39.612  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:39.612  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:39.612  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:39.612  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:39.612  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:39.612  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:39.613  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:39.613  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:39.613  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:39.613  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:39.614  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:39.614  1111  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 03:41:39.614  1111  1430 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 03:41:39.614  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:39.614  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue=2
+12-26 03:41:40.406  4429  4525 V Godot   : OnGodotSetupCompleted
+12-26 03:41:40.786  4429  4525 V Godot   : OnGodotMainLoopStarted
+12-26 03:41:41.451   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.458   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.611   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.654   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.663   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.716   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.737   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.751   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.783   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.835   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:41.880   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.882   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:41.940   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:44.872  4429  4932 D nativeloader: Configuring clns-7 for other apk /data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-26 03:41:44.887  4429  4932 D nativeloader: Configuring clns-8 for other apk /data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-26 03:41:44.897   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{ddc9c32 com.android.carrierconfig.auto_generated_rro_vendor__/10077} BLOCKED
+12-26 03:41:44.897   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{f1cac71 com.google.android.configupdater/10130} BLOCKED
+12-26 03:41:44.913   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{6e67a54 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-26 03:41:44.918   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{30ffc1c com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-26 03:41:44.919   550  1303 I AppsFilter: interaction: PackageSetting{335be5e com.syedtechdevelopers.tankstorm/10192} -> PackageSetting{faccbd9 com.google.android.overlay.pixelconfigcommon/10013} BLOCKED
+12-26 03:41:45.620  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:45.620  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:45.620  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:45.620  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:45.621  1111  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 03:41:45.621  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue=1
+12-26 03:41:45.621  1111  1430 D BtGatt.ScanManager: configureRegularScanParams() - queue empty, scan stopped
+12-26 03:41:46.069  4986  4986 D nativeloader: Configuring clns-6 for other apk /data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 03:41:46.073  4986  4986 D nativeloader: Configuring clns-7 for other apk /data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 03:41:46.775  4429  4429 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-7604050653942088~9305658573`.
+12-26 03:41:49.630   550   646 D ActivityManager: freezing 3997 com.google.android.configupdater
+12-26 03:41:49.689  4628  4729 I Bugle   : BugleStartup: Updating app config...
+12-26 03:41:49.692  4628  4729 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
+12-26 03:41:49.696  4628  4729 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
+12-26 03:41:50.233  4628  4729 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 03:41:50.364  4628  4741 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 03:41:50.427  4628  4737 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : isPreviousDisabled = true, isCurrentDisabled = true, config[simId:redacted-pii:sim_id[chars:20,last3:897]] = [Type: 0, Version: 0, Validity: 0, Last updated: 0, Remaining validity: 0, Reconfiguration requested: false, Messaging technology: SIMPLE_IM, rcsVolteSingleRegistration: false], hasToken: false, isValidAndUpdated: false
+12-26 03:41:50.483  4628  4723 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 03:41:50.497  4628  4722 I BugleRcsEngine: [45] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 03:41:50.515  4628  4737 W BugleAction: Null config in BugleSharedPrefs
+12-26 03:41:50.521  4628  5094 I BugleTransport: refreshChatTransport: isChatAvailable: false, enabledTransport: 1, configuration: <empty>
+12-26 03:41:50.723   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:50.762   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:50.951  5090  5090 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltBugle/lib/x86_64:/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.messaging
+12-26 03:41:50.953  5103  5103 D nativeloader: Configuring clns-shared-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/system_ext/priv-app/SettingsGoogle/lib/x86_64:/system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.settings:/system_ext/priv-app/SettingsGoogle:/system/lib64:/system_ext/lib64
+12-26 03:41:51.043  5090  5090 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/PrebuiltBugle/PrebuiltBugle.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/PrebuiltBugle/lib/x86_64:/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.messaging:/product/lib64:/system/product/lib64
+12-26 03:41:51.099  5103  5103 D nativeloader: Configuring clns-shared-7 for other apk /system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/system_ext/priv-app/SettingsGoogle/lib/x86_64:/system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.settings:/system_ext/priv-app/SettingsGoogle:/system/lib64:/system_ext/lib64
+12-26 03:41:51.288  4628  5145 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 03:41:51.302  4628  5145 D nativeloader: Configuring clns-9 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 03:41:51.333  4628  5145 D nativeloader: Configuring product-clns-10 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-26 03:41:51.791   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:51.799   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:51.937   550   638 D ActivityManager: sync unfroze 3997 com.google.android.configupdater for 6
+12-26 03:41:52.028   550  2271 W JobScheduler: Job didn't exist in JobStore: 305bee5 #u0a130/1 com.google.android.configupdater/.MainJobService
+12-26 03:41:52.050  3997  5196 I ConfigUpdater: Update started
+12-26 03:41:52.419  3997  5196 I ConfigUpdater: Update started
+12-26 03:41:52.813  5090  5220 I BugleRcsEngine: [63] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 03:41:52.826  5090  5220 I BugleRcsEngine: [63] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 03:41:53.163  5090  5220 I BugleRcsEngine: [63] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 03:41:54.055  3997  5196 I ConfigUpdater: Update downloaded, starting installation
+12-26 03:41:54.162  3997  5196 I ConfigUpdater: doneInstall
+12-26 03:41:54.230   550  5244 I ConfigUpdateInstallReceiver: Couldn't find current metadata, assuming first update
+12-26 03:41:54.230   550  5244 I ConfigUpdateInstallReceiver: Failed to read current content, assuming first update!
+12-26 03:41:54.230   550  5244 I ConfigUpdateInstallReceiver: Found new update, installing...
+12-26 03:41:54.256   550  5244 I ConfigUpdateInstallReceiver: Installation successful
+12-26 03:41:54.399  3997  5196 I ConfigUpdater: Update downloaded, starting installation
+12-26 03:41:54.402  3997  5196 I ConfigUpdater: doneInstall
+12-26 03:41:54.408   550  5246 I ConfigUpdateInstallReceiver: Couldn't find current metadata, assuming first update
+12-26 03:41:54.408   550  5246 I ConfigUpdateInstallReceiver: Failed to read current content, assuming first update!
+12-26 03:41:54.408   550  5246 I ConfigUpdateInstallReceiver: Found new update, installing...
+12-26 03:41:54.429   550  5246 I ConfigUpdateInstallReceiver: Installation successful
+12-26 03:41:54.690   908   908 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:41:54.712   550   658 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:41:55.244  4628  4722 D nativeloader: Configuring clns-11 for other apk . target_sdk_version=34, uses_libraries=ALL, library_path=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64:/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+12-26 03:41:56.834  1526  3467 W .gms.persistent: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action com.google.android.gms.chimera.container.CONTAINER_UPDATED (3240) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 42.781s
+12-26 03:41:57.667  1526  3235 D nativeloader: Configuring clns-10 for other apk . target_sdk_version=33, uses_libraries=ALL, library_path=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64:/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+12-26 03:41:57.709  1917  2871 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:41:57.878  3207  3207 I DialerFlags: com.android.dialer.phenotype.Flags.lambda$registerDialerMendelConfigPackage$0:130 phenotype register status: true
+12-26 03:41:57.923  3207  3207 I DialerFlags: com.android.dialer.phenotype.Flags.lambda$registerDialerDirectbootMendelConfigPackage$1:142 directboot-aware phenotype register status: true
+12-26 03:41:57.924  3207  3207 I DialerFlags: com.android.dialer.phenotype.Flags.lambda$registerDialerSharedDirectbootMendelConfigPackage$2:156 dialer-shared-directboot-aware phenotype register status: true
+12-26 03:41:57.944  3207  3460 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:41:57.947  3207  3457 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:41:59.642  4628  4732 E MendelPackageState: Failed to fetch after encountering old config
+12-26 03:41:59.642  4628  4732 E MendelPackageState: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:59.642  4628  4732 E MendelPackageState: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:41:59.686  4628  4765 E AndroidFutures: 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-26 03:41:59.686  4628  4765 E AndroidFutures: 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-26 03:42:01.869  1526  3235 I PackageUpdateTaskChimer: Scheduling Phenotype config package catchup updates to be 86400 seconds from now (1798256521869) [CONTEXT service_id=51 ]
+12-26 03:42:02.596  1526  1623 I PackageUpdateTaskChimer: Scheduling Phenotype config package catchup updates to be 86400 seconds from now (1798256522596) [CONTEXT service_id=51 ]
+12-26 03:42:02.674  3207  3457 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:42:02.769  5324  5324 D nativeloader: Configuring clns-6 for other apk /data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 03:42:02.784  5324  5324 D nativeloader: Configuring clns-7 for other apk /data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/lib/x86_64:/data/app/~~zlGu6MLy2dSvuMYi-6ZrRA==/com.google.android.webview-IjjDlmHNIj3PrhoL6QPX7w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~R757FHHgVjKCjJNmfIHb2g==/com.google.android.trichromelibrary_567263637-5aaWvQzSMHw9V2K2U_2DUA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 03:42:04.529  1526  3235 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator finished executing. cause:7 result: 1 elapsed_millis: 50134 uptime_millis: 50134 exec_start_elapsed_seconds: 50 [CONTEXT service_id=218 ]
+12-26 03:42:04.643  1526  4589 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator started execution. cause:5 exec_start_elapsed_seconds: 100 [CONTEXT service_id=218 ]
+12-26 03:42:08.974  4429  5386 D CCodecConfig: read media type: video/x-vnd.on2.vp9
+12-26 03:42:08.976  4429  5386 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+12-26 03:42:08.976  4429  5386 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+12-26 03:42:08.977  4429  5386 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-26 03:42:08.977  4429  5386 D CCodecConfig: c2 config diff is Dict {
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 coded.pl.level = 28680
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 coded.pl.profile = 28672
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 default.color.matrix = 0
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 default.color.primaries = 0
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 default.color.range = 0
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 default.color.transfer = 0
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   Buffer input.hdr10-plus-info.value = {
+12-26 03:42:08.977  4429  5386 D CCodecConfig:   }
