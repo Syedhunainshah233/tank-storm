@@ -52,6 +52,10 @@ var team: Squad = null               # aap ke soldiers
 var friend: Tank = null              # dost tank
 var clock := TIME
 var _warm := {}
+var _met_tiger := false               # is mission mein TIGER aa chuka?
+var _scene_on := false               # TIGER ki entry chal rahi hai
+var _scene_skip := false             # screen chhui: manzar jaldi khatam
+const TIGER_ODDS := 0.7
 var waves := 0                       # is ilaqe mein kitni dafa madad aa chuki
 var camps: Array[Vector2] = []
 var _hold := false                   # bari ruki hui hai: time khatam, dushman ki madad aa rahi hai
@@ -244,11 +248,11 @@ func _spawn_stage() -> void:
 
 
 ## backup = madad wala tank: HP kam, level ke sath nuqsaan zyada
-func _spawn_tank(x: float, backup := false) -> Tank:
-	var info := Game.enemy_for(level, _tank_count)
+func _spawn_tank(x: float, backup := false, tiger := false) -> Tank:
+	var info := Game.enemy_for(level, _tank_count, tiger)
 	_tank_count += 1
 	if backup:
-		info.hp = roundf(info.hp * 0.55)
+		info.hp = roundf(info.hp * (0.8 if tiger else 0.55))
 	var t: Tank = TANK.instantiate()
 	t.facing = -1
 	units.add_child(t)
@@ -384,6 +388,8 @@ func _intro() -> void:
 		var post: float = first.position.x
 		first.position.x += 260.0
 		first.position.y = terrain.height_at(first.position.x)
+		if _is_tiger(first):
+			await _tiger_scene(first)
 		_drive_to(first, post, nothing, 1.7)
 	siren_on = first is EnemyBase
 	await wait(0.4)
@@ -403,6 +409,11 @@ func _start_player_turn() -> void:
 	if not player.alive:
 		await _player_down()
 		return
+	for f in foes:                         # agle ilaqe mein TIGER khara mila
+		if _is_tiger(f) and f.alive and not f.has_meta("seen"):
+			state = State.EVENT
+			await _tiger_scene(f)
+			f.autopilot = 1.0
 	if clock <= 0.0 and waves < WAVES:       # waqt khatam: pehle dushman ki madad pohanchti hai
 		await _reinforce()
 	_new_wind()
@@ -433,6 +444,7 @@ func _start_player_turn() -> void:
 func _take_aim() -> void:
 	_fronts()
 	state = State.AIM
+	player.crew.show_up(true)
 	_aim_view()
 	hud.enable(true)
 
@@ -508,6 +520,9 @@ func _axis(neg: String, pos: String, neg_keys: Array, pos_keys: Array) -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _scene_on:                          # TIGER ka manzar: chhune se aage barh jata hai
+		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+			_scene_skip = true
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_ESCAPE, KEY_P: _back()
@@ -719,6 +734,7 @@ func _fire_button() -> void:
 	if not player.alive:                  # apna hi rocket apne upar
 		await _player_down()
 		return
+	player.crew.show_up(false)            # commander andar, darwaza band: ab dushman ki bari
 	await _ally_turns()
 	if not player.alive:                  # paas ka drum phat gaya
 		await _player_down()
@@ -824,6 +840,8 @@ func _on_graze(pos: Vector2, t: Tank, out: Vector2, spec: Dictionary, shooter: N
 	t.scrape(pos, out)
 	FX.float_text(pos + Vector2(0, -60), "RICOCHET!", Color("ffe08a"), 40)
 	t.nick(spec.damage * 0.12, pos)
+	if t != player and Game.TANKS[t.skin].id == "tiger":
+		Voice.say("bounce", false, 0.6)
 	if shooter == player:
 		_shot_dealt += spec.damage * 0.12
 
@@ -938,6 +956,10 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		return
 	t.killer = spec.get("id", "ranger")
 	var fx: String = spec.get("fx", "fire")
+	if direct and spec.get("power", "") == "crit" and randf() < 0.8:      # TIGER: 5 mein se 4 nishane jaan lewa
+		dmg *= 1.5
+		FX.float_text(t.position + Vector2(0, -230), "TIGER STRIKE!", Color("ff5a2e"), 40)
+		camera.punch(0.18)
 	if t.cracked:                         # Ranger ne armour tora tha: yeh waar zyada lagta hai
 		t.cracked = false
 		dmg *= 1.4
@@ -1158,6 +1180,7 @@ func _tank_turn(e: Tank, goal: Node2D) -> void:
 	watching = null
 	camera.look_at_point(e.position + Vector2(150 * e.facing, -90), 0.8, 2.6)
 	e.fuel = e.max_fuel
+	e.crew.show_up(true)                  # is tank ka commander bahar
 	if e != friend:
 		_enemy_room(e)
 	var rush := 0.55 if foes.size() > 2 else 1.0       # bohat dushman hon to intezar kam
@@ -1180,6 +1203,7 @@ func _tank_turn(e: Tank, goal: Node2D) -> void:
 	await tw.finished
 	await wait(0.35 * rush)
 	await _shoot(e, kind, goal)
+	e.crew.show_up(false)
 	state = State.ENEMY
 	if e.frozen:
 		e.set_frozen(false)
@@ -1454,7 +1478,13 @@ func _backup_plan() -> Dictionary:
 			t = 0
 		else:
 			m = 0
-	return {"tanks": maxi(t, 0), "men": maxi(m, 0), "behind_base": at_base}
+	# TIGER zyada tar madad ke sath aata hai: level 5 se, ek mission mein ek hi
+	var room := (2 if at_base else MAX_TANKS) - tanks
+	var tiger := level >= 5 and not _met_tiger and room > 0 and randf() < TIGER_ODDS
+	if tiger:
+		t = clampi(t, 1, mini(2, room))
+		m = 0
+	return {"tanks": maxi(t, 0), "men": maxi(m, 0), "behind_base": at_base, "tiger": tiger}
 
 
 ## Khaali jagah: baaqi tankon se sab se door
@@ -1601,8 +1631,8 @@ func _fly_over(x: float, y: float, dir: float) -> void:
 
 ## 30 second pehle: agle tankon ki tasveerein chupke se load, taake manzar mein game na atke
 func _warm_up() -> void:
-	for i in 4:
-		var id: String = Game.TANKS[Game.enemy_for(level, _tank_count + i).skin].id
+	for i in 5:
+		var id: String = "tiger" if i == 4 else String(Game.TANKS[Game.enemy_for(level, _tank_count + i).skin].id)
 		for path: String in ["res://assets/tanks/%s.png" % id, "res://assets/portraits/%s.png" % id]:
 			if not _warm.has(path):
 				_warm[path] = null
@@ -1658,7 +1688,8 @@ func _reinforce() -> void:
 		war.tween_interval(randf_range(0.4, 0.7))
 	await film_wait(1.1)
 	hud.banner("ENEMY REINFORCEMENTS!", Color("ff9b52"))
-	Voice.say("backup", true)
+	if not plan.tiger:
+		Voice.say("backup", true)
 	hud.note("+%d ENEMY TANK%s" % [plan.tanks, "" if plan.tanks == 1 else "S"] if plan.tanks > 0 else "+%d SOLDIERS" % plan.men)
 	var lead: Node2D = null
 	var prone: Soldier = null
@@ -1681,7 +1712,13 @@ func _reinforce() -> void:
 		var edge := minf(maxf(zone.y, last) + 520.0, Terrain.width + Terrain.PAD - 260.0 - 230.0 * plan.tanks)
 		for i in int(plan.tanks):
 			var post := last + i * 235.0
-			var t := _spawn_tank(maxf(edge, post + 300.0) + i * 230.0, true)
+			var t := _spawn_tank(maxf(edge, post + 300.0) + i * 230.0, true, plan.tiger and i == 0)
+			if plan.tiger and i == 0:              # sab ruk jata hai, andhera, aur phir TIGER
+				war.pause()
+				siren_on = false
+				await _tiger_scene(t)
+				siren_on = true
+				war.play()
 			t.set_meta("post", post)
 			t.autopilot = 2.9
 			t.drive = -1.0
@@ -1797,6 +1834,177 @@ func _reinforce() -> void:
 
 
 # ------------------------------------------------------------- 8. APNE SAATHI
+func _is_tiger(f: Node2D) -> bool:
+	return is_instance_valid(f) and f is Tank and Game.TANKS[f.skin].id == "tiger"
+
+
+## Manzar ka intezar: screen chhui ho to foran khatam
+func _beat(t: float, each := Callable()) -> void:
+	while t > 0.0 and not _scene_skip:
+		t -= get_process_delta_time()
+		if each.is_valid():
+			each.call()
+		await film
+
+
+## TIGER KI ENTRY (8.6 second): andhera, zameen kaanpti hai, dhund mein do aankhein jalti hain,
+## bijli mein poora tank nazar aata hai, aur woh hawa mein fire karta hai.
+func _tiger_scene(t: Tank) -> void:
+	t.set_meta("seen", true)
+	_met_tiger = true
+	_scene_on = true
+	_scene_skip = false
+	t.set_meta("no_bar", true)
+	Voice.hush()
+	hud.hush()
+	hud.enable(false)
+	hud.no_pointer()
+	hud.cinema(true)
+	hud.show_clock(-1.0)
+	player.drive = 0.0
+	var tint: CanvasModulate = $Tint
+	var sky: Node2D = $Sky/Background
+	var day := tint.color
+	var dark := Color(0.13, 0.14, 0.2)
+	var snd := AudioStreamPlayer.new()
+	snd.bus = "SFX"
+	snd.stream = Sfx.stream("tiger_scene")
+	snd.volume_db = 2.0
+	add_child(snd)
+	snd.play()
+	var bolt: Tween = null
+	var fade := create_tween().set_parallel()
+	fade.tween_property(tint, "color", dark, 0.7)
+	fade.tween_property(sky, "modulate", Color(0.2, 0.17, 0.24), 0.7)
+	# dhund, aur peeche laal aag ki roshni
+	var things: Array[Node] = [snd]
+	var fog := FX.stream("smoke", 22, 3.4, Color(0.75, 0.8, 0.95, 0.42), 14.0, 40.0, Vector2(-14, -5), 0.5, 1.5)
+	fog.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	fog.emission_rect_extents = Vector2(330, 12)
+	fog.preprocess = 2.5
+	fog.position = t.position + Vector2(-120, -10)
+	fog.z_index = 4
+	_film.add_child(fog)
+	things.append(fog)
+	var fire := _light(_film, t.position + Vector2(40, -60), 5.2, Color(3.2, 0.7, 0.25, 0.0))
+	fire.z_index = -1
+	things.append(fire)
+	create_tween().tween_property(fire, "modulate:a", 0.75, 2.4)
+	# do aankhein: headlight aur turret ki roshni, tank ke sath judi hui
+	var lamps := Node2D.new()                     # tank ke sath chalti hain, magar saye se kaali nahi hotin
+	lamps.z_index = 5
+	_film.add_child(lamps)
+	var follow := func() -> void:
+		lamps.global_transform = t.rig.global_transform
+	follow.call()
+	film.connect(follow)
+	var eyes: Array[Sprite2D] = [_light(lamps, Vector2(322, -262), 0.0, Color(8.0, 5.4, 2.4)), _light(lamps, Vector2(152, -352), 0.0, Color(8.0, 1.0, 0.4))]
+	var beam := Polygon2D.new()
+	beam.polygon = PackedVector2Array([Vector2(330, -268), Vector2(2300, -640), Vector2(2300, 60), Vector2(330, -254)])
+	beam.vertex_colors = PackedColorArray([Color(3.4, 2.4, 1.1, 0.6), Color(3.4, 2.4, 1.1, 0.0), Color(3.4, 2.4, 1.1, 0.0), Color(3.4, 2.4, 1.1, 0.6)])
+	beam.material = FX.add_material
+	beam.modulate.a = 0.0
+	lamps.add_child(beam)
+	var from := t.position.x
+	t.modulate = Color(0.1, 0.1, 0.12)            # sirf saya
+	t.autopilot = 1.25
+	t.elevation = 4.0
+	camera.jump(Vector2(from - 150.0, terrain.height_at(from - 150.0) - 90.0), 1.35)
+	camera.look_at_point(Vector2(from - 130.0, terrain.height_at(from - 130.0) - 84.0), 1.75, 0.5)
+	var crawl := func() -> void:
+		t.drive = -1.0 if from - t.position.x < 150.0 else 0.0
+	await _beat(0.9)
+	for i in 3:                                   # zameen kaanpti hai
+		if not _scene_skip:
+			FX.shake(0.34 + i * 0.12)
+			Game.vibrate(50 + i * 30)
+			_rock_all(t.position + Vector2(-60, 0), 1.0)
+			for k in 4:
+				var x := t.position.x - 260.0 + k * 90.0
+				FX.dust(Vector2(x, terrain.height_at(x) - 3.0), 5, terrain.map.dust)
+		await _beat(0.8 if i < 2 else 0.7, crawl if i > 0 else Callable())
+	# aankhein jalti hain, gurrahat
+	if not _scene_skip:
+		for i in 2:
+			create_tween().tween_property(eyes[i], "scale", Vector2.ONE * [2.6, 1.5][i], 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		create_tween().tween_property(beam, "modulate:a", 1.0, 0.25)
+		camera.jump(t.position + Vector2(-46, -46), 2.9)
+	var push := [2.9]
+	await _beat(2.0, func() -> void:
+		crawl.call()
+		push[0] += get_process_delta_time() * 0.3
+		camera.look_at_point(t.position + Vector2(-46, -46), push[0], 9.0)
+		FX.shake(get_process_delta_time() * 1.6))
+	# bijli: poora TIGER saamne, commander bahar, barrel uthti hai
+	t.drive = 0.0
+	if not _scene_skip:
+		FX.screen_flash(Color(0.85, 0.92, 1.0, 0.85), 0.5)
+		Game.vibrate(120)
+		t.crew.show_up(true)
+		camera.jump(t.position + Vector2(-70, -66), 1.7)
+	t.modulate = Color.WHITE
+	if not _scene_skip:
+		bolt = create_tween()
+		for c: Color in [Color(1.1, 1.15, 1.35), dark, Color(0.95, 1.0, 1.2)]:
+			bolt.tween_property(tint, "color", c, 0.07)
+		bolt.tween_property(tint, "color", Color(0.66, 0.62, 0.68), 0.6)
+		create_tween().tween_property(lamps, "modulate", Color(0.4, 0.4, 0.4), 0.3)
+	await _beat(1.35, func() -> void:
+		t.elevation = move_toward(t.elevation, 27.0, get_process_delta_time() * 26.0)
+		camera.look_at_point(t.position + Vector2(-84, -70), 1.85, 1.2))
+	if not _scene_skip:
+		t.fire_kick(1.4, true)
+		FX.shake(0.9)
+		FX.screen_flash(Color(1.0, 0.75, 0.4, 0.5), 0.4)
+		Game.vibrate(260)
+		_rock_all(t.position + Vector2(-60, 0), 1.6)
+	await _beat(0.3)
+	if not _scene_skip:
+		hud.big_title("TIGER", "THE KING OF TANKS")
+	await _beat(0.9)
+	if not _scene_skip:
+		Voice.say("tiger", true)
+	await _beat(1.6)
+	# roshni wapas, sab saaf
+	hud.big_title("", "")
+	t.crew.show_up(false)
+	fade.kill()                               # jaldi khatam kiya ho to purani roshni beech mein na aaye
+	if bolt:
+		bolt.kill()
+	var back := create_tween().set_parallel()
+	back.tween_property(tint, "color", day, 0.5)
+	back.tween_property(sky, "modulate", Color.WHITE, 0.5)
+	for n in things:
+		if n and is_instance_valid(n):
+			if n is CPUParticles2D:
+				n.emitting = false
+				FX.adopt(n, 3.4)
+			elif n is AudioStreamPlayer:
+				back.tween_property(n, "volume_db", -50.0, 0.4)
+				back.tween_callback(n.queue_free).set_delay(0.45)
+			else:
+				back.tween_property(n, "modulate:a", 0.0, 0.4)
+				back.tween_callback(n.queue_free).set_delay(0.45)
+	back.tween_property(lamps, "modulate:a", 0.0, 0.4)
+	await back.finished
+	film.disconnect(follow)
+	lamps.queue_free()
+	t.remove_meta("no_bar")
+	_scene_on = false
+	hud.cinema(false)
+
+
+func _light(parent: Node, at: Vector2, size: float, color: Color) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = FX.TEX.glow
+	s.material = FX.add_material
+	s.modulate = color
+	s.position = at
+	s.scale = Vector2.ONE * size
+	parent.add_child(s)
+	return s
+
+
 func _friends() -> int:
 	return team.men.size() if is_instance_valid(team) and team.alive else 0
 

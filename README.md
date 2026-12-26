@@ -1,7 +1,7 @@
 # Tank Storm
 
 2D artillery tank game for Android, made with Godot 4.8 (GL Compatibility).
-10 tanks with their own rockets, 5 upgrade slots with 5 parts each, two-tank fights, 20 enemy bases with soldiers, airstrikes and parachute drops.
+11 tanks with their own rockets, 5 upgrade slots with 5 parts each, two-tank fights, 20 enemy bases with soldiers, airstrikes and parachute drops.
 
 - **Download the APK:** [syedhunainshah233.github.io/tank-storm](https://syedhunainshah233.github.io/tank-storm/)
 - App page: https://syedhunainshah233.github.io/tank-storm/

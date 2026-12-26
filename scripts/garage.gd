@@ -1,6 +1,6 @@
 extends Node2D
 ## GARAGE + MODIFY ROOM: tank workshop ke platform par khara hai.
-## TANKS: 10 tanks dekhna, khareedna, chunna.   MODIFY: 5 slots x 5 parts, lagte hi tank par nazar aate hain.
+## TANKS: 11 tanks dekhna, khareedna, chunna.   MODIFY: 5 slots x 5 parts, lagte hi tank par nazar aate hain.
 
 const CLOSE_Y := 500.0
 var mode := "tanks"

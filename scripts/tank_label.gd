@@ -6,19 +6,21 @@ var tank: Node2D
 var ally := false                    # aap ka dost: hara nishan
 var _shown := 1.0
 var _ghost := 1.0
+var _lift := 0.0                     # commander bahar ho to bar us ke sar ke upar
 
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(tank):
 		return
-	visible = tank.alive
+	visible = tank.alive and not tank.has_meta("no_bar")
 	var r: float = tank.hp / tank.max_hp
 	_shown = lerpf(_shown, r, 1.0 - exp(-16.0 * delta))
 	_ghost = maxf(move_toward(_ghost, r, delta * 0.4), r)
+	_lift = move_toward(_lift, 32.0 if tank is Tank and tank.crew and tank.crew.out else 0.0, delta * 60.0)
 	var z := get_viewport().get_canvas_transform().get_scale().x
 	var s := 1.0 / maxf(z, 0.05)
 	scale = Vector2.ONE * s
-	global_position = tank.global_position + Vector2(0, -92.0 - 14.0 * s)
+	global_position = tank.global_position + Vector2(0, -92.0 - _lift - 14.0 * s)
 	queue_redraw()
 
 

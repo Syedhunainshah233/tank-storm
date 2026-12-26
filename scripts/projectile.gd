@@ -155,7 +155,7 @@ func _check(p: Vector2, t0: float, t1: float) -> bool:
 			continue
 		if not n.hit_test(p):
 			continue
-		if n is Tank and n.alive and not bounced and spec.get("fx", "fire") != "plasma":
+		if n is Tank and n.alive and not bounced and (spec.get("fx", "fire") != "plasma" or Game.TANKS[n.skin].id == "tiger"):
 			var out: Vector2 = n.graze(p, (at(t1) - at(t0)).normalized())
 			if out != Vector2.ZERO:
 				_ricochet(p, out, n)

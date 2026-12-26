@@ -15,7 +15,7 @@ signal limit_hit
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
 const ACCEL := 175.0                 # bhaari: raftaar ahista banti hai
-const WEIGHT := {"ranger": 1.0, "dune": 0.78, "frost": 1.05, "iron": 1.32, "volt": 1.05, "inferno": 1.1, "viper": 0.92, "titan": 1.45, "tsunami": 1.15, "phantom": 1.0}
+const WEIGHT := {"ranger": 1.0, "dune": 0.78, "frost": 1.05, "iron": 1.32, "volt": 1.05, "inferno": 1.1, "viper": 0.92, "titan": 1.45, "tsunami": 1.15, "phantom": 1.0, "tiger": 1.6}
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
 const GRAVITY := 470.0
@@ -47,6 +47,7 @@ var mass := 1.0                      # is tank ka wazan (1 = aam)
 var slowed := 0                     # pahiye zakhmi: itni bari tak dheema
 var cracked := false                # armour toot gaya: agla waar zyada lagta hai
 var _heard := 0.0                   # engine ki awaz ki raftaar (ahista badalti hai)
+var crew: Crew                      # turret ka commander
 var hot := 0.0                      # barrel ki garmi: fire par 1, phir ahista thandi
 var on := {}                        # laga hua part: {"engine": 2, ...}
 var hurts: TankDamage
@@ -168,6 +169,11 @@ func dress(which: int, with_parts: Dictionary) -> void:
 	skin = which
 	on = with_parts.duplicate()
 	mass = WEIGHT.get(Game.TANKS[which].id, 1.0)
+	if crew == null:
+		crew = Crew.new()
+		turret_pivot.add_child(crew)
+		turret_pivot.move_child(crew, 0)
+		crew.setup(self, "olive" if facing > 0 else "red")
 	var id: String = Game.TANKS[which].id
 	var atlas: Texture2D = load("res://assets/tanks/%s.png" % id)
 	_art = TankArt.PARTS[id]
@@ -610,7 +616,7 @@ func _sounds(delta: float, run: float) -> void:
 	if _sound_wait > 0.0:
 		return
 	_sound_wait = 0.05
-	var deep: float = {"iron": 0.86, "titan": 0.8, "dune": 1.12, "phantom": 1.08}.get(Game.TANKS[skin].id, 1.0)
+	var deep: float = {"iron": 0.86, "titan": 0.8, "dune": 1.12, "phantom": 1.08, "tiger": 0.76}.get(Game.TANKS[skin].id, 1.0)
 	deep *= 1.0 - sick * 0.018 + sin(_time * 13.0) * sick * 0.006
 	Sfx.tune(_idle, _db[0], (0.95 + gas * 0.25) * deep, global_position)
 	Sfx.tune(_drive_snd, _db[1], (0.82 + run * 0.28) * deep, global_position)
@@ -686,6 +692,7 @@ func muzzle_pos() -> Vector2:
 ## Fire ka jhatka: barrel peeche, body upar, tank thora sa sarakta hai
 func fire_kick(strength := 1.0, heavy := false) -> void:
 	hot = 1.0
+	crew.duck(0.8)
 	FX.heat(muzzle_pos() + aim_dir() * 30.0, 150.0 * global_scale.y, 1.6)
 	_since_fire = 0.0
 	_kick = strength
@@ -736,6 +743,9 @@ func hit_zone(p: Vector2) -> String:
 
 ## Rocket ne sirf chhua hai? Agar aage ka raasta tank ke andar nahi jata to mur jane ka rukh, warna ZERO
 func graze(p: Vector2, dir: Vector2) -> Vector2:
+	# TIGER ki moti zirah: 100 mein se 60 rocket phatte nahi, takra kar oopar phisal jate hain
+	if Game.TANKS[skin].id == "tiger" and randf() < 0.6:
+		return Vector2(signf(dir.x) * randf_range(0.5, 1.0), -randf_range(0.45, 0.95)).normalized()
 	for k: float in [17.0, 24.0, 32.0]:
 		if hit_zone(p + dir * k) != "":
 			return Vector2.ZERO
@@ -789,6 +799,7 @@ func take_damage(amount: float, from: Vector2, zone := "", pierce := false) -> f
 	if terrain and from.y > global_position.y - 26.0 and amount > 12.0 and in_air <= 0.0:
 		toss(minf(amount, 45.0) * 3.2)      # neeche dhamaka: tank uchhalta hai
 		position.y -= 0.1
+	crew.duck(1.0)
 	hurts.hit(rig.to_local(from), amount / max_hp, zone)
 	hurt.emit(real)
 	Sfx.play("armor", global_position, -2.0, randf_range(0.92, 1.08))
@@ -907,6 +918,9 @@ func _break_apart(side: float) -> void:
 	alive = false
 	hp = 0.0
 	drive = 0.0
+	crew.out = false
+	crew._up = 0.0
+	crew._lid = 0.0
 	burn_turns = 0
 	last_side = side
 	FX.explosion(global_position + Vector2(0, -36), 1.75, terrain.map.dust if terrain else "bd9160", "kill_" + killer)

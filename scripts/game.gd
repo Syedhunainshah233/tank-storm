@@ -1,5 +1,5 @@
 extends Node
-## GAME (autoload): coins, diamonds, 10 tanks, unke parts, rockets, level, settings aur SAVE.
+## GAME (autoload): coins, diamonds, 11 tanks, unke parts, rockets, level, settings aur SAVE.
 ## Naya tank, qeemat ya taqat yahin se badlein.
 
 signal money_changed
@@ -32,6 +32,8 @@ const TANKS := [
 		"hp": 145.0, "damage": 1.24, "speed": 1.25, "fuel": 1.3, "price": 1600000, "gems": 0},
 	{"id": "phantom", "name": "PHANTOM", "about": "Plasma ignores armour", "best": "barrel",
 		"hp": 155.0, "damage": 1.35, "speed": 1.35, "fuel": 1.35, "price": 2000000, "gems": 0},
+	{"id": "tiger", "name": "TIGER", "about": "The king of tanks. 80% critical hits", "best": "barrel",
+		"hp": 230.0, "damage": 1.6, "speed": 0.85, "fuel": 1.0, "price": 3000000, "gems": 0},
 ]
 
 ## HAR TANK KA APNA ROCKET.  speed/wind: 1.0 = normal,  glow = rang,  shots = kitne ek sath
@@ -56,6 +58,8 @@ const ROCKETS := {
 		"speed": 1.0, "wind": 0.6, "size": 1.0, "shots": 1, "glow": "6ff0dc", "smoke": "d2f3ec", "fx": "fire"},
 	"phantom": {"name": "PLASMA BOLT", "about": "Ignores armour and wind", "damage": 38.0, "radius": 105.0, "crater": 60.0,
 		"speed": 1.12, "wind": 0.0, "size": 1.1, "shots": 1, "glow": "d86bff", "smoke": "c79bf0", "fx": "plasma"},
+	"tiger": {"name": "88 SHELL", "about": "4 of 5 hits are critical, +50% damage", "damage": 42.0, "radius": 120.0, "crater": 78.0,
+		"speed": 1.16, "wind": 0.3, "size": 1.3, "shots": 1, "glow": "ffb060", "smoke": "cfc6b4", "fx": "fire", "power": "crit"},
 }
 
 ## 5 SLOTS x 5 PARTS (0 = stock).  gain = har tier par kitna faida
@@ -357,18 +361,21 @@ func goals_for(lv: int) -> Array:
 
 
 ## n = is mission ka kaunsa tank. error = nishane ki ghalti (kam = tez dushman)
-func enemy_for(lv: int, n := 0) -> Dictionary:
+func enemy_for(lv: int, n := 0, tiger := false) -> Dictionary:
 	const ORDER := [1, 2, 0, 3, 5, 4, 6, 8, 7, 9]
 	const NAMES := ["HAWK", "RAZOR", "BOULDER", "CYCLONE", "HAMMER", "WRAITH", "COBRA", "GRIM", "SCORCH", "REAPER"]
 	var i := lv - 1 + n * 3
 	var skin: int = ORDER[i % 10]
-	if skin == selected:               # dushman ka tank aap jaisa na ho
+	var boss := lv >= 10 and lv % 10 == 0 and n == 0 or tiger      # har 10th mission, ya madad ke sath: TIGER
+	if boss:
+		skin = 10
+	elif skin == selected:               # dushman ka tank aap jaisa na ho
 		skin = ORDER[(i + 1) % 10]
 	var on := {}
 	for k in SLOTS.size():             # level ke sath dushman ke parts bhi behtar
 		on[SLOTS[k].id] = clampi((lv + (k * 2 + i * 3) % 5 - 2) / 4, 0, MAX_TIER)
 	var share: float = [1.0, 1.0, 0.72, 0.6, 0.52][clampi(tanks_in(lv), 0, 4)]     # zyada tank = har ek ka HP kam
-	return {"skin": skin, "name": NAMES[i % 10], "parts": on, "hp": roundf(minf(76.0 + lv * 7.5, 300.0) * share),
+	return {"skin": skin, "name": "TIGER" if boss else NAMES[i % 10], "parts": on, "hp": roundf(minf(76.0 + lv * 7.5, 300.0) * share),
 		"damage": minf(0.72 + lv * 0.022, 1.3) * [1.0, 1.0, 0.85, 0.75, 0.68][clampi(tanks_in(lv), 0, 4)], "speed": 1.0, "fuel": 1.0, "aim": 1.0, "block": 0.0, "grip": 1.0,
 		"error": maxf(15.5 - lv * 0.42, 6.0)}
 
@@ -522,7 +529,7 @@ func load_game() -> void:
 	diamonds = maxi(int(f.get_value("save", "diamonds", diamonds)), 0)
 	level = maxi(int(f.get_value("save", "level", level)), 1)
 	wins = maxi(int(f.get_value("save", "wins", wins)), 0)
-	seen = bool(f.get_value("save", "seen", false)) or wins > 0 or level > 1
+	seen = bool(f.get_value("save", "seen", false)) or (wins > 0 or level > 1) and not OS.has_feature("emulator_test")
 	gift_day = str(f.get_value("save", "gift_day", ""))
 	gift_streak = maxi(int(f.get_value("save", "gift_streak", 0)), 0)
 	owned = []

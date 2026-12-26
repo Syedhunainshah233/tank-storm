@@ -36,6 +36,7 @@ var _power := 60.0
 var _wind_box: Control
 var _wind := 0.0
 var _shown_wind := 0.0
+var _huge: Control
 var _banner: Label
 var _banner_tw: Tween
 var _hint: Label
@@ -556,6 +557,40 @@ func banner(text: String, color := CREAM) -> void:
 	_banner_tw.parallel().tween_property(_banner, "modulate:a", 1.0, 0.15)
 	_banner_tw.tween_interval(1.0)
 	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.3)
+
+
+## Film jaisa manzar: chalti hui likhai foran ghayab
+func hush() -> void:
+	for tw: Tween in [_banner_tw, _note_tw]:
+		if tw:
+			tw.kill()
+	for l: Label in [_banner, _note, _hint]:
+		create_tween().tween_property(l, "modulate:a", 0.0, 0.2)
+
+
+## TIGER ki entry: poori screen par naam girta hai. Khaali = hatao
+func big_title(text: String, below: String) -> void:
+	if _huge == null:
+		_huge = Control.new()
+		_huge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UI.place(_root, _huge, Vector2(-600, 48), Vector2(1200, 250), 0.5, 0)
+		_huge.pivot_offset = Vector2(600, 110)
+		var a := UI.center(UI.outline(UI.label("", 190, Color("ff4a2a")), 34))
+		var b := UI.center(UI.outline(UI.label("", 44, Color("ffd9a0")), 16))
+		UI.place(_huge, a, Vector2.ZERO, Vector2(1200, 200), 0, 0)
+		UI.place(_huge, b, Vector2(0, 196), Vector2(1200, 54), 0, 0)
+	var tw := create_tween()
+	if text == "":
+		tw.tween_property(_huge, "modulate:a", 0.0, 0.25)
+		return
+	_huge.get_child(0).text = text
+	_huge.get_child(1).text = below
+	_huge.scale = Vector2.ONE * 3.2
+	_huge.modulate.a = 0.0
+	tw.tween_property(_huge, "scale", Vector2.ONE, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	tw.parallel().tween_property(_huge, "modulate:a", 1.0, 0.12)
+	tw.tween_callback(func() -> void: FX.shake(0.6))
+	tw.tween_property(_huge, "scale", Vector2.ONE * 1.06, 2.4)
 
 
 ## Banner ke neeche ek line (jaise "+4 SOLDIERS")

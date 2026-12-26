@@ -3,7 +3,7 @@ extends Node
 ## Ek waqt mein ek hi banda bolta hai. Har line ki kai qismein, baar baar wahi nahi chalti.
 
 const DIR := "res://assets/voice/"
-const LINES := {"move": 3, "fire": 4, "hit": 3, "miss": 3, "kill": 3, "hurt": 3, "low": 2, "clear": 2, "win": 2, "lose": 2, "hurry": 2, "air": 2, "frozen": 1, "base": 2, "man": 3, "mount": 2, "drop": 2, "cover": 3, "ally": 2, "backup": 3, "drop_enemy": 2, "sniper": 2}
+const LINES := {"move": 3, "fire": 4, "hit": 3, "miss": 3, "kill": 3, "hurt": 3, "low": 2, "clear": 2, "win": 2, "lose": 2, "hurry": 2, "air": 2, "frozen": 1, "base": 2, "man": 3, "mount": 2, "drop": 2, "cover": 3, "ally": 2, "backup": 3, "drop_enemy": 2, "sniper": 2, "tiger": 3, "bounce": 2}
 var _p: AudioStreamPlayer
 var _last := {}
 var _quiet := 0.0

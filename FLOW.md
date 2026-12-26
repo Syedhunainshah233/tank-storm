@@ -46,3 +46,8 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - Tanks 120K se 2M coins. Har part ke level: 10K, 25K, 50K, 100K, 200K. Mission inaam `Game.mission_pay()`.
 - Awazein: `voice.gd`, files `assets/voice/`. Settings mein Voices on/off.
 - Graphics: tank/base/unit atlas aur maps `realistic` pipeline se bante hain, `.import` mein lossy webp.
+
+## Tiger and commanders (1.2.0)
+- Your turn: the hatch opens and your commander comes up; after the shot he goes in and the hatch closes. Same for every enemy and friend tank on its own turn.
+- TIGER: 80% of its direct hits are critical (+50%), 60% of direct hits on it bounce off. From level 5 it comes with the 2:30 enemy backup (70% chance, once per mission); every 10th mission it is the first enemy tank.
+- Its entrance is an 8.6 s scene (main.gd `_tiger_scene`); a tap skips it.
