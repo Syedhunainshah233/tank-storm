@@ -190,6 +190,7 @@ func find(info: Dictionary, seconds: float) -> String:
 	joined.connect(on_join)
 	var out := "none"
 	var tries := 0
+	var looks := 0                       # apni seat par baith kar kitni dafa list dekhi
 	while me == _run and now() < end:
 		var r := await ask(HTTPClient.METHOD_GET, "/slots")
 		if me != _run:
@@ -204,8 +205,10 @@ func find(info: Dictionary, seconds: float) -> String:
 		if not met[0].is_empty():
 			break
 		var all: Dictionary = r[1] if r[1] is Dictionary else {}
-		var host := _waiting(all, RULES)
-		if host != "" and (slot == "" or host < slot):     # do log ek sath khare hain: baad wala pehle wale ke paas jata hai
+		var host := _pick(_waiting(all, RULES), looks)
+		if slot != "":
+			looks += 1
+		if host != "":
 			if slot != "":
 				if await _guest_came():
 					break
@@ -215,6 +218,7 @@ func find(info: Dictionary, seconds: float) -> String:
 			if await _join(host, all[host], info):
 				met[0] = JSON.parse_string(str(all[host].i))
 				break
+			await _nap(randf_range(0.1, 0.9))               # koi aur pehle baith gaya: bheer mein sab ek sath dobara na poochein
 			continue
 		if slot == "":
 			var free := _free(all)
@@ -223,8 +227,10 @@ func find(info: Dictionary, seconds: float) -> String:
 				out = "full"
 				break
 			if not await _claim(free, RULES, info):
+				await _nap(randf_range(0.1, 0.9))
 				continue
-		var nap := now() + 3.0
+			looks = 0
+		var nap := now() + (randf_range(0.9, 1.5) if looks == 0 else randf_range(2.0, 3.0))
 		while me == _run and now() < minf(nap, end) and met[0].is_empty():
 			await get_tree().process_frame
 		if not met[0].is_empty():
@@ -274,16 +280,29 @@ func _server_ms() -> float:
 	return (_server + now()) * 1000.0
 
 
-## Koi khiladi jo kisi ka intezar kar raha hai (sab se pehla kamra)
-func _waiting(all: Dictionary, code: String) -> String:
+## Sab khiladi jo kisi ka intezar kar rahe hain (kamra number ki tarteeb se)
+func _waiting(all: Dictionary, code: String) -> Array[String]:
+	var out: Array[String] = []
 	var keys := all.keys()
 	keys.sort()
 	for k: String in keys:
 		var s: Variant = all[k]
 		if s is Dictionary and str(s.get("c", "")) == code and not s.has("g") and str(s.get("h", "")) != uid \
 				and _server_ms() - float(s.get("t", 0)) < 20000.0 and JSON.parse_string(str(s.get("i", ""))) is Dictionary:
-			return k
-	return ""
+			out.append(k)
+	return out
+
+
+## Kis ke paas baithna hai ("" = intezar). 1000 log ek sath aayen to sab ek hi seat ke peeche na bhagein:
+##   seat nahi mili: intezar walon mein se koi bhi
+##   seat mil chuki: jore bante hain (2 wala 1 ke paas, 4 wala 3 ke paas), us ke baad apne se pehle wala koi bhi.
+##   Hamesha chhote number ki taraf, is liye do log kabhi ek doosre ki seat par ek sath nahi bhagte
+func _pick(hosts: Array[String], looks: int) -> String:
+	if slot != "":
+		hosts.assign(hosts.filter(func(k: String) -> bool: return k < slot))
+		if looks == 0:
+			return hosts[-1] if hosts.size() % 2 == 1 else ""
+	return "" if hosts.is_empty() else hosts.pick_random()
 
 
 func _free(all: Dictionary) -> Array[String]:
@@ -297,7 +316,7 @@ func _free(all: Dictionary) -> Array[String]:
 
 
 func _claim(free: Array[String], code: String, info: Dictionary) -> bool:
-	var k: String = free[0] if free.size() == 1 else free[randi() % mini(free.size(), 6)]
+	var k: String = free.pick_random()
 	match_seed = randi() & 0x3fffffff
 	var r := await ask(HTTPClient.METHOD_PATCH, "/", {"slots/" + k: {"h": uid, "i": JSON.stringify(info), "c": code, "m": match_seed, "t": {".sv": "timestamp"}},
 		"rooms/" + k: null}, "&print=silent")

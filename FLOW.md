@@ -76,6 +76,7 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 
 - During the opponent's turn the camera stays on his tank until he fires (`trailing` in main.gd, also for enemy tanks in missions). The moving phone sends place and speed 4 times a second (`_tell_pose`), and start and stop at once.
 - The friend code battle was removed in 1.3.1.
+- Crowds (1.3.2): a player without a room takes any free room or joins any waiting player, then pairs form by room number (`Cloud._pick`: the 2nd waiting host moves to the 1st, the 4th to the 3rd), and a refused request waits a random moment before it asks again. Tested with the real `cloud.gd` and a local copy of the server rules: 300 players at once, 90 play each other within 2 s, the other 210 get a bot within 3 s (12 s before).
 
 ## Ranks and daily missions (1.3.0)
 - 10 ranks from SOLDIER to GENERAL (`Game.RANKS`), XP from missions and 1 VS 1. Prizes are claimed in DAILY > RANK.
