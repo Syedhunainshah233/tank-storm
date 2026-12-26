@@ -878,7 +878,7 @@ func _make_help(c: Control) -> void:
 		["base", "MISSION", "Destroy the tanks, drive forward, then destroy the enemy base."],
 		["clock", "TIMER", "Fire within 25 seconds, or you lose the turn. Clear each area in 2:30, or enemy backup arrives."],
 		["help", "CALL HELP", "Call a soldier or a friend tank with coins, diamonds or an ad. They fire after your shot."],
-		["swords", "1 VS 1", "Fight online, with a friend code, or by Bluetooth. No player free? A bot fights you."]]
+		["swords", "1 VS 1", "Fight online, with a friend code, or by Bluetooth. Everybody has the same HP and ammo."]]
 	if not Game.mobile:
 		rows[2][2] = "A / D to move, W / S angle, Q / E power, Space to fire, 1 2 3 to change rocket."
 	for i in rows.size():

@@ -41,7 +41,7 @@ func _init(m: Node, c: Control, frame: Panel) -> void:
 	top.add_child(ch)
 	ch.position = Vector2(930, 12)
 	ch.size = Vector2(206, 68)
-	var cards := [["ONLINE", "swords", "Fight a player from anywhere.\nNobody free? A bot fights you", [["FIND BATTLE", "orange", _find]]],
+	var cards := [["ONLINE", "swords", "Quick 1 VS 1 battle.\nA new opponent every time", [["FIND BATTLE", "orange", _find]]],
 		["FRIEND CODE", "soldier", "Online with your friend.\nOne makes a code, the other types it", [["MAKE CODE", "green", _make_code], ["TYPE CODE", "blue", _keypad]]],
 		["BLUETOOTH", "", "Two phones close to each other.\nNo internet needed", [["HOST", "green", _host], ["JOIN", "blue", _join]]]]
 	for i in 3:
@@ -193,9 +193,13 @@ func _found() -> void:
 	_going = true
 	Ads.in_battle = true
 	Sfx.ui("ui_go", -2.0)
+	_left = 0.0
+	if is_instance_valid(_big):
+		_big.text = ""
 	if is_instance_valid(_text):
-		_text.text = "GET READY!"
+		_text.text = "OPPONENT FOUND!"
 	Ads.banner(false)
+	await menu.get_tree().create_timer(0.7, true, false, true).timeout
 	Loader.go("duel")
 
 

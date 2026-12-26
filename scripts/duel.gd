@@ -74,14 +74,15 @@ func _net() -> Cloud:
 	return cloud
 
 
-## 15 second khiladi dhoondo. Na mila, ya 45 match pehle se chal rahe hon: computer
+## 15 second khiladi dhoondo. Na mila, ya 45 match pehle se chal rahe hon: seedha bot.
+## Screen par dono surton mein ek hi baat ("OPPONENT FOUND!"); bot ka zikr Terms aur Privacy Policy mein hai
 func search() -> void:
 	mode = "online"
 	computer = false
 	inbox.clear()
 	_busy += 1
 	var me := _busy
-	news.emit("SEARCHING FOR A PLAYER")
+	news.emit("SEARCHING FOR AN OPPONENT")
 	var r := await _net().find(card(), SEARCH)
 	if me != _busy:
 		return
@@ -92,21 +93,16 @@ func search() -> void:
 			pass
 		"net":
 			if await Net.check_now():         # net to hai, server tak nahi pohanche
-				_versus_computer("NO PLAYER FREE RIGHT NOW")
+				_versus_computer()
 			else:
 				failed.emit("Online battle needs internet. Turn on Wi-Fi or mobile data")
 		"full":
-			_versus_computer("ALL ONLINE BATTLES ARE FULL")
+			_versus_computer()
 		_:
-			_versus_computer("NO PLAYER FREE RIGHT NOW")
+			_versus_computer()
 
 
-func _versus_computer(why: String) -> void:
-	var me := _busy
-	news.emit(why + "\nA BOT FIGHTS YOU")
-	await get_tree().create_timer(1.6, true, false, true).timeout
-	if me != _busy:
-		return
+func _versus_computer() -> void:
 	computer = true
 	var skin := (Game.selected + randi_range(1, Game.TANKS.size() - 2)) % (Game.TANKS.size() - 1)
 	var p := []
