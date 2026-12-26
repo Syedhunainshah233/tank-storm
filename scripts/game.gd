@@ -136,6 +136,8 @@ var tasks: Array = []                # aaj ke 3 kaam: {id, have, paid}
 var tasks_bonus := false
 var duel_won := 0
 var duel_played := 0
+var duel_open := false               # online battle chal rahi hai. Game khulte waqt yeh sach mile = beech mein band kar di thi
+var duel_dropped := false            # menu ko batana hai ke pichli battle haar gini gayi
 var blue_day := ""
 var blue_paid := 0
 var home_page := "home"              # menu kis page par khule
@@ -362,14 +364,25 @@ func base_for(lv: int) -> int:
 ## Mission mein kul kitne tank hain
 func tanks_in(lv: int) -> int:
 	var n := 0
-	for s: String in stages_for(lv):
-		n += {"tank": 1, "duo": 2}.get(s, 0)
+	for i in stages_for(lv).size():
+		n += tanks_at(lv, i)
 	return n
+
+
+## Doosre marhale mein HELICOPTER bhi hota hai. Do tank wale marhale mein ek tank ki jagah leta hai
+func heli_at(_lv: int, i: int) -> bool:
+	return i == 1
+
+
+func tanks_at(lv: int, i: int) -> int:
+	return {"tank": 1, "duo": 1 if heli_at(lv, i) else 2}.get(stages_for(lv)[i], 0)
 
 
 func goals_for(lv: int) -> Array:
 	var n := tanks_in(lv)
 	var out := ["Destroy %d enemy tank%s" % [n, "" if n == 1 else "s"]]
+	if stages_for(lv).size() > 1:
+		out.append("Destroy the enemy helicopter")
 	if stages_for(lv).has("base"):
 		out.append("Destroy the enemy base")
 	return out
@@ -657,7 +670,7 @@ func _key() -> String:
 func save_game() -> void:
 	var f := ConfigFile.new()
 	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak", "seen",
-			"xp", "rank_paid", "callsign", "tasks_day", "tasks", "tasks_bonus", "duel_won", "duel_played", "blue_day", "blue_paid"]:
+			"xp", "rank_paid", "callsign", "tasks_day", "tasks", "tasks_bonus", "duel_won", "duel_played", "duel_open", "blue_day", "blue_paid"]:
 		f.set_value("save", k, get(k))
 	var fresh := VAULT_PATH + ".new"
 	if f.save_encrypted_pass(fresh, _key()) != OK:
@@ -709,6 +722,9 @@ func load_game() -> void:
 			tasks.append({"id": str(t.id), "have": maxi(int(t.get("have", 0)), 0), "paid": bool(t.get("paid", false))})
 	duel_won = maxi(int(f.get_value("save", "duel_won", 0)), 0)
 	duel_played = maxi(int(f.get_value("save", "duel_played", 0)), 0)
+	if bool(f.get_value("save", "duel_open", false)):
+		duel_played += 1
+		duel_dropped = true
 	blue_day = str(f.get_value("save", "blue_day", ""))
 	blue_paid = maxi(int(f.get_value("save", "blue_paid", 0)), 0)
 	owned = []

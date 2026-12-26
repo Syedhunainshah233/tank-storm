@@ -26,6 +26,9 @@ var _foe_kits := 1
 var _gone := ""                          # raabta khatam ho chuka: jo paigham aa chuke hain pehle woh poore dikhao
 var _gone_for := 0.0
 var _foe_ammo := {"heavy": 2, "air": 1}
+var _offline := false                    # net gaya: jang ruki hui hai. Wapas aate hi doosra khiladi jeet jata hai
+var _asking := false
+var _clock_was := 0.0
 
 
 # ------------------------------------------------------------- MAIDAN
@@ -38,6 +41,14 @@ func _plan() -> Dictionary:
 	crit_odds = 0.4
 	hud.duel = true
 	Duel.lost.connect(_on_lost)
+	Duel.came_back.connect(_came_back)
+	if Duel.mode == "online":
+		Net.fast = true
+		Net.changed.connect(_net_changed)
+		Game.duel_open = true                # beech mein game band kar di to agli dafa khulne par haar likhi jati hai
+		Game.save_game()
+		if not Net.online:
+			_go_offline.call_deferred()
 	return map_of(Duel.match_seed)
 
 
@@ -146,6 +157,12 @@ func _intro() -> void:
 # ------------------------------------------------------------- HAR FRAME: PAIGHAM
 func _process(delta: float) -> void:
 	super(delta)
+	if _over:
+		return
+	var t := Cloud.now()                    # game itni der ruki rahi (app peeche thi): wohi asool
+	if _clock_was > 0.0 and t - _clock_was > Duel.AWAY_MOST:
+		_came_back(t - _clock_was)
+	_clock_was = t
 	if _over or Duel.computer:
 		return
 	if not Duel.take(["by"]).is_empty():
@@ -678,10 +695,56 @@ func _on_lost(why: String) -> void:
 
 
 func _end_lost(why: String) -> void:
-	if Duel.mode != "blue" and why == "left":
-		_quit_by_rival()
-	else:
+	if Duel.mode == "blue":
 		_finish_duel("none", "The connection was lost. This battle does not count")
+	elif why == "left":
+		_quit_by_rival()
+	elif not _asking:                          # hamara raabta toota: hamara net gaya, ya server ka masla?
+		_asking = true
+		var ok: bool = await Net.check_now()      # net nahi hai to "changed" khud _go_offline() chalata hai
+		_asking = false
+		if ok and not _over and not _offline:
+			_finish_duel("none", "The connection was lost. This battle does not count")
+
+
+# ------------------------------------------------------------- NET GAYA
+func _net_changed() -> void:
+	if _over:
+		return
+	if not Net.online:
+		_go_offline()
+	elif _offline:
+		_back_online()
+
+
+## Jang wahin ruk jati hai aur screen par likha aata hai. LEAVE dabaya to bhi haar
+func _go_offline() -> void:
+	if _over or _offline or _leaving:
+		return
+	_offline = true
+	hud.close_leave()
+	hud.show_offline()
+	get_tree().paused = true
+
+
+## Net wapas: doosra khiladi jeet gaya
+func _back_online() -> void:
+	_offline = false
+	_clock_was = 0.0
+	get_tree().paused = false
+	hud.close_offline()
+	Duel.send({"t": "by"})
+	_finish_duel("lose", "You went offline. %s wins" % Duel.rival.n)
+
+
+## Online match mein app chhor kar 20 second se zyada bahar rahe: haar. Doosre phone ko foran jeet milti hai
+func _came_back(away: float) -> void:
+	if _over or Duel.mode != "online" or away < Duel.AWAY_MOST:
+		return
+	if _offline:
+		return                                    # net bhi band hai: wapas aane par _back_online() faisla karta hai
+	Duel.send({"t": "by"})
+	_finish_duel("lose", "You were away too long. %s wins" % Duel.rival.n)
 
 
 ## res: "win", "lose", "draw", "none" (raabta toota: kisi ki haar nahi)
@@ -690,6 +753,7 @@ func _finish_duel(res: String, why: String) -> void:
 		return
 	_over = true
 	state = State.OVER
+	Game.duel_open = false
 	watching = null
 	trailing = null
 	player.drive = 0.0
@@ -719,6 +783,8 @@ func _finish_duel(res: String, why: String) -> void:
 		Game.did("play")
 		Game.gain_xp(xp)
 		Game.earn(coins)
+	else:
+		Game.save_game()
 	hud.banner({"win": "VICTORY!", "lose": "DEFEATED", "draw": "DRAW", "none": "BATTLE STOPPED"}[res], {"win": UI.YELLOW, "lose": Color("ff8a70")}.get(res, UI.CREAM))
 	Sfx.ui("win" if res == "win" else "lose", -2.0)
 	if res in ["win", "lose"]:
@@ -746,6 +812,7 @@ func _go(where: String) -> void:
 			state = State.OVER
 			Duel.send({"t": "by"})
 			Duel.finish()
+			Game.duel_open = false
 			Game.duel_played += 1
 			Game.save_game()
 		where = "pvp"

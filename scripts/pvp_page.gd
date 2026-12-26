@@ -181,8 +181,9 @@ func _failed(why: String) -> void:
 	Sfx.ui("ui_error", -5.0)
 	if menu.page != "pvp":
 		return
-	var p := _open("SORRY", Vector2(620, 300))
-	_line(p, 78, 25, UI.CREAM, 100).text = why
+	var off := why == Duel.OFFLINE
+	var p := _open("YOU ARE OFFLINE" if off else "SORRY", Vector2(620, 300))
+	_line(p, 78, 25, UI.CREAM, 100).text = "Online battles need internet.\nTurn on Wi-Fi or mobile data" if off else why
 	_cancel_button(p, 196, "OK")
 
 
@@ -215,28 +216,34 @@ func _ad_first() -> bool:
 var _pressed := false
 
 
-func _need_net() -> bool:
-	if _pressed or _going:
-		return false
-	_pressed = true
-	var ok: bool = Net.online or await Net.check_now()
-	if not ok:
-		_failed("Online battle needs internet. Turn on Wi-Fi or mobile data")
-	elif not await _ad_first():
-		Ads.in_battle = false
-		ok = false
-	_pressed = false
-	return ok
-
-
 # ------------------------------------------------------------- ONLINE
+## Pehle isi lamhe net ki nayi jaanch (purani khabar par bharosa nahi), phir ek ad, phir khiladi ki talash
 func _find() -> void:
-	if not await _need_net():
+	if _pressed or _going:
 		return
+	_pressed = true
 	var p := _open("ONLINE 1 VS 1", Vector2(620, 380))
 	_text = _line(p, 70, 26, UI.CREAM, 76)
 	_big = _line(p, 150, 84, UI.YELLOW, 100)
 	_cancel_button(p, 272)
+	_text.text = "CONNECTING..."
+	var box := _box
+	var here := func() -> bool: return is_instance_valid(box) and box == _box and is_instance_valid(menu) and menu.is_inside_tree()
+	var ok: bool = await Net.check_now()
+	if not here.call():                       # CANCEL
+		_pressed = false
+		return
+	if not ok:
+		_pressed = false
+		_failed(Duel.OFFLINE)
+		return
+	ok = await _ad_first()
+	_pressed = false
+	if not ok or not here.call():
+		Ads.in_battle = false
+		if here.call():
+			close()
+		return
 	_left = Duel.SEARCH
 	Duel.search()
 

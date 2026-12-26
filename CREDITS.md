@@ -31,6 +31,7 @@ The sounds are mixes of the free recordings below. Names marked CC BY must stay 
 - Tank Moving: DennisH18; Tank Track Ratteling: u_3rdmeaw7un; Cannon Firing: Alex_Jauk; Ultra-Heavy Cannon B: Snoops_Audio
 - Tank Turret Rotate, Tank Reload, Tank Shots, F-106 fly-by, Explosion: freesound_community
 - Massive Explosion 1 (589793), Massive Explosion 2 (DRAGON-STUDIO)
+- Helicopter: UH-1 helicopter (59318), helicopter rotor (69330), minigun burst (34086), missile blast 2 (95177), bad explosion (6855): freesound_community; bomb explosion 2 (369633): u_xg7ssi08yr
 
 ## Software
 - Voices: made with Kokoro-82M (Apache License 2.0, github.com/hexgrad/kokoro)
@@ -41,3 +42,4 @@ The sounds are mixes of the free recordings below. Names marked CC BY must stay 
 
 - Tiger tank, its entrance scene, sounds and the commanders in the hatches: made for this game (sounds mixed from the recordings listed above plus synthesised layers).
 - The military car: drawn for this game.
+- The enemy helicopter: made for this game.

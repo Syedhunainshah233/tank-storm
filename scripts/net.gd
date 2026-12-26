@@ -9,12 +9,16 @@ signal changed
 const PLACES := [["https://connectivitycheck.gstatic.com/generate_204", 204], ["https://syedhunainshah233.github.io/tank-storm/online.txt", 200]]
 const EVERY := 12.0                  # itne second baad dobara jaanch
 const EVERY_OFFLINE := 5.0
+const EVERY_FAST := 3.0                # online 1 VS 1 ke dauran: net jaye to 4-5 second mein pata chale
 
 var online := false
 var skip := false                    # sirf developer ke test
 var _http: HTTPRequest
+var fast := false                    # online 1 VS 1 chal raha hai ya khiladi dhoondha ja raha hai
 var _busy := false
+var _ok := false                     # sab se aakhri jaanch ka nateeja
 var _misses := 0
+var _miss_at := 0.0                  # nakaam jaanchein kab se ho rahi hain
 var _next := 0.0
 var _places: Array = PLACES
 var _started := false
@@ -46,15 +50,31 @@ func begin() -> void:
 		_check()
 
 
-## Abhi, isi waqt net hai?
+## Abhi, isi waqt net hai? Hamesha nayi jaanch: purani khabar par bharosa nahi. Ek dafa nakaam ho to foran doosri
 func check_now() -> bool:
 	if skip:
 		return online
-	if not _busy:
-		_check()
+	_started = true
 	while _busy:
 		await get_tree().process_frame
-	return online
+	for i in 2:
+		if not _busy:
+			_check()
+		while _busy:
+			await get_tree().process_frame
+		if _ok:
+			return true
+	return false
+
+
+## Net on hai aur aakhri jaanch bhi kamyab thi
+func steady() -> bool:
+	return skip and online or online and _misses == 0
+
+
+## Kisi aur jagah net ka masla nazar aaya: agli jaanch abhi
+func hurry() -> void:
+	_next = 0.0
 
 
 ## Pehli jaanch poori hone ka intezar (zyada se zyada itne second)
@@ -84,14 +104,24 @@ func _check() -> void:
 						_clock = maxf(read_date(h.substr(5)) - _now(), 0.0)
 		if ok:
 			break
+	_ok = ok
+	if not ok and _misses == 0:
+		_miss_at = _now()
 	_misses = 0 if ok else _misses + 1
-	_next = _now() + (EVERY if ok else (EVERY_OFFLINE if not online or _misses >= 2 else 1.0))
+	# online 1 VS 1 mein 2.5 second lagataar net na ho tab "offline": Wi-Fi se mobile data par jaate waqt ka jhatka haar na bane
+	var gone := _misses >= 2 and (not fast or _now() - _miss_at >= 2.5)
+	if ok:
+		_next = _now() + (EVERY_FAST if fast else EVERY)
+	elif online and not gone:
+		_next = _now() + 1.0
+	else:
+		_next = _now() + (2.0 if fast else EVERY_OFFLINE)
 	if ok and not online:
 		online = true
 		_busy = false
 		changed.emit()
 		back_online.emit()
-	elif not ok and online and _misses >= 2:
+	elif gone and online:
 		online = false
 		_busy = false
 		changed.emit()

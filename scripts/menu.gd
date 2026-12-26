@@ -6,6 +6,7 @@ var page := "home"
 var _pages := {}
 var _root: Control
 var _toast: Label
+var _toast_back := Panel.new()
 var _toast_tw: Tween
 var _shop := {}
 var _daily: Control
@@ -56,6 +57,10 @@ func _ready() -> void:
 		if page == "daily": _fill_daily()
 		elif page == "home": _dot.visible = _something())
 	_open(first_page)
+	if Game.duel_dropped:
+		Game.duel_dropped = false
+		Game.save_game()
+		_say("You closed the game during your last 1 VS 1. It counts as a loss", 4.0)
 
 
 func _scatter(map: Dictionary) -> void:
@@ -217,6 +222,14 @@ func _build() -> void:
 	_toast = UI.center(UI.outline(UI.label("", 27, Color("ffd9a8"))))
 	UI.place(_root, _toast, Vector2(-450, -52), Vector2(900, 40), 0.5, 1)
 	_toast.modulate.a = 0.0
+	_toast.draw.connect(func() -> void:       # kaala dabba peeche: neeche ke buttons par bhi saaf parha jaye
+		var w := minf(_toast.get_theme_font("font").get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 36.0, 900.0)
+		_toast_back.position = Vector2((_toast.size.x - w) * 0.5, -3)
+		_toast_back.size = Vector2(w, 46))
+	_toast_back.show_behind_parent = true
+	_toast_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_back.add_theme_stylebox_override("panel", UI.box(Color(0.03, 0.04, 0.05, 0.88), 14))
+	_toast.add_child(_toast_back)
 
 
 func _open(p: String) -> void:
@@ -265,13 +278,13 @@ func _offer_gift() -> void:
 		Game.gift_shown = false
 
 
-func _say(text: String) -> void:
+func _say(text: String, seconds := 1.8) -> void:
 	_toast.text = text
 	if _toast_tw:
 		_toast_tw.kill()
 	_toast.modulate.a = 1.0
 	_toast_tw = create_tween()
-	_toast_tw.tween_interval(1.8)
+	_toast_tw.tween_interval(seconds)
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.4)
 
 
@@ -339,7 +352,7 @@ func _home(c: Control) -> void:
 		vs.position = Vector2(0, 86)
 		vs.size = Vector2(176, 42)
 		_movers.append([pvp, Vector2(-760, 0), 0.2])
-	var goals := UI.center(UI.outline(UI.label(" + ".join(Game.goals_for(Game.level)), 20, Color("ffe9c4")), 8))
+	var goals := UI.center(UI.outline(UI.label(" + ".join(Game.goals_for(Game.level)).replace(" + Destroy the enemy", " +"), 20, Color("ffe9c4")), 8))
 	UI.place(c, goals, Vector2(28, 66 + 60), Vector2(470, 30), 0, 0.5)
 	_movers.append([play, Vector2(-560, 0), 0.18])
 	_movers.append([goals, Vector2(-560, 0), 0.22])
@@ -851,7 +864,7 @@ LeMudCrab, morganpurkis, Ali@k, chrscrwfrd18, daveincamas, Walter_Odington, C_Ro
 UncleSigmund, Everard, unfa, klangfabrik, ianjuby, Soundscape_Leuphana, magnuswaker, kyles, rubberduck, Kenney
 
 SOUNDS, PIXABAY
-DennisH18, u_3rdmeaw7un, Alex_Jauk, Snoops_Audio, freesound_community, DRAGON-STUDIO
+DennisH18, u_3rdmeaw7un, Alex_Jauk, Snoops_Audio, freesound_community, DRAGON-STUDIO, u_xg7ssi08yr
 
 SOFTWARE
 Godot Engine (MIT, godotengine.org/license), Godot AdMob plugin by Poing Studios (MIT), Saira Condensed font (SIL OFL)"""

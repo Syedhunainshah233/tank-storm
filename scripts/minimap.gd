@@ -93,6 +93,13 @@ func _draw() -> void:
 			_men(f, Color("ff9b52"))
 			continue
 		var c := Color("ff9b52") if f.alive else Color(0.3, 0.3, 0.3)
+		if f is Heli:                        # helicopter: nuqta aur us ke oopar pankha
+			if f.alive and f.visible:
+				var h := _spot(f.position)
+				h.y = maxf(h.y, 14.0)
+				_dot(h, Color("ff5a3c"))
+				draw_line(h + Vector2(-8, -12), h + Vector2(8, -12), Color("ffd0b8"), 2.0)
+			continue
 		if f is EnemyBase:
 			var b := _spot(f.center())
 			draw_rect(Rect2(b.x - 13, b.y - 13, 26, 12), Color("12150f"))

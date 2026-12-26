@@ -44,10 +44,10 @@ func start(t: Terrain, m: Node2D, lv: int, mine := false) -> void:
 
 
 ## Ek soldier. x = jahan se bhaag kar aata hai, post = jahan khara hoga
-func add_man(x: float, post: float, gun: String) -> Soldier:
+func add_man(x: float, post: float, gun: String, uniform := "") -> Soldier:
 	var s := Soldier.new()
 	s.facing = 1 if friendly else -1
-	s.setup("olive" if friendly else ["red", "black"].pick_random(), gun)
+	s.setup(uniform if uniform != "" else ("olive" if friendly else ["red", "black"].pick_random()), gun)
 	s.position = Vector2(x, terrain.height_at(x))
 	s.post = post
 	s.pace = RUN * randf_range(0.92, 1.12)

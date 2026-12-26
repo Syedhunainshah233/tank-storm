@@ -25,24 +25,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: d1, gpu: swiftshader_indirect, t: online}
-          - {v: d2, gpu: swiftshader_indirect, t: online}
+          - {v: d1, gpu: swiftshader_indirect, t: start3}
+          - {v: d2, gpu: swiftshader_indirect, t: host}
           - {v: d3, gpu: swiftshader_indirect, t: slowads}
-          - {v: d4, gpu: swiftshader_indirect, t: onoff}
-          - {v: d5, gpu: swiftshader_indirect, t: slow}
-          - {v: d6, gpu: swiftshader_indirect, t: start3}
-          - {v: d7, gpu: swiftshader_indirect, t: offon}
-          - {v: d8, gpu: swiftshader_indirect, t: brief}
+          - {v: d4, gpu: swiftshader_indirect, t: offon}
+          - {v: d5, gpu: swiftshader_indirect, t: online}
+          - {v: d6, gpu: swiftshader_indirect, t: auto}
+          - {v: d7, gpu: swiftshader_indirect, t: heli}
+          - {v: d8, gpu: swiftshader_indirect, t: watch}
     steps:
       - uses: actions/checkout@v5
 
       - name: Variant
         run: |
-          cp ci/probe.sh /tmp/probe.sh
-          case ${{ matrix.v }} in
-            none) ;;
-          esac
-          cp /tmp/probe.sh ci/probe.sh; git status --short; git log -1 --format=%s
+          case "${{ matrix.t }}" in auto|heli)
+            cp ci/drv_${{ matrix.t }}.gd driver.gd; sed -i 's#^FX=.*#&\nDrv="*res://driver.gd"#' project.godot ;; esac
+          grep -n "^Drv" project.godot || true; git log -1 --format=%s
 
       - uses: actions/setup-java@v5
         with:

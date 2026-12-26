@@ -48,6 +48,7 @@ var _echo := 0.0                         # hamare apne salam ki wapsi = hamara n
 var _met := false
 var _p := {}
 var _server := 0.0                       # server ka waqt - hamara
+var _cut := 0                            # barhte hi atki hui request foran chhoot jati hai
 var sending := 0                         # itne paigham abhi raaste mein hain
 
 
@@ -110,29 +111,34 @@ func ask(method: int, path: String, body: Variant = null, query := "") -> Array:
 		await get_tree().process_frame
 	_busy = true
 	var text := "" if body == null else JSON.stringify(body)
+	var cut := _cut
+	var t := now()
 	var out := await _talk(method, path, text, query)
-	if out[0] == 0:                       # purani line khamoshi se band ho chuki thi: ek dafa nayi line par
+	if out[0] == 0 and cut == _cut and now() - t < 2.5:      # purani line khamoshi se band ho chuki thi: ek dafa nayi line par
 		_line = null
 		out = await _talk(method, path, text, query)
 	_busy = false
+	if out[0] == 0:
+		Net.hurry()                          # shayad net gaya: foran jaanch
 	return out
 
 
 func _talk(method: int, path: String, text: String, query: String) -> Array:
-	var until := now() + 9.0
+	var until := now() + 8.0
+	var cut := _cut
 	var u := _split(_db if _line_host == "" else _line_host)
 	if _line == null or _line.get_status() != HTTPClient.STATUS_CONNECTED:
 		_line = HTTPClient.new()
 		if _line.connect_to_host(u[0], u[1], TLSOptions.client() if u[2] else null) != OK:
 			return [0, null]
-		if not await _until(_line, [HTTPClient.STATUS_CONNECTED], until):
+		if not await _until(_line, [HTTPClient.STATUS_CONNECTED], until, cut):
 			_line = null
 			return [0, null]
 	var c := _line
 	if c.request(method, "%s.json?auth=%s%s" % [path, _token, query], ["Content-Type: application/json"], text) != OK:
 		_line = null
 		return [0, null]
-	if not await _until(c, [HTTPClient.STATUS_BODY, HTTPClient.STATUS_CONNECTED], until) or not c.has_response():
+	if not await _until(c, [HTTPClient.STATUS_BODY, HTTPClient.STATUS_CONNECTED], until, cut) or not c.has_response():
 		_line = null
 		return [0, null]
 	var code := c.get_response_code()
@@ -142,7 +148,7 @@ func _talk(method: int, path: String, text: String, query: String) -> Array:
 		c.poll()
 		var bit := c.read_response_body_chunk()
 		if bit.is_empty():
-			if now() > until:
+			if now() > until or cut != _cut:
 				_line = null
 				return [0, null]
 			await get_tree().process_frame
@@ -165,8 +171,10 @@ func _split(url: String) -> Array:
 	return [h.get_slice(":", 0), int(h.get_slice(":", 1)) if h.contains(":") else (443 if tls else 80), tls]
 
 
-func _until(c: HTTPClient, good: Array, end: float) -> bool:
+func _until(c: HTTPClient, good: Array, end: float, cut := -1) -> bool:
 	while true:
+		if cut >= 0 and cut != _cut:
+			return false
 		c.poll()
 		var s := c.get_status()
 		if good.has(s):
@@ -202,6 +210,7 @@ func find(info: Dictionary, seconds: float) -> String:
 				break
 			await _nap(0.8)
 			continue
+		tries = 0
 		if not met[0].is_empty():
 			break
 		var all: Dictionary = r[1] if r[1] is Dictionary else {}
@@ -551,6 +560,15 @@ func drop() -> void:
 	if k == "":
 		return
 	await ask(HTTPClient.METHOD_PATCH, "/", {"slots/" + k: null, "rooms/" + k: null}, "&print=silent")
+
+
+## Dhoondna yahin rok do, chahe koi request atki hui ho
+func give_up() -> void:
+	_run += 1
+	_cut += 1
+	_line = null
+	if slot != "":
+		drop()
 
 
 func cancel() -> void:
