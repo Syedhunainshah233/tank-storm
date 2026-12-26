@@ -1,0 +1,6 @@
+12-26 19:40:10.391   546   620 I ActivityManager: Killing 4491:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 19:40:10.953   546   620 I ActivityManager: Killing 2485:com.google.android.gm/u0a142 (adj 0): change com.google.android.gm
+12-26 19:40:14.154   546  2839 I ActivityManager: Process com.google.android.gms (pid 1581) has died: fg  BTOP
+12-26 19:40:14.215   546   582 I ActivityManager: Process com.google.android.gms.persistent (pid 1525) has died: fg  BTOP
+12-26 19:40:14.229   546   582 I ActivityManager: Killing 4725:com.google.android.apps.messaging/u0a130 (adj 915): depends on provider com.google.android.gms/.auth.account.be.legacy.AccountContentProvider in dying proc com.google.android.gm
+12-26 19:40:32.608   546  1861 I ActivityManager: Process com.android.settings (pid 1158) has died: cch+5 TRNB

@@ -1,0 +1,40 @@
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMc5MLMJSILUcts2Rj2NIqC7FxCyCyqYwvdLSvHw3wajk1VR7aCXSWx/5yDHMtRM8IrucGVOFQ+2eGdW5HsfPV4zg80XHsGpEQw7Xf7rN2kEfIpkVlN/JTW56ulGBYNZwK5j+P+91XSlRcGyEhBaJ/UR75+r8kAPSeeYyR+AbfVd1xuQwT8TD3AVIee/FUIzFyIzNs6q8sNkccST6L/pVUTvB76r4PNi/fcncpDVROWHg6gu/e3O25+/kg7dfinWUhF/iAIF9nJa8UJvr9/2K+5rEPCmAaEB0uNryMgDwk2JmP7J7IQIAW027W9B1B2ykQF+xyttOppuQwFsjB8V8mUnITLX+cpgxb3q3TjZj4iH0Hz33Kb++HTCMMMcWWhUjvBGJMsFcqtp6yWI7Sd1bDY5d/t+alCPi83BfsLzBl3sRMZH/XvZfoEHtHRKPsTt1WC9vaoHBoRcyDFXeI0IrsMqdEG+6tDtGvYJVRG7URk+EwEYnCnYFOsd5KkpJu/J935OBUv7NyT/V3NyQQH+ZxhbUDZApzCv+deuk0qbJddqkFo5OHHi8WELLCmkQ6UCinj++ATt9nJC3QWe2VXZ1SET6CnynJ5mdbz4X7SbWGmGsdo3QfK6WsOyuK88a9s6V4A//I1JXN2DLtqrhPw+LK0HPw/bpfcQDWeSiKWTIOeuADP7rwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=t
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f18de001000 as it is in the protected range from 0x7f181e000000 to 0x7f18de200000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3215/jwks/e400d32f-a5c0-4b84-b359-227f6a669c6c/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3215/jwks/e400d32f-a5c0-4b84-b359-227f6a669c6c for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3215.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32044 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
