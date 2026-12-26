@@ -36,7 +36,7 @@ W=2400; H=1080
 shot() { ADB exec-out screencap -p > "shots/$1.png"; [ -s "shots/$1.png" ] || rm -f "shots/$1.png"; }
 tap() { ADB shell input tap $(( W * $1 / 1000 )) $(( H * $2 / 1000 )); }
 run() { ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; }
-alive() { ADB shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $PKG && echo "GAME RUNNING: $1" | tee -a shots/alive.txt; }
+alive() { if ADB shell dumpsys window | grep -q "Not Responding"; then echo "NOT RESPONDING: $1" | tee -a shots/alive.txt; return; fi; ADB shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $PKG && echo "GAME RUNNING: $1" | tee -a shots/alive.txt; }
 # 1. first launch: no ad, straight into mission 1
 run; sleep 12; shot a1; sleep 24; shot a2; sleep 8; shot a3
 # 2. internet off and on again
@@ -60,7 +60,9 @@ fire_test() {
 fire_test swiftshader
 if grep -q "STOPPED after: firing" shots/alive.txt; then
   ADB emu kill || true; kill -9 $EMU 2>/dev/null; sleep 6
-  GPU=swangle_indirect; start_phone && { run; for t in 1 2 3 4 5 6; do sleep 12; tap 955 52; done; shot d0_swangle; tap 190 560; sleep 6; tap 640 760; for t in 1 2 3; do sleep 9; tap 975 57; done; sleep 8; shot d0_swangle_battle; fire_test swangle; }
+  # fresh first launch: no ads at all, straight into mission 1, so no tap can land on an ad
+  GPU=swangle_indirect; start_phone && {
+    ADB shell pm clear $PKG; sleep 5; run; sleep 75; shot d0_swangle; alive "mission 1, swangle"; fire_test swangle; }
 fi
 ADB emu kill || true
 cat shots/alive.txt; grep -q "GAME RUNNING: after firing" shots/alive.txt
