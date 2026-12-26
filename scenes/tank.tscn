@@ -183,6 +183,14 @@ offset = Vector2(-49, -7)
 region_enabled = true
 region_rect = Rect2(1204, 902, 56, 66)
 
+[node name="Fuel" type="Sprite2D" parent="Rig/Body"]
+position = Vector2(-500, -40)
+texture = ExtResource("atlas")
+centered = false
+offset = Vector2(-39, -23)
+region_enabled = true
+region_rect = Rect2(8, 8, 78, 74)
+
 [node name="Hull" type="Sprite2D" parent="Rig/Body"]
 position = Vector2(0, 160)
 texture = ExtResource("atlas")

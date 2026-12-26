@@ -66,6 +66,8 @@ var _hold := false                   # bari ruki hui hai: time khatam, dushman k
 var _film := Node2D.new()            # manzar ke jets aur flares
 var siren_on := false
 var watching: Node2D = null          # camera jis rocket ke peeche hai
+var trailing: Tank = null            # jis tank ki bari hai: camera us ke sath sath chalta hai
+var _trail_time := 0.0
 var viewing := false                 # zoom / ghoomna: sirf dekhna, nishane ki line chhupi hui
 var user_zoom := AIM_ZOOM
 var revives := 0
@@ -1280,8 +1282,7 @@ func _squad_turn(s: Squad, goal: Node2D) -> void:
 
 func _tank_turn(e: Tank, goal: Node2D) -> void:
 	state = State.ENEMY
-	watching = null
-	camera.look_at_point(e.position + Vector2(150 * e.facing, -90), 0.8, 2.6)
+	_trail(e)
 	e.fuel = e.max_fuel
 	e.crew.show_up(true)                  # is tank ka commander bahar
 	if e != friend:
@@ -1305,6 +1306,7 @@ func _tank_turn(e: Tank, goal: Node2D) -> void:
 	tw.tween_property(e, "power", pw, time)
 	await tw.finished
 	await wait(0.35 * rush)
+	trailing = null
 	await _shoot(e, kind, goal)
 	e.crew.show_up(false)
 	state = State.ENEMY
@@ -2483,6 +2485,14 @@ func _home() -> Vector2:
 	return near.lerp(mid, 1.0 - smoothstep(0.38, 0.62, user_zoom))
 
 
+## Fire tak is tank ko screen ke beech mein rakhna
+func _trail(t: Tank) -> void:
+	watching = null
+	trailing = t
+	_trail_time = 0.0
+	camera.look_at_point(t.position + Vector2(0, -90), 0.8, 2.6)
+
+
 func _move_camera() -> void:
 	match state:
 		State.AIM:
@@ -2499,6 +2509,10 @@ func _move_camera() -> void:
 				var floor_y := terrain.height_at(p.x)
 				var z := clampf(720.0 / (absf(floor_y - p.y) + 640.0), 0.42, 0.9)
 				camera.look_at_point(Vector2(p.x, lerpf(p.y, floor_y, 0.42)), z, 7.0)
+			elif state == State.ENEMY and not _hold and is_instance_valid(trailing) and trailing.alive:
+				_trail_time += get_process_delta_time()
+				var s := lerpf(2.6, 5.0, smoothstep(0.5, 2.0, _trail_time))        # pehle naram se wahan jao, phir sath raho
+				camera.look_at_point(trailing.position + Vector2(trailing.speed / s, -90), 0.8, s)      # raftaar jitna aage: tank theek beech mein
 
 
 ## Bari ka intezar: tick par chalta hai, isliye madad aate waqt poori bari wahin ruk jati hai

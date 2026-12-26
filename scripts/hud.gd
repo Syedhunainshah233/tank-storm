@@ -189,6 +189,8 @@ func _make_top() -> void:
 	_parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(_top, _parts, Vector2(20, 110), Vector2(240, 38), 0, 0)
 	for slot: Dictionary in Game.SLOTS:
+		if slot.id == "fuel":                   # fuel ka hissa zakhmi nahi hota
+			continue
 		_part_icons.append(load("res://assets/icons/%s.png" % slot.icon))
 	_parts.draw.connect(_draw_parts)
 	map = MiniMap.new()
@@ -245,6 +247,8 @@ func _draw_parts() -> void:
 	var s := _player.hurts.summary()
 	var i := 0
 	for slot: Dictionary in Game.SLOTS:
+		if not s.has(slot.id):
+			continue
 		var bad: float = clampf(s[slot.id], 0.0, 1.0)
 		var r := Rect2(i * 48.0, 0, 38, 38)
 		var col := HealthBar.health_color(1.0 - bad)

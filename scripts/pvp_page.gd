@@ -1,10 +1,10 @@
 class_name PvpPage
 extends RefCounted
-## MENU KA "1 VS 1" PAGE: online (koi bhi khiladi, warna computer), dost ka code, aur Bluetooth.
+## MENU KA "1 VS 1" PAGE: ONLINE (koi bhi khiladi) aur BLUETOOTH (qareeb ka dost).
 
 var menu: Node
 var page: Control
-var _box: Control = null                 # khula hua dabba (dhoondna, code, keypad)
+var _box: Control = null                 # khula hua dabba (dhoondna)
 var _text: Label
 var _big: Label
 var _list: Control
@@ -12,7 +12,6 @@ var _phones := {}
 var _name: Label
 var _record: Label
 var _badge: RankBadge
-var _typed := ""
 var _left := 0.0
 var _going := false
 
@@ -42,38 +41,38 @@ func _init(m: Node, c: Control, frame: Panel) -> void:
 	ch.position = Vector2(930, 12)
 	ch.size = Vector2(206, 68)
 	var cards := [["ONLINE", "swords", "Quick 1 VS 1 battle.\nA new opponent every time", [["FIND BATTLE", "orange", _find]]],
-		["FRIEND CODE", "soldier", "Online with your friend.\nOne makes a code, the other types it", [["MAKE CODE", "green", _make_code], ["TYPE CODE", "blue", _keypad]]],
-		["BLUETOOTH", "", "Two phones close to each other.\nNo internet needed", [["HOST", "green", _host], ["JOIN", "blue", _join]]]]
-	for i in 3:
+		["BLUETOOTH", "", "Fight a friend who is close to you.\nNo internet needed", [["HOST", "green", _host], ["JOIN", "blue", _join]]]]
+	const CARD := 568.0
+	for i in cards.size():
 		var f := Panel.new()
 		f.add_theme_stylebox_override("panel", UI.skin("card", 18))
 		frame.add_child(f)
-		f.position = Vector2(24 + i * 389, 128)
-		f.size = Vector2(374, 320)
+		f.position = Vector2(24 + i * (CARD + 16.0), 128)
+		f.size = Vector2(CARD, 320)
 		if cards[i][1] == "":
 			var ph := Control.new()
-			ph.position = Vector2(187, 62)
+			ph.position = Vector2(CARD * 0.5, 62)
 			ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ph.draw.connect(_draw_phones.bind(ph))
 			f.add_child(ph)
 		else:
 			var ic := UI.image("res://assets/icons/%s.png" % cards[i][1], Vector2(84, 84))
-			ic.position = Vector2(145, 18)
+			ic.position = Vector2(CARD * 0.5 - 42.0, 18)
 			f.add_child(ic)
 		var t := UI.center(UI.label(cards[i][0], 32))
 		f.add_child(t)
 		t.position = Vector2(0, 106)
-		t.size = Vector2(374, 40)
-		var a := UI.center(UI.label(cards[i][2], 19, UI.SOFT, false))
+		t.size = Vector2(CARD, 40)
+		var a := UI.center(UI.label(cards[i][2], 21, UI.SOFT, false))
 		f.add_child(a)
-		a.position = Vector2(10, 146)
-		a.size = Vector2(354, 56)
+		a.position = Vector2(10, 141)
+		a.size = Vector2(CARD - 20.0, 60)
 		var b: Array = cards[i][3]
-		var w := (350.0 - (b.size() - 1) * 10.0) / b.size()
+		var w := (CARD - 24.0 - (b.size() - 1) * 12.0) / b.size()
 		for k in b.size():
-			var go := UI.button(b[k][0], 32 if b.size() == 1 else 25, b[k][1], b[k][2])
+			var go := UI.button(b[k][0], 32, b[k][1], b[k][2])
 			f.add_child(go)
-			go.position = Vector2(12 + k * (w + 10.0), 216)
+			go.position = Vector2(12 + k * (w + 12.0), 216)
 			go.size = Vector2(w, 90)
 	Duel.news.connect(_news)
 	Duel.found.connect(_found)
@@ -240,70 +239,6 @@ func _find() -> void:
 	_cancel_button(p, 272)
 	_left = Duel.SEARCH
 	Duel.search()
-
-
-func _make_code() -> void:
-	if not await _need_net():
-		return
-	var p := _open("FRIEND CODE", Vector2(660, 420))
-	_text = _line(p, 70, 24, UI.CREAM, 60)
-	_big = _line(p, 134, 92, UI.YELLOW, 110)
-	_big.text = "....."
-	var copy := UI.button("COPY CODE", 26, "blue", func() -> void: pass)
-	p.add_child(copy)
-	copy.position = Vector2(60, 300)
-	copy.size = Vector2(260, 84)
-	copy.disabled = true
-	var no := _cancel_button(p, 300)
-	no.position.x = 340
-	no.size.y = 84
-	var code := await Duel.make_code()
-	if code == "" or not is_instance_valid(_big):
-		return
-	_big.text = "%s  %s" % [code.left(2), code.substr(2)]
-	_text.text = "Tell this code to your friend.\nWaiting for him to join..."
-	copy.disabled = false
-	copy.pressed.connect(func() -> void:
-		DisplayServer.clipboard_set("Tank Storm 1 VS 1 code: " + code)
-		copy.text = "COPIED!")
-
-
-func _keypad() -> void:
-	if not await _need_net():
-		return
-	_typed = ""
-	var p := _open("TYPE THE CODE", Vector2(560, 560))
-	_big = _line(p, 56, 62, UI.YELLOW, 76)
-	_text = _line(p, 140, 21, UI.SOFT, 30)
-	_text.text = "Ask your friend for his 5 numbers"
-	var show_it := func() -> void: _big.text = (_typed + "_____").left(5)
-	show_it.call()
-	var join := UI.button("JOIN", 32, "orange", func() -> void:
-		if _typed.length() == 5:
-			var code := _typed
-			var q := _open("FRIEND CODE", Vector2(620, 280))
-			_text = _line(q, 84, 27, UI.CREAM, 60)
-			_cancel_button(q, 170)
-			Duel.use_code(code))
-	join.disabled = true
-	for i in 12:
-		var k: String = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0", ""][i]
-		if k == "":
-			continue
-		var b := UI.button(k, 32, "steel", func() -> void:
-			_typed = _typed.left(-1) if k == "DEL" else (_typed + k).left(5)
-			join.disabled = _typed.length() != 5
-			show_it.call())
-		p.add_child(b)
-		b.position = Vector2(36 + (i % 3) * 112, 180 + (i / 3) * 88)
-		b.size = Vector2(104, 80)
-	p.add_child(join)
-	join.position = Vector2(384, 180)
-	join.size = Vector2(140, 168)
-	var x := UI.button("CANCEL", 23, "steel", close)
-	p.add_child(x)
-	x.position = Vector2(384, 356)
-	x.size = Vector2(140, 168)
 
 
 # ------------------------------------------------------------- BLUETOOTH

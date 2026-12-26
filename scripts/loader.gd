@@ -7,7 +7,7 @@ const SCENES := {"battle": "res://scenes/main.tscn", "menu": "res://scenes/menu.
 const TIPS := ["Hit the wheels to slow the enemy down.", "Turret hits deal 30% more damage.", "Wind bends your rocket. Check the arrow before you fire.",
 	"A rocket that only touches a tank can ricochet and still hurt someone.", "Repair kits fix broken wheels, tracks and barrels.",
 	"Move up and down hills to change your firing angle.", "Every tank has its own rocket. Try them all.", "Upgrade the turret to see further along the aim line.",
-	"Two phones, no internet: play 1 VS 1 over Bluetooth.", "Win missions and 1 VS 1 battles to rise from SOLDIER to GENERAL.", "You have 25 seconds to fire. Watch the ring around the FIRE button.", "Enemy cars explode. Hit one to hurt the soldiers near it.", "Destroy fuel tanks and drums to hit everything near them.", "A burning engine makes a tank slower every turn.", "Zoom out to scout the battlefield, then tap AIM."]
+	"Two phones, no internet: play 1 VS 1 over Bluetooth.", "Win missions and 1 VS 1 battles to rise from SOLDIER to GENERAL.", "You have 25 seconds to fire. Watch the ring around the FIRE button.", "Enemy cars explode. Hit one to hurt the soldiers near it.", "Destroy fuel tanks and drums to hit everything near them.", "A burning engine makes a tank slower every turn.", "Out of fuel too soon? Upgrade FUEL in the Modify Room.", "Zoom out to scout the battlefield, then tap AIM."]
 
 var busy := false
 var booting := false                 # game abhi khul rahi hai

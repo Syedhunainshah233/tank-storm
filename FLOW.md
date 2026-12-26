@@ -69,11 +69,18 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 ## 1 VS 1 (1.3.0)
 - Menu page: `pvp_page.gd`. Match manager: autoload `Duel` (`duel.gd`). Battle: `duel_battle.gd` (extends `main.gd`), scene `duel.tscn`.
 - ONLINE: `cloud.gd` talks to Firebase Realtime Database (project `tank-storm`, Singapore) over https. 45 rooms `slots/s00..s44` = at most 45 matches; the rules in `firebase/database.rules.json` enforce it. 15 seconds without a player, or all rooms full: a bot plays straight away. The screen says "OPPONENT FOUND!" in both cases; bots are explained in the Terms and the Privacy Policy, and nothing in the game calls a bot a real player (names from `Game.BOTS`, 70% of its rockets hit, 50-60% in a player's first six battles).
-- FRIEND CODE: the same rooms with a 5 digit code. BLUETOOTH: `blue.gd` with the BLE Link addon, HOST and JOIN.
+- BLUETOOTH: `blue.gd` with the BLE Link addon, HOST and JOIN.
 - Both phones build the same ground, trees and wind from the match seed; the guest sees the field mirrored, so everybody is on the left. The phone whose turn it is does the sums and sends a "book" of the shot (`shot_book.gd`), the other phone replays it, then both take the same state.
 - Everybody has 150 HP, 2 heavy rounds, 1 airstrike and 1 repair kit. 10 rounds, then more HP wins. 3 turns without a shot, or leaving, loses. A lost connection does not count.
 - Ads: one before the search, one after the battle, DOUBLE REWARD on the result. Never inside the battle.
 
+- During the opponent's turn the camera stays on his tank until he fires (`trailing` in main.gd, also for enemy tanks in missions). The moving phone sends place and speed 4 times a second (`_tell_pose`), and start and stop at once.
+- The friend code battle was removed in 1.3.1.
+
 ## Ranks and daily missions (1.3.0)
 - 10 ranks from SOLDIER to GENERAL (`Game.RANKS`), XP from missions and 1 VS 1. Prizes are claimed in DAILY > RANK.
 - 3 daily missions (`Game.TASKS`) with coins, and a bonus for all 3.
+
+## Fuel upgrade (1.3.1)
+- Modify Room has a sixth slot, FUEL (`Game.SLOTS`): +12% fuel per part, 5 parts, same prices as the other slots. The part hangs behind the hull (`Fuel` node in tank.tscn, art `assets/tanks/fuel.png`, `TankArt.FUEL`, same for every tank). It is never damaged, so it has no icon under the health bar.
+- 1 VS 1 stays equal: everybody has the same fuel there (`Game.duel_stats`), the part is only for looks.

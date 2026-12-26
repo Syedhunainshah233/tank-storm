@@ -1,6 +1,6 @@
 extends Node2D
 ## GARAGE + MODIFY ROOM: tank workshop ke platform par khara hai.
-## TANKS: 11 tanks dekhna, khareedna, chunna.   MODIFY: 5 slots x 5 parts, lagte hi tank par nazar aate hain.
+## TANKS: 11 tanks dekhna, khareedna, chunna.   MODIFY: 6 slots x 5 parts, lagte hi tank par nazar aate hain.
 
 const CLOSE_Y := 500.0
 var mode := "tanks"
@@ -56,6 +56,13 @@ func _place() -> void:
 	for i in 3:
 		var l: Sprite2D = $Lamps.get_child(i)
 		l.position = Vector2(v.x * (0.27 + 0.23 * i), 96)
+
+
+## Tabs hamesha screen ke andar, chhoti aur bari dono screens par
+func _fit_tabs() -> void:
+	var wide := floorf(clampf((_root.size.x - 28.0) / _tabs.size() - 8.0, 150.0, 214.0))
+	for b in _tabs:
+		b.custom_minimum_size.x = wide
 
 
 func _process(delta: float) -> void:
@@ -156,9 +163,11 @@ func _build() -> void:
 	_ui.tabs = tabs
 	for i in Game.SLOTS.size():
 		var s: Dictionary = Game.SLOTS[i]
-		var b := UI.with_icon(UI.button(s.name, 24, "steel", _set_slot.bind(i), Vector2(196, 68)), s.icon, 36)
+		var b := UI.with_icon(UI.button(s.name, 24, "steel", _set_slot.bind(i), Vector2(190, 68)), s.icon, 36)
 		tabs.add_child(b)
 		_tabs.append(b)
+	_root.resized.connect(_fit_tabs)
+	_fit_tabs()
 	_scroll = ScrollContainer.new()
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -325,6 +334,8 @@ func _fill_parts() -> void:
 ## Card ke liye part ki tasveer, tank ki apni atlas se
 func _part_picture(id: String, tier: int) -> Texture2D:
 	var t: String = Game.TANKS[look].id
+	if id == "fuel":
+		return UI.piece(load(Tank.FUEL_ART), TankArt.FUEL["fuel_%d" % tier])
 	var art: Dictionary = TankArt.PARTS[t]
 	var key: String = {"engine": "eng_%d", "tracks": "wheel_%d", "barrel": "bar_%d", "turret": "top_%d", "armor": "sk%d_2"}[id] % tier
 	if not art.has(key):
@@ -413,7 +424,7 @@ func _draw_stats() -> void:
 	var c: Control = _ui.bars
 	var now := Game.stats_with(look, Game.parts_on(look))
 	var new := Game.stats_with(look, _wanted())
-	var rows := [["HP", "hp", 330.0], ["DAMAGE", "damage", 2.4], ["SPEED", "speed", 2.6], ["FUEL", "fuel", 2.4], ["ARMOUR", "block", 0.25], ["AIM", "aim", 2.3]]
+	var rows := [["HP", "hp", 330.0], ["DAMAGE", "damage", 2.4], ["SPEED", "speed", 2.6], ["FUEL", "fuel", 3.2], ["ARMOUR", "block", 0.25], ["AIM", "aim", 2.3]]
 	for i in rows.size():
 		var y := i * 48.0
 		var a: float = now[rows[i][1]]
@@ -454,7 +465,7 @@ func _buy() -> void:
 func _install() -> void:
 	Sfx.ui("equip", 0.0)
 	Game.vibrate(60)
-	var spot: Vector2 = {"engine": Vector2(-400, -290), "tracks": Vector2(0, -80), "barrel": Vector2(330, -350), "turret": Vector2(-60, -420), "armor": Vector2(0, -180)}[Game.SLOTS[slot].id]
+	var spot: Vector2 = {"engine": Vector2(-400, -290), "tracks": Vector2(0, -80), "barrel": Vector2(330, -350), "turret": Vector2(-60, -420), "armor": Vector2(0, -180), "fuel": Vector2(-540, -180)}[Game.SLOTS[slot].id]
 	var p := tank.rig.to_global(spot)
 	FX._pop("glow", p, 0.5, 2.4, 0.3, Color(1, 0.85, 0.5), true)
 	for i in 3:
@@ -494,7 +505,7 @@ func _draw_labels() -> void:
 	var on := tank.on
 	var info := [["turret", tank.part("Turret"), Vector2(-150, -110), Vector2(-60, -50)], ["barrel", tank.barrel, Vector2(300, -20), Vector2(10, -48)],
 		["engine", tank.part("Engine"), Vector2(-60, -40), Vector2(16, -56)], ["armor", tank.part("Skirt5"), Vector2(80, 30), Vector2(56, 34)],
-		["tracks", tank.road_wheels[4], Vector2(40, 20), Vector2(110, 10)]]
+		["tracks", tank.road_wheels[4], Vector2(40, 20), Vector2(110, 10)], ["fuel", tank.part("Fuel"), Vector2(-40, 0), Vector2(20, 62)]]
 	for i: Array in info:
 		var s: Dictionary = Game.SLOTS.filter(func(x: Dictionary) -> bool: return x.id == i[0])[0]
 		var text := String(s.parts[int(on.get(i[0], 0))]).to_upper()

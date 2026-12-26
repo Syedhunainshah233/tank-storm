@@ -86,7 +86,7 @@ static func style(b: Button, kind: String, margin := 10) -> void:
 	b.add_theme_color_override("font_outline_color", Color(0.06, 0.07, 0.05, 0.85))
 	b.add_theme_constant_override("outline_size", 7)
 	b.add_theme_color_override("font_disabled_color", Color(CREAM, 0.55))
-	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.45))
+	b.add_theme_color_override("icon_disabled_color", Color.TRANSPARENT if b.has_meta("own_icon") else Color(1, 1, 1, 0.45))
 
 
 static func button(text: String, size: int, kind: String, on_press: Callable, min_size := Vector2(0, 0)) -> Button:
@@ -119,8 +119,34 @@ static func icon_button(icon: String, kind: String, on_press := Callable(), marg
 static func with_icon(b: Button, icon: String, width := 32) -> Button:
 	b.icon = load("res://assets/icons/%s.png" % icon) if icon != "" else null
 	b.add_theme_constant_override("icon_max_width", width)
-	b.add_theme_constant_override("h_separation", 8)
+	b.add_theme_constant_override("h_separation", 10)
+	if not b.has_meta("own_icon"):
+		b.set_meta("own_icon", true)
+		_hide_icon(b)
+		b.draw.connect(_draw_icon.bind(b))
+	b.queue_redraw()
 	return b
+
+
+## Button apna icon left kinare par rakhta hai. Hum khud banate hain: icon text ke bilkul sath, aur dono mil kar button ke beech mein
+static func _hide_icon(b: Button) -> void:
+	for c: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		b.add_theme_color_override("icon_%s_color" % c, Color.TRANSPARENT)
+
+
+static func _draw_icon(b: Button) -> void:
+	if b.icon == null:
+		return
+	var box := b.get_theme_stylebox(["normal", "pressed", "hover", "disabled", "hover_pressed"][b.get_draw_mode()])
+	var w := float(b.get_theme_constant("icon_max_width"))
+	var h := w * b.icon.get_height() / b.icon.get_width()
+	var left := box.get_margin(SIDE_LEFT)
+	var top := box.get_margin(SIDE_TOP)
+	var text := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+	var all := w + (text + b.get_theme_constant("h_separation") if b.text != "" else 0.0)
+	var x := maxf((left + b.size.x - box.get_margin(SIDE_RIGHT) - all) * 0.5, left)
+	var y := top + (b.size.y - top - box.get_margin(SIDE_BOTTOM) - h) * 0.5
+	b.draw_texture_rect(b.icon, Rect2(roundf(x), roundf(y), w, h), false, Color(1, 1, 1, 0.45) if b.disabled else Color.WHITE)
 
 
 static func _sounds(b: Button) -> void:

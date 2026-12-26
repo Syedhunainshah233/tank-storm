@@ -17,7 +17,7 @@ const WIN_BLUE := 2000
 const LOSE_BLUE := 800
 const BLUE_PAID := 5                     # Bluetooth ke itne match roz inaam dete hain
 
-var mode := ""                           # "online", "code", "blue"
+var mode := ""                           # "online", "blue"
 var computer := false                    # samne computer hai
 var rival := {}                          # {n naam, k tank, p parts, r rank}
 var match_seed := 0
@@ -28,7 +28,6 @@ var cloud: Cloud
 var blue: Blue
 var _away := 0.0
 var _busy := 0
-var _waiting := false                    # code bana kar dost ka intezar
 
 
 func _ready() -> void:
@@ -109,62 +108,6 @@ func _versus_computer() -> void:
 	for s: Dictionary in Game.SLOTS:
 		p.append(clampi(Game.part_on(Game.selected, s.id) + randi_range(-1, 1), 0, Game.MAX_TIER))
 	_begin({"v": VERSION, "n": "%s %d" % [Game.BOTS.pick_random(), randi_range(10, 99)], "k": skin, "p": p, "r": maxi(Game.rank() + randi_range(-1, 1), 0)}, randi() & 0x3fffffff, true)
-
-
-## Dost ke liye code. Wapas khaali = nahi bana
-func make_code() -> String:
-	mode = "code"
-	computer = false
-	inbox.clear()
-	_busy += 1
-	var me := _busy
-	news.emit("MAKING A CODE")
-	var code := await _net().open_code(card())
-	if me != _busy:
-		return ""
-	if code == "":
-		failed.emit("All online battles are full, try again in a minute" if cloud.full else "Online battle needs internet. Turn on Wi-Fi or mobile data")
-		return ""
-	_wait_friend(me)
-	return code
-
-
-func _wait_friend(me: int) -> void:
-	var came := [{}]
-	var f := func(i: Dictionary) -> void: came[0] = i
-	cloud.joined.connect(f)
-	var end := Cloud.now() + 240.0
-	_waiting = true
-	while me == _busy and came[0].is_empty() and Cloud.now() < end:
-		await get_tree().process_frame
-	cloud.joined.disconnect(f)
-	_waiting = false
-	if me != _busy:
-		return
-	if came[0].is_empty():
-		cloud.cancel()
-		failed.emit("Your friend did not join. Make a new code")
-		return
-	cloud._met = true
-	_begin(came[0], cloud.match_seed, true)
-
-
-func use_code(code: String) -> void:
-	mode = "code"
-	computer = false
-	inbox.clear()
-	_busy += 1
-	var me := _busy
-	news.emit("JOINING YOUR FRIEND")
-	var r := await _net().join_code(code, card())
-	if me != _busy:
-		return
-	if r == "found":
-		_begin(cloud.rival, cloud.match_seed, false)
-	elif r == "none":
-		failed.emit("No battle with this code. Check it and try again")
-	elif r == "net":
-		failed.emit("Online battle needs internet. Turn on Wi-Fi or mobile data")
 
 
 # ------------------------------------------------------------- BLUETOOTH
@@ -248,6 +191,11 @@ func send(m: Dictionary) -> void:
 		cloud.send(text)
 
 
+## Pichla paigham pohanch chuka hai (chalne ki khabar tabhi bhejo, warna slow net par jama hoti jati hain)
+func line_free() -> bool:
+	return mode == "blue" or cloud == null or cloud.sending == 0
+
+
 func _text(text: String) -> void:
 	var m: Variant = JSON.parse_string(text)
 	if m is Dictionary and m.get("t") is String and inbox.size() < 400:
@@ -269,10 +217,6 @@ func has(kinds: Array) -> bool:
 func _gone(why: String) -> void:
 	if on:
 		lost.emit("net" if why == "net" else "left")
-	elif _waiting:
-		_waiting = false
-		_busy += 1
-		failed.emit("The connection was lost. Make a new code")
 
 
 ## Match khatam. Aakhri paigham pohanchne ke liye 7 second, phir kamra khaali

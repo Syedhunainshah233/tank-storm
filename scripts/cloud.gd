@@ -3,7 +3,7 @@ extends Node
 ## ONLINE 1 VS 1 ka server: Google Firebase Realtime Database (sirf https, koi SDK nahi).
 ##
 ##   slots/s00 .. s44   45 kamre = ek waqt mein 45 match (rules is se zyada hone hi nahi dete)
-##       h host, i us ka tank aur naam, c "r1" (koi bhi) ya 5 number ka code, m match ka seed, t aakhri salam, g mehman
+##       h host, i us ka tank aur naam, c "r1" (game ka version), m match ka seed, t aakhri salam, g mehman
 ##   rooms/s07          us match ki baatein:  h/k0000.. host ke paigham, g/k0000.. mehman ke, p = kaun abhi mojood hai
 ##
 ## Khiladi ka koi naam, email ya account nahi: Firebase bina naam ki ID deta hai jo 30 din baad khud mit jati hai.
@@ -48,6 +48,7 @@ var _echo := 0.0                         # hamare apne salam ki wapsi = hamara n
 var _met := false
 var _p := {}
 var _server := 0.0                       # server ka waqt - hamara
+var sending := 0                         # itne paigham abhi raaste mein hain
 
 
 func _ready() -> void:
@@ -247,52 +248,6 @@ func find(info: Dictionary, seconds: float) -> String:
 var rival := {}
 
 
-## Dost ke liye code wala kamra. Wapas: code, ya "" (jagah/net nahi)
-func open_code(info: Dictionary) -> String:
-	_reset()
-	var me := _run
-	if not await sign_in() or me != _run:
-		return ""
-	for i in 4:
-		var r := await ask(HTTPClient.METHOD_GET, "/slots")
-		if me != _run:
-			return ""
-		if r[0] != 200:
-			await _nap(0.7)
-			continue
-		var all: Dictionary = r[1] if r[1] is Dictionary else {}
-		var code := "%05d" % randi_range(10000, 99999)
-		if all.values().any(func(s: Variant) -> bool: return s is Dictionary and str(s.get("c", "")) == code):
-			continue
-		var free := _free(all)
-		if free.is_empty():
-			full = true
-			return ""
-		if await _claim(free, code, info):
-			return code
-	return ""
-
-
-## Dost ka code: "found", "none" (aisa koi kamra nahi), "net"
-func join_code(code: String, info: Dictionary) -> String:
-	_reset()
-	var me := _run
-	if not await sign_in():
-		return "net"
-	var r := await ask(HTTPClient.METHOD_GET, "/slots")
-	if me != _run:
-		return "stop"
-	if r[0] != 200:
-		return "net"
-	var all: Dictionary = r[1] if r[1] is Dictionary else {}
-	var host := _waiting(all, code)
-	if host == "" or not await _join(host, all[host], info):
-		return "none"
-	rival = JSON.parse_string(str(all[host].i))
-	_met = true
-	return "found"
-
-
 func _reset() -> void:
 	if slot != "":                       # pichla kamra abhi khaali nahi hua
 		drop()
@@ -305,6 +260,7 @@ func _reset() -> void:
 	_p = {}
 	_out = 0
 	_in = 0
+	sending = 0
 	_met = false
 	_open = false
 	_live = false
@@ -409,13 +365,16 @@ func send(text: String) -> void:
 	var k := slot
 	var path := "/rooms/%s/%s/k%04d" % [slot, side, _out]
 	_out += 1
+	sending += 1
 	for i in 8:
 		var r := await ask(HTTPClient.METHOD_PUT, path, text, "&print=silent")
-		if me != _run or k != slot or (r[0] >= 200 and r[0] < 300):
-			return
-		if r[0] in [401, 403]:            # kamra band ho chuka
-			return
+		if me != _run:
+			return                         # nayi ginti _reset se shuru ho chuki
+		if k != slot or (r[0] >= 200 and r[0] < 300) or r[0] in [401, 403]:      # pohanch gaya, ya kamra band ho chuka
+			break
 		await _nap(0.5 + i * 0.5)
+	if me == _run:
+		sending -= 1
 
 
 func _process(_d: float) -> void:

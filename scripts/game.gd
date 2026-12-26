@@ -62,7 +62,7 @@ const ROCKETS := {
 		"speed": 1.16, "wind": 0.3, "size": 1.3, "shots": 1, "glow": "ffb060", "smoke": "cfc6b4", "fx": "fire", "power": "crit"},
 }
 
-## 5 SLOTS x 5 PARTS (0 = stock).  gain = har tier par kitna faida
+## 6 SLOTS x 5 PARTS (0 = stock).  gain = har tier par kitna faida
 const SLOTS := [
 	{"id": "engine", "name": "ENGINE", "icon": "engine", "gain": {"speed": 0.08, "fuel": 0.08},
 		"parts": ["Stock Diesel", "Twin Exhaust", "Turbo Diesel", "Twin Turbo", "Gas Turbine", "Fusion Core"]},
@@ -74,6 +74,8 @@ const SLOTS := [
 		"parts": ["Stock Turret", "Machine Gun", "Reactive Blocks", "Radar Dish", "Missile Rack", "Shield Dome"]},
 	{"id": "armor", "name": "BODY", "icon": "armor", "gain": {"hp": 0.08, "block": 0.03},
 		"parts": ["Stock Skirts", "Steel Plates", "Reactive Bricks", "Slat Cage", "Composite", "Nano Armour"]},
+	{"id": "fuel", "name": "FUEL", "icon": "fuel", "gain": {"fuel": 0.12},
+		"parts": ["Stock Can", "Jerry Cans", "Fuel Drum", "Twin Drums", "Armoured Cell", "Hyper Cell"]},
 ]
 const PART_COINS := [0, 10000, 25000, 50000, 100000, 200000]
 const PART_GEMS := [0, 0, 0, 0, 0, 0]

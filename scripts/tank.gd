@@ -128,19 +128,20 @@ const ART := {
 	"Chassis": ["chassis", ""], "Sprocket": ["sprocket", ""], "Idler": ["idler", ""], "Antenna": ["antenna", ""], "Basket": ["basket", ""],
 	"Barrel": ["bar_%d", "barrel"], "Mantlet": ["mantlet", ""], "Cupola": ["cupola", ""], "Scope": ["scope", ""], "Turret": ["turret", ""],
 	"Top": ["top_%d", "turret"], "Dish": ["dish", ""], "Launch": ["launch", ""], "MudR": ["mud_r", ""], "Hull": ["hull", ""], "MudF": ["mud_f", ""],
-	"Engine": ["eng_%d", "engine"], "Box": ["box", ""], "Spade": ["spade", ""], "Headlight": ["headlight", ""], "Nose": ["nose_%d", "armor"],
+	"Engine": ["eng_%d", "engine"], "Fuel": ["fuel_%d", "fuel"], "Box": ["box", ""], "Spade": ["spade", ""], "Headlight": ["headlight", ""], "Nose": ["nose_%d", "armor"],
 	"Wheel1": ["wheel_%d", "tracks"], "Wheel2": ["wheel_%d", "tracks"], "Wheel3": ["wheel_%d", "tracks"], "Wheel4": ["wheel_%d", "tracks"], "Wheel5": ["wheel_%d", "tracks"],
 	"Skirt1": ["sk%d_0", "armor"], "Skirt2": ["sk%d_1", "armor"], "Skirt3": ["sk%d_2", "armor"], "Skirt4": ["sk%d_3", "armor"], "Skirt5": ["sk%d_4", "armor"],
 }
 ## Jin parts ka jor (hinge) apni jagah par hai: gen3.py se
-const HINGE := {"MudR": Vector2(-464, -220), "MudF": Vector2(420, -220), "Engine": Vector2(-360, -284), "Nose": Vector2(200, -276),
+const HINGE := {"MudR": Vector2(-464, -220), "MudF": Vector2(420, -220), "Engine": Vector2(-360, -284), "Fuel": Vector2(-500, -200), "Nose": Vector2(200, -276),
 	"Skirt1": Vector2(-392, -194), "Skirt2": Vector2(-228, -194), "Skirt3": Vector2(-64, -194), "Skirt4": Vector2(100, -194), "Skirt5": Vector2(264, -194)}
+const FUEL_ART := "res://assets/tanks/fuel.png"
 const EXHAUST := [Vector2(-490, -96), Vector2(-520, -90), Vector2(-522, -92), Vector2(-534, -98), Vector2(-552, -150), Vector2(-534, -108)]
 ## Garage ke "exploded view" mein har hissa kis taraf khulega
 const EXPLODE_DIR := {
 	"Chassis": Vector2(0, -20), "Tracks": Vector2(0, 150), "Wheels": Vector2(0, 20),
 	"Body": Vector2(0, -110), "TurretPivot": Vector2(-10, -130), "GunPivot": Vector2(110, 0),
-	"Barrel": Vector2(110, 0), "Antenna": Vector2(-90, -20), "Engine": Vector2(-130, -20), "Nose": Vector2(120, 0),
+	"Barrel": Vector2(110, 0), "Antenna": Vector2(-90, -20), "Engine": Vector2(-130, -20), "Fuel": Vector2(-130, 60), "Nose": Vector2(120, 0),
 	"Top": Vector2(0, -90), "Dish": Vector2(0, -90), "Skirt1": Vector2(-24, 62), "Skirt2": Vector2(-12, 62), "Skirt3": Vector2(0, 62),
 	"Skirt4": Vector2(12, 62), "Skirt5": Vector2(24, 62),
 }
@@ -188,12 +189,13 @@ func dress(which: int, with_parts: Dictionary) -> void:
 		var key: String = ART[n][0]
 		if key.contains("%d"):
 			key = key % tier
-		s.visible = _art.has(key) and not (n == "Dish" and int(on.get("turret", 0)) != 3)
+		var art: Dictionary = TankArt.FUEL if slot == "fuel" else _art       # fuel ke hisse sab tanks ke ek hi hain
+		s.visible = art.has(key) and not (n == "Dish" and int(on.get("turret", 0)) != 3)
 		if not s.visible:
 			continue
-		var r: Array = _art[key]
+		var r: Array = art[key]
 		var hinge: Vector2 = HINGE.get(n, Vector2.ZERO)
-		s.texture = atlas
+		s.texture = load(FUEL_ART) if slot == "fuel" else atlas
 		s.region_rect = Rect2(r[0], r[1], r[2], r[3])
 		s.offset = Vector2(r[4], r[5]) - hinge
 		s.rotation = 0.0
@@ -941,7 +943,7 @@ func _break_apart(side: float) -> void:
 	last_side = side
 	FX.explosion(global_position + Vector2(0, -36), 1.75, terrain.map.dust if terrain else "bd9160", "kill_" + killer)
 	Game.vibrate(350)
-	for n: String in ["Turret", "Barrel", "Mantlet", "Cupola", "Top", "Antenna", "Launch", "Basket", "Engine", "Nose", "MudF",
+	for n: String in ["Turret", "Barrel", "Mantlet", "Cupola", "Top", "Antenna", "Launch", "Basket", "Engine", "Fuel", "Nose", "MudF",
 			"Skirt1", "Skirt3", "Skirt4", "Box"]:
 		hurts.throw(_parts[n])
 	for w: Sprite2D in [sprocket, road_wheels[0], road_wheels[2], road_wheels[4]]:

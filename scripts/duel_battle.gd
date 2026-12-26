@@ -21,6 +21,7 @@ var _over := false
 var _idle := 0                           # lagataar kitni bari fire nahi kiya
 var _pose_wait := 0.0
 var _pose := Vector2(-1, -1)
+var _pose_go := 0.0                      # aakhri khabar mein tank kis taraf chal raha tha
 var _foe_kits := 1
 var _gone := ""                          # raabta khatam ho chuka: jo paigham aa chuke hain pehle woh poore dikhao
 var _gone_for := 0.0
@@ -169,12 +170,28 @@ func _process(delta: float) -> void:
 	elif book and _flying == 0 and book.sent < book.events.size():
 		Duel.send({"t": "lg", "n": turn, "e": book.fresh(), "z": 0})
 	_pose_wait -= delta
-	if state == State.AIM and _pose_wait <= 0.0:
-		var now := Vector2(player.position.x, player.elevation)
-		if absf(now.x - _pose.x) > 2.0 or absf(now.y - _pose.y) > 0.8:
-			_pose = now
-			_pose_wait = 0.7
-			Duel.send({"t": "mv", "n": turn, "x": snappedf(now.x, 0.1), "e": snappedf(now.y, 0.1)})
+	if state == State.AIM:
+		_tell_pose()
+
+
+## Tank abhi kahan hai. v = 0: brake lag chuki, jahan ja kar rukega woh jagah
+func _pose_now(v: float) -> Vector2:
+	var slide := signf(player.speed) * player.speed * player.speed / (2.0 * Tank.BRAKE) * cos(player.rotation) if v == 0.0 else 0.0
+	return Vector2(clampf(player.position.x + slide, player.limits.x, player.limits.y), player.elevation)
+
+
+## Doosre phone ko batana ke tank kahan hai aur kis raftaar se chal raha hai. Chalna ya rukna foran, baaqi har 0.25 second.
+## Pichli khabar abhi raaste mein ho to intezar: slow net par khabrein jama nahi hotin
+func _tell_pose() -> void:
+	var v := player.speed if player.drive != 0.0 and absf(player.speed) > 8.0 else 0.0
+	var now := _pose_now(v)
+	var turned := signf(v) != _pose_go
+	if not turned and (_pose_wait > 0.0 or absf(now.x - _pose.x) < 2.0 and absf(now.y - _pose.y) < 0.8) or not Duel.line_free():
+		return
+	_pose = now
+	_pose_go = signf(v)
+	_pose_wait = 0.25
+	Duel.send({"t": "mv", "n": turn, "x": snappedf(now.x, 0.1), "e": snappedf(now.y, 0.1), "v": snappedf(v, 0.1)})
 
 
 # ------------------------------------------------------------- MERI BARI
@@ -199,6 +216,7 @@ func _start_player_turn() -> void:
 	player.fuel = player.max_fuel
 	turn_left = TURN
 	_pose = Vector2(-1, -1)
+	_pose_go = 0.0
 	hud.show_clock(-1.0)
 	_take_aim()
 	if ammo != 0 and _ammo_count(ammo) == 0:
@@ -269,7 +287,8 @@ func _fire_button() -> void:
 
 func _time_out() -> void:
 	_idle += 1
-	Duel.send({"t": "ps", "n": turn})
+	var at := _pose_now(0.0)
+	Duel.send({"t": "ps", "n": turn, "x": snappedf(at.x, 0.1), "e": snappedf(at.y, 0.1)})
 	if _idle >= 3:                              # khiladi phone chhor kar chala gaya
 		Duel.send({"t": "by"})
 		_finish_duel("lose", "You did not fire for 3 turns")
@@ -426,8 +445,7 @@ func _enemy_turns() -> void:
 	_burn(foe)
 	if foe.alive:
 		hud.banner("%s'S TURN" % foe.foe_name, Color("ffc98a"))
-		watching = null
-		camera.look_at_point(foe.position + Vector2(-150, -90), 0.8, 2.6)
+		_trail(foe)
 		foe.fuel = foe.max_fuel
 		foe.crew.show_up(true)
 		if Duel.computer:
@@ -454,6 +472,8 @@ func _enemy_turns() -> void:
 func _remote_turn() -> void:
 	foe.limits = Vector2(-INF, INF)
 	var goal := Vector2(foe.position.x, foe.elevation)
+	var pace := 0.0                            # us ke tank ki raftaar (hamari tasveer mein)
+	var age := 0.0                             # aakhri khabar kitni purani hai
 	var left := TURN + GRACE
 	while not _over:
 		var m := Duel.take(["mv", "rp", "fr", "ps"])
@@ -463,21 +483,30 @@ func _remote_turn() -> void:
 			match String(m.t):
 				"mv":
 					goal = _spot(m)
+					pace = clampf(-float(m.get("v", 0.0)), -400.0, 400.0)
+					age = 0.0
 				"rp":
 					if _foe_kits > 0:
 						_foe_kits -= 1
 						_mend(foe)
 				"ps":
 					hud.banner("%s RAN OUT OF TIME" % foe.foe_name, Color("ffc98a"))
+					goal = _spot(m)
+					var rest := 1.2
+					while rest > 0.0 and not _over:
+						_drive_foe(goal.x)
+						await tick
+						rest -= get_process_delta_time()
 					foe.drive = 0.0
-					await wait(1.2)
 					return
 				"fr":
 					await _remote_fire(m)
 					return
-		_drive_foe(goal.x)
-		foe.elevation = move_toward(foe.elevation, goal.y, 30.0 * get_process_delta_time())
-		left -= get_process_delta_time()
+		var d := get_process_delta_time()
+		_drive_foe(goal.x + pace * minf(age, 0.3), pace if age < 0.3 else 0.0)      # chal raha ho to khabar aane tak khud thora aage
+		age += d
+		foe.elevation = move_toward(foe.elevation, goal.y, maxf(30.0, absf(goal.y - foe.elevation) * 5.0) * d)
+		left -= d
 		hud.show_clock(maxf(left - GRACE, 0.0))
 		if left <= 0.0:
 			Duel.send({"t": "ov"})
@@ -490,9 +519,21 @@ func _spot(m: Dictionary) -> Vector2:
 	return Vector2(clampf(W - float(m.get("x", W - foe.position.x)), 200.0, W - 200.0), clampf(float(m.get("e", 25.0)), Tank.MIN_ELEV, Tank.MAX_ELEV))
 
 
-func _drive_foe(x: float) -> void:
+## Us ke tank ko x tak le jana. pace = woh khud is waqt kis raftaar se chal raha hai (0 = ruk gaya).
+## Jitna door utna tez, taake na peeche rahe aur na aage nikal kar wapas aaye
+func _drive_foe(x: float, pace := 0.0) -> void:
 	var d := x - foe.position.x
-	foe.drive = signf(d) if absf(d) > foe.stop_gap() + 2.0 else 0.0
+	foe.fuel = foe.max_fuel                    # petrol ka hisab us ke phone par hai
+	if pace == 0.0 and absf(d) <= foe.stop_gap() + 2.0:
+		foe.drive = 0.0
+		return
+	var want := pace + d / 0.4
+	if pace == 0.0:
+		want = signf(d) * maxf(absf(want), 45.0)
+	if absf(want) < 12.0 or want * foe.speed < 0.0 and absf(foe.speed) > 6.0 or absf(foe.speed) > absf(want) + 25.0:
+		foe.drive = 0.0                          # brake
+	else:
+		foe.drive = clampf(want / (foe.max_speed * foe.speed_factor() * (1.0 + 0.75 * foe._rush)), -2.0, 2.0)
 
 
 func _remote_fire(m: Dictionary) -> void:
@@ -500,12 +541,13 @@ func _remote_fire(m: Dictionary) -> void:
 	var power := clampf(float(m.get("p", 60.0)), 10.0, 100.0)
 	var left := 3.0
 	var from := foe.elevation
+	var turn_time := clampf(absf(goal.y - from) / 45.0, 0.1, 0.7)      # barrel pehle se wahin ho to foran fire
 	var t := 0.0
-	while not _over and (left > 0.0 and (absf(goal.x - foe.position.x) > 9.0 or absf(foe.speed) > 6.0) or t < 0.7):
+	while not _over and (left > 0.0 and (absf(goal.x - foe.position.x) > 9.0 or absf(foe.speed) > 6.0) or t < turn_time):
 		_drive_foe(goal.x)
 		t += get_process_delta_time()
 		left -= get_process_delta_time()
-		foe.elevation = lerpf(from, goal.y, smoothstep(0.0, 0.6, t))
+		foe.elevation = lerpf(from, goal.y, smoothstep(0.0, turn_time, t))
 		await tick
 	if _over:
 		return
@@ -516,6 +558,7 @@ func _remote_fire(m: Dictionary) -> void:
 	foe.elevation = goal.y
 	foe.power = power
 	await wait(0.12)
+	trailing = null
 	book = ShotBook.new()
 	book.reading = true
 	if m.get("m") is Array and m.m.size() == 4:
@@ -577,6 +620,7 @@ func _computer_turn() -> void:
 		goal.free()
 		return
 	foe.power = power
+	trailing = null
 	hud.show_clock(-1.0)
 	if kind > 0:
 		_foe_ammo[["", "heavy", "air"][kind]] -= 1
@@ -647,6 +691,7 @@ func _finish_duel(res: String, why: String) -> void:
 	_over = true
 	state = State.OVER
 	watching = null
+	trailing = null
 	player.drive = 0.0
 	foe.drive = 0.0
 	hud.enable(false)
