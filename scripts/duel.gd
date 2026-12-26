@@ -100,7 +100,7 @@ func search() -> void:
 	if got[0] == "":
 		cloud.give_up()
 	# koi khiladi nahi mila. Bot sirf tab jab net waqai chal raha ho
-	var ok: bool = Net.steady() and await Net.check_now()
+	var ok: bool = Net.steady() and await Net.check_now(8.0)
 	if me != _busy:
 		return
 	if ok:

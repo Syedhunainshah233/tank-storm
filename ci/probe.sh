@@ -24,7 +24,11 @@ net() { ADB shell svc wifi $1; ADB shell svc data $1; sleep 6; echo "--- interne
 save() { ADB shell am force-stop $PKG; printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=%s\nwins=1\nseen=true\ngift_day="%s"\n' "$1" "$(ADB shell date +%Y-%m-%d | tr -d '\r')" > save.cfg; ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; }
 again() { ADB shell am force-stop $PKG; sleep 2; go; sleep ${1:-32}; }
 closead() { tap 850 25; sleep 3; case "$(top)" in *AdActivity*) tap 975 57; sleep 2;; esac; case "$(top)" in *AdActivity*) ADB shell input keyevent 4; sleep 2;; esac; }
-if [ "$T" = auto ] || [ "$T" = heli ]; then net disable; go; for i in $(seq 1 90); do sleep 15; kill -0 $EMU 2>/dev/null || break; st "$((i*15)) s" > /dev/null; shot z$i; grep -q "HTEST ALL DONE" live.log && break; [ "$(crashes)" != 0 ] && break; done
+if [ "$T" = duel ]; then net enable; go
+  waitfor() { for i in $(seq 1 $2); do grep -q "HTEST $1" live.log && break; sleep 2; done; }
+  waitfor "BATTLE OPEN" 200; sleep 5; echo "net off at $(ADB shell cat /proc/uptime)" | tee -a result.txt; ADB shell svc wifi disable; ADB shell svc data disable; waitfor "OFFLINE SCREEN" 60; shot n1; sleep 15; shot n2; st "offline"
+  echo "net on" >> result.txt; ADB shell svc wifi enable; ADB shell svc data enable; waitfor "DEFEATED" 60; sleep 12; shot n3; waitfor "ALL DONE" 40; grep "HTEST" live.log | cut -c1-200 | tee -a result.txt; st end
+elif [ "$T" = auto ] || [ "$T" = heli ]; then net disable; go; for i in $(seq 1 90); do sleep 15; kill -0 $EMU 2>/dev/null || break; st "$((i*15)) s" > /dev/null; shot z$i; grep -q "HTEST ALL DONE" live.log && break; [ "$(crashes)" != 0 ] && break; done
   grep -o "HTEST.*" live.log | tee -a result.txt | tail -5; st "end"; rm -f shots/z*[24680].png
 else
 # the app has to be opened once so its folder exists; HOME makes the game save itself

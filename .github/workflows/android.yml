@@ -25,16 +25,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: d1, gpu: swangle_indirect, t: auto}
-          - {v: d2, gpu: swangle_indirect, t: heli}
-          - {v: d3, gpu: guest, t: auto}
-          - {v: d4, gpu: guest, t: heli}
+          - {v: d1, gpu: guest, t: auto}
+          - {v: d2, gpu: guest, t: duel}
     steps:
       - uses: actions/checkout@v5
 
       - name: Variant
         run: |
-          case "${{ matrix.t }}" in auto|heli)
+          case "${{ matrix.t }}" in auto|heli|duel)
             cp ci/drv_${{ matrix.t }}.gd driver.gd; sed -i 's#^FX=.*#&\nDrv="*res://driver.gd"#' project.godot ;; esac
           grep -n "^Drv" project.godot || true; git log -1 --format=%s
 

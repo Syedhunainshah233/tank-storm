@@ -229,7 +229,7 @@ func _find() -> void:
 	_text.text = "CONNECTING..."
 	var box := _box
 	var here := func() -> bool: return is_instance_valid(box) and box == _box and is_instance_valid(menu) and menu.is_inside_tree()
-	var ok: bool = await Net.check_now()
+	var ok: bool = await Net.check_now(8.0 if Net.online else 3.0)
 	if not here.call():                       # CANCEL
 		_pressed = false
 		return

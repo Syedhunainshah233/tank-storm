@@ -16,6 +16,7 @@ var skip := false                    # sirf developer ke test
 var _http: HTTPRequest
 var fast := false                    # online 1 VS 1 chal raha hai ya khiladi dhoondha ja raha hai
 var _busy := false
+var _sees_ip := false                # net chalte waqt phone ka apna pata nazar aata hai (har phone par nahi)
 var _ok := false                     # sab se aakhri jaanch ka nateeja
 var _misses := 0
 var _miss_at := 0.0                  # nakaam jaanchein kab se ho rahi hain
@@ -51,20 +52,33 @@ func begin() -> void:
 
 
 ## Abhi, isi waqt net hai? Hamesha nayi jaanch: purani khabar par bharosa nahi. Ek dafa nakaam ho to foran doosri
-func check_now() -> bool:
+## patience = zyada se zyada itne second. Itni der mein jawab na aaye to "nahi"
+func check_now(patience := 12.0) -> bool:
 	if skip:
 		return online
 	_started = true
-	while _busy:
+	var end := _now() + patience
+	while _busy and _now() < end:
 		await get_tree().process_frame
 	for i in 2:
 		if not _busy:
 			_check()
-		while _busy:
+		while _busy and _now() < end:
 			await get_tree().process_frame
+		if _busy:
+			return false
 		if _ok:
 			return true
 	return false
+
+
+## Phone ke paas net ka koi pata (IP) hi nahi: Wi-Fi aur data dono band. Is par tabhi bharosa jab net chalte waqt pata nazar aa chuka ho
+func _no_address() -> bool:
+	var all := IP.get_local_addresses()
+	for a in all:
+		if not (a.begins_with("127.") or a.begins_with("169.254.") or a.to_lower().begins_with("fe80") or a in ["::1", "0:0:0:0:0:0:0:1", "0.0.0.0", "::"]):
+			return false
+	return not all.is_empty()
 
 
 ## Net on hai aur aakhri jaanch bhi kamyab thi
@@ -94,7 +108,8 @@ func _process(_delta: float) -> void:
 func _check() -> void:
 	_busy = true
 	var ok := false
-	for p: Array in _places:
+	var dead := _sees_ip and _no_address()      # Wi-Fi aur data dono band: poochne ki zaroorat nahi, foran pata chal gaya
+	for p: Array in ([] if dead else _places):
 		if _http.request(p[0], ["Cache-Control: no-cache"]) == OK:
 			var r: Array = await _http.request_completed
 			ok = r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == p[1]
@@ -104,6 +119,8 @@ func _check() -> void:
 						_clock = maxf(read_date(h.substr(5)) - _now(), 0.0)
 		if ok:
 			break
+	if ok and not _sees_ip:
+		_sees_ip = not _no_address()
 	_ok = ok
 	if not ok and _misses == 0:
 		_miss_at = _now()

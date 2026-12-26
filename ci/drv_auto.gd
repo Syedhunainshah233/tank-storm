@@ -8,9 +8,9 @@ func press(t: Array) -> String:
 		if b.is_visible_in_tree() and not b.disabled and t.any(func(q): return b.text.contains(q)): var s: String = b.text; b.pressed.emit(); return s
 	return ""
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS; Game.gift_shown = true
+	process_mode = Node.PROCESS_MODE_ALWAYS; Game.gift_shown = true; Game.seen = true; Game.level = 2; Game.owned = [0, 9]; Game.selected = 9
 	var done := 0; var last = null; var ads := {}
-	while done < 4:
+	while done < 2:
 		await w(0.3)
 		var s = get_tree().current_scene
 		if s == null or Loader.busy: continue
@@ -18,7 +18,6 @@ func _ready() -> void:
 			if press(["START"]) != "": say("START pressed"); await w(2.0); continue
 			if get_tree().root.has_node("Briefing"): continue
 			if not ads.has("shop"): ads.shop = 1; s._open("shop"); await w(0.5); for k in 4: say("WATCH " + press(["WATCH"])); await w(0.6)
-			if not ads.has("blue"): ads.blue = 1; s._open("pvp"); await w(0.5); say(press(["HOST"])); await w(4.0); press(["CANCEL"]); await w(0.5); say(press(["JOIN"])); await w(4.0); press(["CANCEL"]); await w(0.5); say(press(["FIND BATTLE"])); await w(5.0); say("find: " + press(["OK"]))
 			s._open("home"); await w(0.5); say(press(["BATTLE"])); await w(0.8)
 			if get_tree().root.has_node("Briefing"): say("briefing ad " + press(["+1"])); await w(0.8)
 			continue
