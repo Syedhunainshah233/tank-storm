@@ -24,7 +24,7 @@ net() { ADB shell svc wifi $1; ADB shell svc data $1; sleep 6; echo "--- interne
 save() { ADB shell am force-stop $PKG; printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=%s\nwins=1\nseen=true\ngift_day="%s"\n' "$1" "$(ADB shell date +%Y-%m-%d | tr -d '\r')" > save.cfg; ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; }
 again() { ADB shell am force-stop $PKG; sleep 2; go; sleep ${1:-32}; }
 closead() { tap 850 25; sleep 3; case "$(top)" in *AdActivity*) tap 975 57; sleep 2;; esac; case "$(top)" in *AdActivity*) ADB shell input keyevent 4; sleep 2;; esac; }
-if [ "$T" = auto ] || [ "$T" = heli ]; then net disable; go; for i in $(seq 1 44); do sleep 15; st "$((i*15)) s" > /dev/null; shot z$i; grep -q "HTEST ALL DONE" live.log && break; [ "$(crashes)" != 0 ] && break; done
+if [ "$T" = auto ] || [ "$T" = heli ]; then net disable; go; for i in $(seq 1 90); do sleep 15; kill -0 $EMU 2>/dev/null || break; st "$((i*15)) s" > /dev/null; shot z$i; grep -q "HTEST ALL DONE" live.log && break; [ "$(crashes)" != 0 ] && break; done
   grep -o "HTEST.*" live.log | tee -a result.txt | tail -5; st "end"; rm -f shots/z*[24680].png
 else
 # the app has to be opened once so its folder exists; HOME makes the game save itself

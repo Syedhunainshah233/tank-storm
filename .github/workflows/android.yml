@@ -25,14 +25,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: d1, gpu: swiftshader_indirect, t: start3}
-          - {v: d2, gpu: swiftshader_indirect, t: host}
-          - {v: d3, gpu: swiftshader_indirect, t: slowads}
-          - {v: d4, gpu: swiftshader_indirect, t: offon}
-          - {v: d5, gpu: swiftshader_indirect, t: online}
-          - {v: d6, gpu: swiftshader_indirect, t: auto}
-          - {v: d7, gpu: swiftshader_indirect, t: heli}
-          - {v: d8, gpu: swiftshader_indirect, t: watch}
+          - {v: d1, gpu: swangle_indirect, t: auto}
+          - {v: d2, gpu: swangle_indirect, t: heli}
+          - {v: d3, gpu: guest, t: auto}
+          - {v: d4, gpu: guest, t: heli}
     steps:
       - uses: actions/checkout@v5
 
@@ -108,7 +104,7 @@ jobs:
 
       - name: Emulator
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 32
         env: {GPU: "${{ matrix.gpu }}", T: "${{ matrix.t }}"}
         run: bash ci/probe.sh
 

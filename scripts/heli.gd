@@ -386,7 +386,7 @@ func _fire_gun(target: Node2D, n: int) -> void:
 		_aim_want = clampf(wrapf((want if dir > 0 else PI - want) - rotation * dir, -PI, PI), -0.15, 1.0)
 		if i > 1:
 			FX.small_flash(muzzle, Vector2.from_angle(want), 0.55)
-			bullet(muzzle, target, 1.15 * strength, 0.62)
+			bullet(muzzle, target, 0.95 * strength, 0.60)
 		await main.wait(0.075)
 	await main.wait(0.4)
 
@@ -398,7 +398,7 @@ func _fire_rocket(target: Node2D) -> void:
 	var time := clampf(from.distance_to(to) / 1150.0, 0.55, 1.5)
 	var v := Vector2((to.x - from.x) / time - 0.5 * main.wind * time, (to.y - from.y) / time - 0.5 * Projectile.GRAVITY * time)
 	var r: Array = UnitArt.HELI.rocket
-	var spec := {"id": "viper", "tex": ATLAS, "region": Rect2(r[0], r[1], r[2], r[3]), "scale": S * 1.3, "damage": 5.2 * strength, "radius": 60.0, "crater": 28.0,
+	var spec := {"id": "viper", "tex": ATLAS, "region": Rect2(r[0], r[1], r[2], r[3]), "scale": S * 1.3, "damage": 4.5 * strength, "radius": 60.0, "crater": 28.0,
 		"size": 0.8, "fx": "fire", "glow": "ffb45a", "smoke": "ebe6db"}
 	main.launch(spec, from, v, self)
 	Sfx.play("rpg", from, 0.0, randf_range(0.95, 1.15))
@@ -476,7 +476,7 @@ func _fire_missile(target: Node2D) -> void:
 	FX.adopt(smoke, 1.6)
 	m.queue_free()
 	Sfx.play("heli_boom2", at, -3.0, 1.1)
-	main.blast(at, {"id": "titan", "damage": 21.0 * strength, "radius": 92.0, "crater": 46.0, "size": 1.1, "fx": "fire"}, hit, self)
+	main.blast(at, {"id": "titan", "damage": 18.0 * strength, "radius": 92.0, "crater": 46.0, "size": 1.1, "fx": "fire"}, hit, self)
 	await main.wait(0.9)
 	guiding = false
 	if is_instance_valid(s) and alive:            # agli dafa ke liye naya missile
