@@ -1,0 +1,4 @@
+mission 1: game running
+shot 1: game running
+shot 2: EMULATOR DEAD
+shot 3: EMULATOR DEAD
