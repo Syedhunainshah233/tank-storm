@@ -1,0 +1,9 @@
+          timestamp=2026-12-26 19:42:31.050 pid=5284 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.syedtechdevelopers.tankstorm due to from pid 5428 state=empty trace=null
+          timestamp=2026-12-26 19:41:35.760 pid=5086 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=239MB rss=337MB description=stop com.syedtechdevelopers.tankstorm due to from pid 5265 state=empty trace=null
+          timestamp=2026-12-26 19:40:42.937 pid=4685 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.syedtechdevelopers.tankstorm reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=221MB rss=318MB description=stop com.syedtechdevelopers.tankstorm due to from pid 5044 state=empty trace=null

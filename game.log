@@ -1,0 +1,12 @@
+12-26 19:39:58.347   553   606 I ActivityManager: Killing 3889:com.android.intentresolver/u0a92 (adj 0): change com.android.intentresolver
+12-26 19:39:58.511   553   606 I ActivityManager: Killing 3966:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-26 19:39:59.346   553   606 I ActivityManager: Killing 2240:com.google.android.gm/u0a140 (adj 0): change com.google.android.gm
+12-26 19:40:42.935   553   567 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5044
+12-26 19:40:42.937   553   567 I ActivityManager: Killing 4685:com.syedtechdevelopers.tankstorm/u0a192 (adj 0): stop com.syedtechdevelopers.tankstorm due to from pid 5044
+12-26 19:40:43.003   553  2628 I WindowManager: WIN DEATH: Window{c8f85e3 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 19:40:45.177   553   985 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5061
+12-26 19:41:35.757   553   567 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5265
+12-26 19:41:35.760   553   567 I ActivityManager: Killing 5086:com.syedtechdevelopers.tankstorm/u0a192 (adj 700): stop com.syedtechdevelopers.tankstorm due to from pid 5265
+12-26 19:42:31.048   553   566 I ActivityManager: Force stopping com.syedtechdevelopers.tankstorm appid=10192 user=0: from pid 5428
+12-26 19:42:31.050   553   566 I ActivityManager: Killing 5284:com.syedtechdevelopers.tankstorm/u0a192 (adj 0): stop com.syedtechdevelopers.tankstorm due to from pid 5428
+12-26 19:42:31.133   553   827 I WindowManager: WIN DEATH: Window{5e21da6 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}

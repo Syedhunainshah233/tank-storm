@@ -1,0 +1,8 @@
+--- internet disable
+WATCH 286: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+WATCH 473: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+WATCH 661: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+WATCH 848: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+briefing ad: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+briefing ad 2: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+battle: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
