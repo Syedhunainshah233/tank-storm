@@ -99,11 +99,14 @@ func _draw() -> void:
 	draw_set_transform(origin)
 	var font := UI.F8
 	var num := "%d / %d" % [ceili(tank.hp), roundi(tank.max_hp)]
+	var big := 23                             # lamba naam (1 vs 1) HP ke number par na charhe
+	while big > 14 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > W - 22.0 - font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x:
+		big -= 1
 	if mirrored:
 		draw_string(font, Vector2(-x - W - 6, 27), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, UI.CREAM)
-		draw_string(font, Vector2(-x - W, 27), title, HORIZONTAL_ALIGNMENT_RIGHT, W - 8, 23, Color("f0c27e"))
+		draw_string(font, Vector2(-x - W, 27), title, HORIZONTAL_ALIGNMENT_RIGHT, W - 8, big, Color("f0c27e"))
 	else:
-		draw_string(font, Vector2(x + 10, 27), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("b9da6c"))
+		draw_string(font, Vector2(x + 10, 27), title, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color("b9da6c"))
 		draw_string(font, Vector2(x, 27), num, HORIZONTAL_ALIGNMENT_RIGHT, W + 6, 21, UI.CREAM)
 
 

@@ -39,6 +39,7 @@ const AREA := {
 const NODES := {"hull": ["Hull"], "turret": ["Turret", "Mantlet"], "barrel": ["Barrel"], "engine": ["Engine"]}
 
 var tank: Tank
+var scripted := false                # 1 vs 1: nuqsaan doosre phone se aata hai, yahan khud hisab nahi
 var wear := {}                       # "wheel0".. "wheel4", "skirt0".., "track", "hull", "turret", "barrel", "engine"
 var gone := {}                       # node ka naam: true
 var spots := {}                      # node -> [[Vector4 spot, Vector4 pic], ...]
@@ -63,6 +64,22 @@ func reset() -> void:
 
 func at(part: String) -> float:
 	return wear.get(part, 0.0)
+
+
+## 1 vs 1: saare hisson ki halat 15 chhote number mein (x10)
+const PARTS := ["track", "hull", "turret", "barrel", "engine", "wheel0", "wheel1", "wheel2", "wheel3", "wheel4", "skirt0", "skirt1", "skirt2", "skirt3", "skirt4"]
+
+
+func pack() -> Array:
+	return PARTS.map(func(p: String) -> int: return floori(wear[p] * 10.0 + 0.001))
+
+
+func unpack(a: Array, where: Vector2) -> void:
+	for i in mini(a.size(), PARTS.size()):
+		var more := clampf(float(a[i]) / 10.0, 0.0, 10.0) - float(wear[PARTS[i]])
+		if more > 0.0:
+			var r := _area(PARTS[i])
+			add(PARTS[i], more, Vector2(clampf(where.x, r.position.x, r.end.x), clampf(where.y, r.position.y, r.end.y)))
 
 
 func stage(part: String) -> int:

@@ -26,6 +26,8 @@ var repair_button: TouchBtn
 var ammo_buttons: Array[TouchBtn] = []
 var controls: Array[TouchBtn] = []   # sirf aap ki bari mein chalte hain
 var paused := false
+var duel := false                    # 1 vs 1: PAUSE nahi hota, sirf "chhorna hai?"
+var _leave_box: Control
 var helping := false                 # HELP ka panel khula hai
 var help_button: TouchBtn
 var _help_box: Control
@@ -284,7 +286,7 @@ func show_clock(t: float) -> void:
 
 
 func _draw_clock() -> void:
-	var low := _clock <= 30.5
+	var low := _clock <= (5.5 if duel else 30.5)
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.018 if _clock <= 10.0 else 0.008))
 	var back := Color(0.62, 0.1, 0.06, 0.9).lerp(UI.PANEL, beat * 0.8) if low else UI.PANEL
 	_clock_box.draw_style_box(UI.box(back, 10), Rect2(Vector2.ZERO, _clock_box.size))
@@ -514,7 +516,7 @@ func _make_pointer() -> void:
 		var s := _arrow.size
 		var right := _pointer.x > s.x * 0.5
 		var x := s.x - 34.0 if right else 34.0
-		var y := clampf(_pointer.y, 250.0, s.y - 190.0)
+		var y := clampf(_pointer.y, 250.0, s.y - 236.0)      # FIRE ke gird timer se upar
 		var d := 1.0 if right else -1.0
 		var bob := sin(Time.get_ticks_msec() * 0.006) * 4.0
 		var c := Color("ff9b52")
@@ -668,6 +670,9 @@ func mission_card(level: int, place_name: String, goals: Array) -> void:
 
 # ------------------------------------------------------------- PAUSE
 func toggle_pause() -> void:
+	if duel:
+		_ask_leave()
+		return
 	if helping or (_pause_box == null and get_tree().paused):
 		return
 	paused = not paused
@@ -684,6 +689,85 @@ func toggle_pause() -> void:
 	_big(box, "RESTART MISSION", "green", 168, func() -> void: _leave("again"))
 	_big(box, _sound_text(), "steel", 252, _toggle_sound).name = "Sound"
 	_big(box, "MAIN MENU", "steel", 336, func() -> void: _leave("menu"))
+
+
+## 1 VS 1: jang nahi rukti, sirf poochta hai ke chhorna hai
+func _ask_leave() -> void:
+	if _over:
+		return
+	if is_instance_valid(_leave_box):
+		close_leave()
+		return
+	release_all()
+	_leave_box = _overlay(Vector2(480, 380))
+	var box: Control = _leave_box.get_node("Box")
+	_title(box, "LEAVE THE BATTLE?", 42, UI.YELLOW, 14)
+	_title(box, "The battle does not stop. If you leave, you lose", 20, UI.SOFT, 68)
+	_big(box, "KEEP FIGHTING", "orange", 112, close_leave)
+	_big(box, _sound_text(), "steel", 196, func() -> void:
+		Game.settings.sfx = 0.0 if Game.settings.sfx > 0.01 else 1.0
+		Game.settings.amb = 0.0 if Game.settings.sfx < 0.01 else 0.8
+		Game.apply_settings()
+		Game.save_game()
+		(_leave_box.get_node("Box/Sound") as Button).text = _sound_text()).name = "Sound"
+	_big(box, "LEAVE", "red", 280, func() -> void: go.emit("leave"))
+
+
+func close_leave() -> void:
+	if is_instance_valid(_leave_box):
+		_leave_box.queue_free()
+	_leave_box = null
+
+
+func duel_setup(my_name: String) -> void:
+	player_bar.title = my_name
+	help_button.visible = false
+	help_button.disabled = true
+	labels.coin_box.visible = false
+	labels.goal.text = "DESTROY THE ENEMY TANK"
+	labels.level.text = ""
+
+
+func duel_round(n: int, all: int) -> void:
+	labels.goal.text = "ROUND %d / %d" % [n, all]
+	_info_time = 4.0
+
+
+## Shuru mein: dono ke naam, rank aur tank
+func duel_card(me: Dictionary, him: Dictionary, place_name: String) -> void:
+	var p := UI.frame()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_root, p, Vector2(-330, -140), Vector2(660, 220), 0.5, 0.5)
+	p.pivot_offset = Vector2(330, 110)
+	for i in 2:
+		var c: Dictionary = [me, him][i]
+		var x := 20.0 + i * 340.0
+		var b := RankBadge.make(int(c.r), Vector2(56, 56))
+		b.position = Vector2(x + 112, 16)
+		p.add_child(b)
+		var n := UI.center(UI.label(str(c.n), 27, Color("b9da6c") if i == 0 else Color("ff9b52")))
+		p.add_child(n)
+		n.position = Vector2(x, 76)
+		n.size = Vector2(280, 36)
+		var pic := UI.image("res://assets/portraits/%s.png" % Game.TANKS[int(c.k)].id, Vector2(150, 74))
+		pic.flip_h = i == 1
+		pic.position = Vector2(x + 65, 112)
+		p.add_child(pic)
+	var v := UI.center(UI.outline(UI.label("VS", 50, Color("ffe14d")), 14))
+	p.add_child(v)
+	v.position = Vector2(290, 74)
+	v.size = Vector2(80, 60)
+	var s := UI.center(UI.label(place_name, 19, UI.SOFT))
+	p.add_child(s)
+	s.position = Vector2(0, 186)
+	s.size = Vector2(660, 26)
+	p.scale = Vector2(0.6, 0.0)
+	Sfx.ui("ui_go", -6.0)
+	var tw := p.create_tween()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(p.queue_free)
 
 
 func _sound_text() -> String:
@@ -889,37 +973,7 @@ func show_end(won: bool, stars: int, coins: int, gems: int, first := false) -> v
 	var prize := _prize(box, "coin", coins, Vector2(220 if gems <= 0 else 115, 180), 0.6)
 	if gems > 0:
 		_prize(box, "diamond", gems, Vector2(340, 180), 1.3)
-	# DOUBLE REWARD: ad dekho, coins dugne
-	var twice: Button = _big(box, "DOUBLE REWARD   +%s" % Game.money(coins), "green", 272, func() -> void: pass, "ad")
-	twice.size.y = 90
-	twice.pivot_offset = twice.size * 0.5
-	var pulse := twice.create_tween().set_loops()
-	pulse.tween_property(twice, "scale", Vector2.ONE * 1.03, 0.5).set_trans(Tween.TRANS_SINE)
-	pulse.tween_property(twice, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
-	var total := _title(box, "", 19, UI.SOFT, 548)
-	var show_total := func() -> void: total.text = "You have  %s coins,  %d diamonds" % [Game.money(Game.coins), Game.diamonds]
-	show_total.call()
-	var state := {"busy": false}
-	twice.pressed.connect(func() -> void:
-		if state.busy:
-			return
-		state.busy = true
-		var ok: bool = await Ads.double()
-		if not is_instance_valid(box):
-			return
-		if not ok:
-			state.busy = false
-			twice.text = "NO AD RIGHT NOW, TRY AGAIN"
-			Sfx.ui("ui_error", -6.0)
-			return
-		Game.earn(coins)
-		pulse.kill()
-		twice.scale = Vector2.ONE
-		twice.disabled = true
-		twice.text = "REWARD DOUBLED!"
-		Sfx.ui("ui_buy", -1.0)
-		_count(prize, coins, coins * 2, 0.1)
-		show_total.call())
+	_double(box, coins, prize, 272, 548)
 	# aage kahan
 	if first:
 		_big(box, "CONTINUE", "orange", 374, func() -> void: go.emit("menu")).size.y = 100
@@ -931,6 +985,87 @@ func show_end(won: bool, stars: int, coins: int, gems: int, first := false) -> v
 	var m := _big(box, "HOME", "steel", 466, func() -> void: go.emit("menu"), "home")
 	m.position.x = 56 + half
 	m.size.x = half
+
+
+## 1 VS 1 ka nateeja
+func show_duel_end(res: String, why: String, coins: int, xp: int, new_rank: bool) -> void:
+	enable(false)
+	no_pointer()
+	_over = true
+	var dim := _overlay(Vector2(640, 560))
+	dim.color = Color(0.02, 0.03, 0.03, 0.62)
+	var box: Control = dim.get_node("Box")
+	_title(box, {"win": "VICTORY!", "lose": "DEFEATED", "draw": "DRAW", "none": "BATTLE STOPPED"}[res], 54, UI.YELLOW if res == "win" else (Color("ff8a70") if res == "lose" else CREAM), 10)
+	_title(box, why, 22, UI.SOFT, 74)
+	var r := Game.rank()
+	var badge := RankBadge.make(r, Vector2(76, 76))
+	badge.position = Vector2(46, 118)
+	box.add_child(badge)
+	var info: Dictionary = Game.RANKS[r]
+	var n := UI.label(("NEW RANK: %s!" if new_rank else "%s") % info.name, 26, UI.YELLOW if new_rank else CREAM)
+	n.position = Vector2(136, 116)
+	box.add_child(n)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UI.box(Color("12181b"), 7))
+	bar.add_theme_stylebox_override("fill", UI.box(UI.YELLOW, 7))
+	var top: int = Game.RANKS[mini(r + 1, Game.RANKS.size() - 1)].xp
+	bar.min_value = info.xp
+	bar.max_value = maxi(top, int(info.xp) + 1)
+	bar.value = Game.xp
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(bar)
+	bar.position = Vector2(138, 154)
+	bar.size = Vector2(230, 14)
+	var x := UI.label("+%d XP" % xp if xp > 0 else "", 21, Color("9be36a"))
+	x.position = Vector2(138, 170)
+	box.add_child(x)
+	var prize := _prize(box, "coin", coins, Vector2(400, 118), 0.6)
+	var y := 226.0
+	if coins > 0:
+		_double(box, coins, prize, 226, 522)
+		y = 330.0
+	elif res != "none":
+		_title(box, "Bluetooth coins for today are finished. Come back tomorrow", 20, UI.SOFT, 236)
+		y = 290.0
+	_big(box, "NEW BATTLE", "orange", y, func() -> void: go.emit("pvp"), "swords").size.y = 86
+	_big(box, "HOME", "steel", y + 96, func() -> void: go.emit("menu"), "home")
+	if res != "none" and coins <= 0 or res == "none":
+		dim.get_node("Box").offset_bottom -= 60
+
+
+## DOUBLE REWARD: ad dekho, coins dugne
+func _double(box: Control, coins: int, prize: Label, y: float, low: float) -> void:
+	var twice: Button = _big(box, "DOUBLE REWARD   +%s" % Game.money(coins), "green", y, func() -> void: pass, "ad")
+	twice.size.y = 90
+	twice.pivot_offset = twice.size * 0.5
+	var pulse := twice.create_tween().set_loops()
+	pulse.tween_property(twice, "scale", Vector2.ONE * 1.03, 0.5).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(twice, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
+	var total := _title(box, "", 19, UI.SOFT, low)
+	var show_total := func() -> void: total.text = ("NEW RANK! Claim your prize in DAILY.   " if Game.rank_ready() else "") + "You have  %s coins,  %d diamonds" % [Game.money(Game.coins), Game.diamonds]
+	show_total.call()
+	var state := {"busy": false}
+	twice.pressed.connect(func() -> void:
+		if state.busy:
+			return
+		state.busy = true
+		var ok: bool = await Ads.double()
+		if not is_instance_valid(box):
+			return
+		if not ok:
+			state.busy = false
+			twice.text = "NO AD RIGHT NOW, TRY AGAIN" if Net.online else "TURN ON THE INTERNET"
+			Sfx.ui("ui_error", -6.0)
+			return
+		Game.earn(coins)
+		pulse.kill()
+		twice.scale = Vector2.ONE
+		twice.disabled = true
+		twice.text = "REWARD DOUBLED!"
+		Sfx.ui("ui_buy", -1.0)
+		_count(prize, coins, coins * 2, 0.1)
+		show_total.call())
 
 
 func _prize(box: Control, icon: String, amount: int, pos: Vector2, delay: float) -> Label:

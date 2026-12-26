@@ -47,7 +47,8 @@ func _ready() -> void:
 
 
 ## areas = kitne ilaqe (har ek 2600 lamba).  flats = jahan base banega wahan zameen seedhi
-func generate(seed_value: int, new_map: Dictionary = Game.MAPS[0], areas := 1, flats: Array[Vector2] = []) -> void:
+## flip = ulta maidan (1 vs 1 ka doosra khiladi apne aap ko bhi baayein dekhta hai)
+func generate(seed_value: int, new_map: Dictionary = Game.MAPS[0], areas := 1, flats: Array[Vector2] = [], flip := false) -> void:
 	map = new_map
 	width = 5200.0 + 2600.0 * (areas - 1)
 	var n := FastNoiseLite.new()
@@ -77,6 +78,8 @@ func generate(seed_value: int, new_map: Dictionary = Game.MAPS[0], areas := 1, f
 			if i < a0: k = smoothstep(0.0, 1.0, 1.0 - (a0 - i) / 45.0)
 			elif i > b0: k = smoothstep(0.0, 1.0, 1.0 - (i - b0) / 45.0)
 			heights[i] = lerpf(heights[i], level, k)
+	if flip:
+		heights.reverse()
 	goal = heights.duplicate()
 	_lo = -1
 	_hi = -1

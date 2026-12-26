@@ -49,6 +49,7 @@ printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=2\nwins=1\nseen=true\ngift_day="
 ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; rm save.cfg
 run; sleep 20; shot c1; sleep 8; shot c2; tap 60 60; sleep 3; tap 975 57; sleep 8; shot c3_home; alive "home page"
 tap 296 874; sleep 9; shot e1_shop; tap 75 60; sleep 3
+tap 453 568; sleep 5; shot e2_1vs1; tap 75 60; sleep 3
 tap 190 560; sleep 5; shot c4_brief; tap 640 760; sleep 12; shot c5_ad; tap 975 57; sleep 14; shot c6; sleep 14; shot c7_battle; alive "mission 2"
 note "home page, ads, mission 2"
 # 4. fire a few rounds. If the emulator's own graphics stop, try again with its other graphics mode

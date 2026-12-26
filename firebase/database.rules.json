@@ -1,0 +1,57 @@
+{
+  "rules": {
+    "slots": {
+      ".read": "auth != null",
+      "$s": {
+        ".write": "auth != null && $s.matches(/^s([0-3][0-9]|4[0-4])$/) && (newData.exists() ? (newData.child('h').val() === auth.uid && !newData.child('g').exists() && newData.child('t').val() === now && (!data.exists() || data.child('h').val() === auth.uid || data.child('t').val() < now - 45000)) : (data.child('h').val() === auth.uid || data.child('g').child('u').val() === auth.uid || data.child('t').val() < now - 45000))",
+        ".validate": "newData.hasChildren(['h', 'i', 'c', 'm', 't'])",
+        "h": { ".validate": "newData.isString() && newData.val().length < 129" },
+        "i": { ".validate": "newData.isString() && newData.val().length < 400" },
+        "c": { ".validate": "newData.isString() && newData.val().matches(/^(r[0-9]{1,3}|[0-9]{5})$/)" },
+        "m": { ".validate": "newData.isNumber()" },
+        "t": {
+          ".write": "auth != null && newData.exists() && data.parent().child('h').val() === auth.uid",
+          ".validate": "newData.val() === now"
+        },
+        "g": {
+          ".write": "auth != null && newData.exists() && !data.exists() && data.parent().child('h').exists() && data.parent().child('h').val() !== auth.uid && data.parent().child('t').val() > now - 30000",
+          ".validate": "newData.hasChildren(['u', 't'])",
+          "u": { ".validate": "newData.val() === auth.uid" },
+          "t": { ".validate": "newData.val() === now" },
+          "$x": { ".validate": false }
+        },
+        "$x": { ".validate": false }
+      }
+    },
+    "rooms": {
+      "$s": {
+        ".read": "auth != null && (root.child('slots').child($s).child('h').val() === auth.uid || root.child('slots').child($s).child('g').child('u').val() === auth.uid)",
+        ".write": "auth != null && !newData.exists() && (newData.parent().parent().child('slots').child($s).child('h').val() === auth.uid || root.child('slots').child($s).child('h').val() === auth.uid || root.child('slots').child($s).child('g').child('u').val() === auth.uid)",
+        "h": {
+          "$k": {
+            ".write": "auth != null && newData.exists() && (!data.exists() || data.val() === newData.val()) && root.child('slots').child($s).child('h').val() === auth.uid",
+            ".validate": "$k.matches(/^k[0-9]{4}$/) && newData.isString() && newData.val().length <= 6000"
+          }
+        },
+        "g": {
+          "$k": {
+            ".write": "auth != null && newData.exists() && (!data.exists() || data.val() === newData.val()) && newData.parent().parent().parent().parent().child('slots').child($s).child('g').child('u').val() === auth.uid",
+            ".validate": "$k.matches(/^k[0-9]{4}$/) && newData.isString() && newData.val().length <= 6000"
+          }
+        },
+        "p": {
+          "h": {
+            ".write": "auth != null && newData.exists() && root.child('slots').child($s).child('h').val() === auth.uid",
+            ".validate": "newData.val() === now"
+          },
+          "g": {
+            ".write": "auth != null && newData.exists() && newData.parent().parent().parent().parent().child('slots').child($s).child('g').child('u').val() === auth.uid",
+            ".validate": "newData.val() === now"
+          },
+          "$x": { ".validate": false }
+        },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}

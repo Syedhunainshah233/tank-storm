@@ -1,7 +1,7 @@
 # Tank Storm: flow
 
 ## Game khulna
-Loading -> **internet ki jaanch** (net na ho to "NO INTERNET CONNECTION", game wahin ruki rehti hai)
+Loading (internet ki jaanch sath sath; net na ho to bhi game khulti hai, bas ads nahi aate)
 - **Pehli dafa:** koi ad nahi -> seedha MISSION 1 -> (tank tabah ho to ek FREE REVIVE) -> nateeja (DOUBLE REWARD / CONTINUE) -> HOME -> daily check-in khud khulta hai
 - **Us ke baad:** app open ad -> HOME
 
@@ -61,3 +61,19 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - Your turn lasts 25 seconds (`TURN` in main.gd). The ring around FIRE shows it: green, yellow at 10, red with beeps at 5. No shot in time -> "TIME OUT!", friends fire, then the enemy turn. No ammo is spent.
 - The timer stops during pause, HELP, ads and the backup scene. After a help or backup scene at least 10 seconds are left.
 - Scripted travel (next stage, friend tank, enemy backup, military car): engine and track sound keep one pitch and one volume, whatever the speed. The old "advance" rev sound is gone.
+
+## Offline play (1.3.0)
+- Missions and Bluetooth battles run without internet. `Net` only watches the connection: online battles, ads, and the daily prizes need it. As soon as the internet is on, ads start and load.
+- Daily prizes need the internet because the real date comes from a server (moving the phone's date forward gives nothing).
+
+## 1 VS 1 (1.3.0)
+- Menu page: `pvp_page.gd`. Match manager: autoload `Duel` (`duel.gd`). Battle: `duel_battle.gd` (extends `main.gd`), scene `duel.tscn`.
+- ONLINE: `cloud.gd` talks to Firebase Realtime Database (project `tank-storm`, Singapore) over https. 45 rooms `slots/s00..s44` = at most 45 matches; the rules in `firebase/database.rules.json` enforce it. 15 seconds without a player, or all rooms full: a bot plays (names from `Game.BOTS`, 70% of its rockets hit, 50-60% in a player's first six battles).
+- FRIEND CODE: the same rooms with a 5 digit code. BLUETOOTH: `blue.gd` with the BLE Link addon, HOST and JOIN.
+- Both phones build the same ground, trees and wind from the match seed; the guest sees the field mirrored, so everybody is on the left. The phone whose turn it is does the sums and sends a "book" of the shot (`shot_book.gd`), the other phone replays it, then both take the same state.
+- Everybody has 150 HP, 2 heavy rounds, 1 airstrike and 1 repair kit. 10 rounds, then more HP wins. 3 turns without a shot, or leaving, loses. A lost connection does not count.
+- Ads: one before the search, one after the battle, DOUBLE REWARD on the result. Never inside the battle.
+
+## Ranks and daily missions (1.3.0)
+- 10 ranks from SOLDIER to GENERAL (`Game.RANKS`), XP from missions and 1 VS 1. Prizes are claimed in DAILY > RANK.
+- 3 daily missions (`Game.TASKS`) with coins, and a bonus for all 3.

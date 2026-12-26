@@ -1,6 +1,6 @@
 extends Node2D
 ## START MENU: toofani raat, bijli, searchlight, door jang ki chamak, aur aap ka asli tank (tap karein to fire).
-## Pages: home, shop, settings, daily, help
+## Pages: home, pvp (1 vs 1), shop, settings, daily (tohfa, roz ke kaam, rank), help
 
 var page := "home"
 var _pages := {}
@@ -9,6 +9,8 @@ var _toast: Label
 var _toast_tw: Tween
 var _shop := {}
 var _daily: Control
+var _pvp: PvpPage
+var _tab := "gift"
 var _dot: Control
 var _beams: Array[Sprite2D] = []
 var _glows: Array[Sprite2D] = []
@@ -48,8 +50,12 @@ func _ready() -> void:
 	_fires()
 	_build()
 	camera.jump(_cam_target() + Vector2(260, -60), 1.5)
-	_open("home")
-	Ads.banner(true)
+	var first_page := "pvp" if Game.home_page == "pvp" else "home"
+	Game.home_page = "home"
+	Net.changed.connect(func() -> void:
+		if page == "daily": _fill_daily()
+		elif page == "home": _dot.visible = _something())
+	_open(first_page)
 
 
 func _scatter(map: Dictionary) -> void:
@@ -107,6 +113,8 @@ func _fires() -> void:
 # ------------------------------------------------------------- PEECHE KA MANZAR
 func _process(delta: float) -> void:
 	_time += delta
+	if page == "pvp":
+		_pvp.tick(delta)
 	var view := get_viewport_rect().size
 	for i in _beams.size():
 		_beams[i].position = Vector2(view.x * (0.46 + 0.42 * i), view.y * 0.80)
@@ -174,7 +182,9 @@ var _exit_time := -9.0
 
 ## Phone ka back: page band, home par do dafa dabane se game band
 func _back() -> void:
-	if page != "home":
+	if page == "pvp" and _pvp.busy():
+		_pvp.close()
+	elif page != "home":
 		_open("home")
 	elif Game.mobile:
 		if _time - _exit_time < 2.5:
@@ -190,13 +200,14 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UI.add_child(_root)
 	UI.safe(_root)
-	for p: String in ["home", "shop", "settings", "daily", "help", "credits"]:
+	for p: String in ["home", "pvp", "shop", "settings", "daily", "help", "credits"]:
 		var c := Control.new()
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_root.add_child(c)
 		UI.full(c)
 		_pages[p] = c
 	_home(_pages.home)
+	_pvp = PvpPage.new(self, _pages.pvp, _page(_pages.pvp, "1 VS 1", Vector2(1200, 470), 56))
 	_make_shop(_pages.shop)
 	_make_settings(_pages.settings)
 	_make_daily(_pages.daily)
@@ -209,6 +220,8 @@ func _build() -> void:
 
 
 func _open(p: String) -> void:
+	if page == "pvp" and p != "pvp":
+		_pvp.close()
 	page = p
 	for k: String in _pages:
 		_pages[k].visible = k == p
@@ -230,8 +243,11 @@ func _open(p: String) -> void:
 		_refresh_shop()
 	elif p == "daily":
 		_fill_daily()
+	elif p == "pvp":
+		_pvp.refresh()
 	elif p == "home":
-		_dot.visible = Game.gift_ready()
+		_dot.visible = _something()
+		_rank_line()
 		_enter()
 		_offer_gift()
 
@@ -243,6 +259,7 @@ func _offer_gift() -> void:
 	Game.gift_shown = true
 	await get_tree().create_timer(1.3).timeout
 	if page == "home" and not Loader.busy and not Ads.showing and not get_tree().root.has_node("Briefing"):
+		_tab = "gift"
 		_open("daily")
 	else:
 		Game.gift_shown = false
@@ -279,6 +296,8 @@ func _page(c: Control, title: String, size: Vector2, y := 0.0) -> Panel:
 
 # ------------------------------------------------------------- HOME
 var _money: Control
+var _rank_badge: RankBadge
+var _rank_name: Label
 var _movers := []                    # [control, kahan se aata hai, kitni der baad]
 
 
@@ -286,17 +305,20 @@ func _home(c: Control) -> void:
 	var logo := UI.image("res://assets/ui/menu_logo.png", Vector2(500, 230))
 	UI.place(c, logo, Vector2(12, 98), Vector2(500, 230), 0, 0)
 	_movers.append([logo, Vector2(-560, 0), 0.0])
-	var lv := UI.panel(UI.PANEL, 14)
-	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(c, lv, Vector2(20, 18), Vector2(290, 58), 0, 0)
-	var star := UI.image("res://assets/icons/star.png", Vector2(42, 42))
-	star.position = Vector2(8, 8)
-	lv.add_child(star)
-	var a := UI.label("MISSION %d" % Game.level, 24, UI.YELLOW)
-	a.position = Vector2(58, 0)
-	lv.add_child(a)
-	var w := UI.label("%d mission%s won" % [Game.wins, "" if Game.wins == 1 else "s"], 17, UI.SOFT, false)
-	w.position = Vector2(58, 29)
+	var lv := UI.button("", 20, "steel", func() -> void:      # rank: dabane se RANK ka page
+		_tab = "rank"
+		_open("daily"))
+	for k: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		lv.add_theme_stylebox_override(k, UI.box(UI.PANEL, 14))
+	UI.place(c, lv, Vector2(20, 14), Vector2(300, 66), 0, 0)
+	_rank_badge = RankBadge.make(Game.rank(), Vector2(54, 54))
+	_rank_badge.position = Vector2(8, 6)
+	lv.add_child(_rank_badge)
+	_rank_name = UI.label("", 25, UI.YELLOW)
+	_rank_name.position = Vector2(72, 1)
+	lv.add_child(_rank_name)
+	var w := UI.label("Mission %d    %d won" % [Game.level, Game.wins], 18, UI.SOFT, false)
+	w.position = Vector2(72, 33)
 	lv.add_child(w)
 	_movers.append([lv, Vector2(-320, 0), 0.1])
 	var gear := UI.icon_button("gear", "steel", func() -> void: _open("settings"))
@@ -305,6 +327,17 @@ func _home(c: Control) -> void:
 	var play := UI.button("BATTLE", 62, "orange", func() -> void: Briefing.open(self))
 	UI.place(c, play, Vector2(48, -86 + 60), Vector2(430, 150), 0, 0.5)
 	play.pivot_offset = Vector2(215, 75)
+	if not Game.first_time():
+		var pvp := UI.button("", 40, "red", func() -> void: _open("pvp"))
+		UI.place(c, pvp, Vector2(492, -86 + 60), Vector2(176, 150), 0, 0.5)
+		var sw := UI.image("res://assets/icons/swords.png", Vector2(74, 74))
+		sw.position = Vector2(51, 12)
+		pvp.add_child(sw)
+		var vs := UI.center(UI.outline(UI.label("1 VS 1", 33), 8))
+		pvp.add_child(vs)
+		vs.position = Vector2(0, 86)
+		vs.size = Vector2(176, 42)
+		_movers.append([pvp, Vector2(-760, 0), 0.2])
 	var goals := UI.center(UI.outline(UI.label(" + ".join(Game.goals_for(Game.level)), 20, Color("ffe9c4")), 8))
 	UI.place(c, goals, Vector2(28, 66 + 60), Vector2(470, 30), 0, 0.5)
 	_movers.append([play, Vector2(-560, 0), 0.18])
@@ -358,6 +391,16 @@ func _enter() -> void:
 		tw.parallel().tween_property(c, "offset_right", h[2], 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(c, "offset_top", h[1], 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(c, "offset_bottom", h[3], 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _rank_line() -> void:
+	_rank_badge.rank = Game.rank()
+	_rank_name.text = Game.RANKS[Game.rank()].name
+
+
+## DAILY par laal nishan: tohfa, poora hua kaam ya naya rank
+func _something() -> bool:
+	return Game.gift_ready() or Game.tasks_ready() or Game.rank_ready()
 
 
 func _garage(mode: String) -> void:
@@ -425,7 +468,7 @@ func _free(what: String) -> void:
 		_say({"coins": "+2,500 coins!", "gems": "+1 diamond!", "heavy": "+1 heavy round!", "air": "+1 airstrike!"}[what])
 	else:
 		Sfx.ui("ui_error", -6.0)
-		_say("No ad available right now, try again soon")
+		_say(Ads.why_not())
 	_refresh_shop()
 
 
@@ -441,12 +484,186 @@ func _buy(item: Dictionary) -> void:
 
 # ------------------------------------------------------------- DAILY CHECK-IN
 func _make_daily(c: Control) -> void:
-	_daily = _page(c, "DAILY CHECK-IN", Vector2(1160, 440), 50)
+	_daily = _page(c, "DAILY", Vector2(1160, 440), 50)
+	for i in 3:
+		var id: String = ["gift", "tasks", "rank"][i]
+		var b := UI.button(["CHECK-IN", "MISSIONS", "RANK"][i], 24, "steel", func() -> void:
+			_tab = id
+			_fill_daily())
+		UI.place(c, b, Vector2(-405 + i * 188, 18), Vector2(180, 74), 0.5, 0)
+		var dot := UI.panel(Color("ff4a2c"), 12)
+		dot.position = Vector2(152, 4)
+		dot.size = Vector2(24, 24)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(dot)
+		_tabs[id] = [b, dot]
+
+
+var _tabs := {}
 
 
 func _fill_daily() -> void:
+	Game.fresh_tasks()
 	for k in _daily.get_children():
 		k.queue_free()
+	var news := {"gift": Game.gift_ready(), "tasks": Game.tasks_ready(), "rank": Game.rank_ready()}
+	for id: String in _tabs:
+		UI.style(_tabs[id][0], "orange" if id == _tab else "steel")
+		_tabs[id][1].visible = news[id]
+	match _tab:
+		"tasks": _fill_tasks()
+		"rank": _fill_rank()
+		_: _fill_gift()
+
+
+## Bina net ke asli tareekh maloom nahi, is liye roz ke inaam net par milte hain
+func _need_net(y: float) -> void:
+	var n := UI.center(UI.label("Turn on the internet to claim your prizes", 26, Color("ffb35c")))
+	_daily.add_child(n)
+	n.position = Vector2(0, y)
+	n.size = Vector2(1160, 40)
+
+
+func _fill_tasks() -> void:
+	var t := UI.center(UI.label("3 new missions every day.   All 3 done: +%s coins" % Game.money(Game.TASKS_BONUS), 24, UI.SOFT))
+	_daily.add_child(t)
+	t.position = Vector2(0, 14)
+	t.size = Vector2(1160, 36)
+	for i in Game.tasks.size():
+		var k: Dictionary = Game.tasks[i]
+		var info := Game.task_info(k.id)
+		var f := Panel.new()
+		f.add_theme_stylebox_override("panel", UI.skin("card_on" if Game.task_done(i) and not k.paid else "card", 18))
+		_daily.add_child(f)
+		f.position = Vector2(24, 60 + i * 106)
+		f.size = Vector2(1112, 98)
+		var ic := UI.image("res://assets/icons/%s.png" % info.icon, Vector2(64, 64))
+		ic.position = Vector2(20, 17)
+		f.add_child(ic)
+		var l := UI.label(info.text, 28)
+		l.position = Vector2(108, 10)
+		f.add_child(l)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.max_value = info.need
+		bar.value = k.have
+		bar.add_theme_stylebox_override("background", UI.box(Color("12181b"), 8))
+		bar.add_theme_stylebox_override("fill", UI.box(Color("8fe05a"), 8))
+		f.add_child(bar)
+		bar.position = Vector2(110, 58)
+		bar.size = Vector2(430, 18)
+		var n := UI.label("%d / %d" % [k.have, info.need], 21, UI.YELLOW)
+		n.position = Vector2(556, 50)
+		f.add_child(n)
+		var c := UI.image("res://assets/icons/coin.png", Vector2(46, 46))
+		c.position = Vector2(700, 26)
+		f.add_child(c)
+		var r := UI.label("+" + Game.money(info.coins), 30)
+		r.position = Vector2(756, 26)
+		f.add_child(r)
+		if k.paid:
+			var ok := UI.image("res://assets/icons/check.png", Vector2(66, 66))
+			ok.position = Vector2(970, 16)
+			ok.modulate = Color("9be36a")
+			f.add_child(ok)
+			f.modulate = Color(0.7, 0.75, 0.75)
+		else:
+			var b := UI.button("CLAIM", 28, "orange", func() -> void:
+				var got := Game.take_task(i)
+				if got > 0:
+					Sfx.ui("ui_buy", -1.0)
+					_say("+%s coins" % Game.money(got))
+				_fill_daily())
+			f.add_child(b)
+			b.position = Vector2(904, 10)
+			b.size = Vector2(196, 78)
+			b.disabled = not Game.task_done(i) or not Net.knows_date()
+	if not Net.knows_date():
+		_need_net(386)
+	else:
+		var n := UI.center(UI.label("Play missions or 1 VS 1. New missions come every day at midnight", 21, UI.SOFT, false))
+		_daily.add_child(n)
+		n.position = Vector2(0, 388)
+		n.size = Vector2(1160, 34)
+
+
+func _fill_rank() -> void:
+	var r := Game.rank()
+	var info: Dictionary = Game.RANKS[r]
+	var b := RankBadge.make(r, Vector2(120, 120))
+	b.position = Vector2(34, 18)
+	_daily.add_child(b)
+	var l := UI.label(info.name, 44, UI.YELLOW)
+	l.position = Vector2(176, 14)
+	_daily.add_child(l)
+	var last := r == Game.RANKS.size() - 1
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UI.box(Color("12181b"), 9))
+	bar.add_theme_stylebox_override("fill", UI.box(UI.YELLOW, 9))
+	bar.min_value = info.xp
+	bar.max_value = int(info.xp) + 1 if last else int(Game.RANKS[r + 1].xp)
+	bar.value = Game.xp
+	_daily.add_child(bar)
+	bar.position = Vector2(178, 78)
+	bar.size = Vector2(560, 20)
+	var x := UI.label("%d XP" % Game.xp if last else "%d / %d XP   next rank: %s" % [Game.xp, Game.RANKS[r + 1].xp, Game.RANKS[r + 1].name], 21, UI.SOFT, false)
+	x.position = Vector2(178, 104)
+	_daily.add_child(x)
+	if Game.rank_ready():
+		var next: Dictionary = Game.RANKS[Game.rank_paid + 1]
+		var c := UI.button("CLAIM %s PRIZE" % next.name, 26, "orange", func() -> void:
+			var g := Game.take_rank()
+			if not g.is_empty():
+				Sfx.ui("diamond" if g.gems > 0 else "ui_buy", -1.0)
+				_say("%s:  +%s coins%s" % [g.name, Game.money(g.coins), "   +%d diamond%s" % [g.gems, "" if g.gems == 1 else "s"] if g.gems > 0 else ""])
+			_fill_daily())
+		_daily.add_child(c)
+		c.position = Vector2(760, 26)
+		c.size = Vector2(376, 92)
+	else:
+		var how := UI.label("Win missions and 1 VS 1 battles\nto get XP", 22, UI.SOFT, false)
+		how.position = Vector2(790, 42)
+		_daily.add_child(how)
+	for i in Game.RANKS.size():
+		var k: Dictionary = Game.RANKS[i]
+		var f := Panel.new()
+		f.add_theme_stylebox_override("panel", UI.skin("card_on" if i == r else ("card" if i < r else "card_lock"), 18))
+		_daily.add_child(f)
+		f.position = Vector2(24 + (i % 5) * 224, 158 + (i / 5) * 136)
+		f.size = Vector2(216, 128)
+		var s := RankBadge.make(i, Vector2(62, 62))
+		s.position = Vector2(12, 34)
+		f.add_child(s)
+		var n := UI.center(UI.label(k.name, 21, UI.YELLOW if i == r else UI.CREAM))
+		f.add_child(n)
+		n.position = Vector2(0, 4)
+		n.size = Vector2(216, 28)
+		var p := UI.label("%s XP" % Game.money(k.xp), 18, UI.SOFT, false)
+		p.position = Vector2(84, 34)
+		f.add_child(p)
+		if k.coins > 0:
+			var co := UI.label(Game.money(k.coins), 21)
+			co.position = Vector2(112, 60)
+			f.add_child(co)
+			var ic := UI.image("res://assets/icons/coin.png", Vector2(24, 24))
+			ic.position = Vector2(84, 63)
+			f.add_child(ic)
+		if k.gems > 0:
+			var ge := UI.label(str(k.gems), 21)
+			ge.position = Vector2(112, 90)
+			f.add_child(ge)
+			var di := UI.image("res://assets/icons/diamond.png", Vector2(24, 24))
+			di.position = Vector2(84, 93)
+			f.add_child(di)
+		if i <= Game.rank_paid and i > 0:
+			var ok := UI.image("res://assets/icons/check.png", Vector2(34, 34))
+			ok.position = Vector2(176, 88)
+			ok.modulate = Color("9be36a")
+			f.add_child(ok)
+
+
+func _fill_gift() -> void:
 	var ready := Game.gift_ready()
 	var today := Game.gift_today() if ready else (Game.gift_streak - 1) % 7
 	var t := UI.center(UI.label("Come back every day. Day 7 gives you a diamond!", 24, UI.SOFT))
@@ -488,6 +705,8 @@ func _fill_daily() -> void:
 		_daily.add_child(b)
 		b.position = Vector2(580, 300)
 		b.size = Vector2(320, 104)
+	elif not Net.knows_date():
+		_need_net(326)
 	else:
 		var n := UI.center(UI.label("Claimed! Come back tomorrow", 30, Color("9be36a")))
 		_daily.add_child(n)
@@ -498,7 +717,7 @@ func _fill_daily() -> void:
 func _claim(double: bool) -> void:
 	if double and not await Ads.rewarded():
 		Sfx.ui("ui_error", -6.0)
-		_say("No ad available right now, try again soon")
+		_say(Ads.why_not())
 		return
 	var g := Game.take_gift(double)
 	Sfx.ui("diamond" if g[1] > 0 else "ui_buy", -1.0)
@@ -657,12 +876,13 @@ func _make_help(c: Control) -> void:
 		["repair", "REPAIR", "A repair kit gives 35% HP and fixes every broken part."],
 		["base", "MISSION", "Destroy the tanks, drive forward, then destroy the enemy base."],
 		["clock", "TIMER", "Fire within 25 seconds, or you lose the turn. Clear each area in 2:30, or enemy backup arrives."],
-		["help", "CALL HELP", "Call a soldier or a friend tank with coins, diamonds or an ad. They fire after your shot."]]
+		["help", "CALL HELP", "Call a soldier or a friend tank with coins, diamonds or an ad. They fire after your shot."],
+		["swords", "1 VS 1", "Fight online, with a friend code, or by Bluetooth. No player free? A bot fights you."]]
 	if not Game.mobile:
 		rows[2][2] = "A / D to move, W / S angle, Q / E power, Space to fire, 1 2 3 to change rocket."
 	for i in rows.size():
-		var y := 14.0 + i * 64.0
-		var ic := UI.image("res://assets/icons/%s.png" % rows[i][0], Vector2(46, 46))
+		var y := 6.0 + i * 58.0
+		var ic := UI.image("res://assets/icons/%s.png" % rows[i][0], Vector2(44, 44))
 		ic.position = Vector2(34, y + 8)
 		p.add_child(ic)
 		var a := UI.label(rows[i][1], 27, UI.YELLOW)

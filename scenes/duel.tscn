@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/duel_battle.gd" id="main"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="ter"]
+[ext_resource type="PackedScene" path="res://scenes/tank.tscn" id="tank"]
+[ext_resource type="Script" path="res://scripts/game_camera.gd" id="cam"]
+[ext_resource type="Script" path="res://scripts/weather.gd" id="wea"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/aim_line.gd" id="aim"]
+[ext_resource type="Script" path="res://scripts/limits.gd" id="lim"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("main")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Background" type="Node2D" parent="Sky"]
+script = ExtResource("bg")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Limits" type="Node2D" parent="."]
+script = ExtResource("lim")
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Units" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("tank")]
+position = Vector2(1500, 560)
+
+[node name="Terrain" type="Node2D" parent="."]
+script = ExtResource("ter")
+
+[node name="AimLine" type="Node2D" parent="."]
+z_index = 28
+script = ExtResource("aim")
+
+[node name="Shells" type="Node2D" parent="."]
+z_index = 1
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1500, 480)
+script = ExtResource("cam")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+script = ExtResource("wea")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("hud")

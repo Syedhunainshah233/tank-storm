@@ -22,6 +22,11 @@ var cluster := false
 var bounced := false
 var size := 1.0
 var whistle := ""
+var book: ShotBook = null           # 1 vs 1: is shot ki kitaab (likhna ya parhna)
+var number := 0                     # kitaab mein is rocket ka number
+var who_is := Callable()            # 1 vs 1: 0 zameen, 1 fire karne wala, 2 saamne wala  <->  tank
+var _page := 0                      # kitne waqiat ho chuke
+var _when := 0.0
 var _start := Vector2.ZERO
 var _v0 := Vector2.ZERO
 var _pull := 0.0                    # homing ka zor (x)
@@ -88,6 +93,9 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	delta = minf(delta, 0.05)
+	if book and book.reading:
+		_follow(delta)
+		return
 	var from := _age
 	_age += delta
 	_life += delta
@@ -109,6 +117,8 @@ func _process(delta: float) -> void:
 	if cluster and velocity.y > 60.0 and _life > 0.45 and terrain.height_at(position.x) - position.y < 330.0:
 		_done = true
 		_let_go_smoke()
+		if book:
+			book.note(number, "s", _life, position, velocity.x, velocity.y)
 		split.emit(position, velocity)
 		queue_free()
 		return
@@ -150,6 +160,7 @@ func _steer() -> void:
 
 
 func _check(p: Vector2, t0: float, t1: float) -> bool:
+	_when = _life - _age + t1
 	for n in targets:
 		if not is_instance_valid(n) or (n == shooter and _life < 0.35) or (n == _skip and _age < 0.6):
 			continue
@@ -163,10 +174,7 @@ func _check(p: Vector2, t0: float, t1: float) -> bool:
 		_finish(p, n)
 		return true
 	if p.x < Terrain.X0 + 200.0 or p.x > Terrain.width + Terrain.PAD - 200.0:
-		_done = true
-		_let_go_smoke()
-		lost.emit()
-		queue_free()
+		_leave()
 		return true
 	if p.y >= terrain.height_at(p.x):
 		for k in 8:                            # bilkul zameen ki satah dhoondna
@@ -181,6 +189,8 @@ func _check(p: Vector2, t0: float, t1: float) -> bool:
 
 ## Tank ko sirf chhua: phata nahi, chingariyan de kar mur gaya
 func _ricochet(p: Vector2, out: Vector2, tank: Tank) -> void:
+	if book and not book.reading:
+		book.note(number, "g", _when, p, out.x, out.y)
 	bounced = true
 	cluster = false
 	seek = null
@@ -195,11 +205,76 @@ func _ricochet(p: Vector2, out: Vector2, tank: Tank) -> void:
 
 
 func _finish(p: Vector2, hit: Node2D) -> void:
+	if book and not book.reading:
+		book.note(number, "l", _when, p, who_is.call(hit))
 	_done = true
 	position = p
 	_let_go_smoke()
 	landed.emit(p, hit)
 	queue_free()
+
+
+## Maidan se bahar nikal gaya
+func _leave() -> void:
+	if book and not book.reading:
+		book.note(number, "x", _when, position)
+	_done = true
+	_let_go_smoke()
+	lost.emit()
+	queue_free()
+
+
+## 1 VS 1, doosre phone ka rocket: raasta wohi formula, magar girna / murna / khulna kitaab se.
+## Kitaab abhi raaste mein ho aur rocket kisi se takrane wala ho to ek lamha hawa mein rukta hai
+func _follow(delta: float) -> void:
+	var e := book.event(number, _page)
+	var left := INF if e.is_empty() else float(e[2]) - _life
+	if left > delta:
+		if e.is_empty():
+			if book.closed:                       # kitaab poori hai magar is ka zikr nahi: chup chaap ghayab
+				_leave()
+				return
+			var p := at(_age + delta)
+			if p.y >= terrain.height_at(p.x) - 4.0 or p.x < Terrain.X0 + 200.0 or p.x > Terrain.width + Terrain.PAD - 200.0 \
+					or cluster and velocity.y > 60.0 and _life > 0.45 and terrain.height_at(position.x) - position.y < 330.0 \
+					or targets.any(func(n: Node2D) -> bool: return is_instance_valid(n) and (n != shooter or _life > 0.35) and n != _skip and n.hit_test(p)):
+				return
+		_age += delta
+		_life += delta
+		position = at(_age)
+		velocity = _v0 + Vector2(wind + _pull, GRAVITY) * _age
+		if left < 0.2:                                 # zara sa farq ho to aakhri lamhe mein milta jata hai
+			position = position.lerp(Vector2(e[3], e[4]), pow(1.0 - left / 0.2, 2.0))
+		if bounced:
+			_sprite.rotation += 21.0 * delta
+		_turn_sprite()
+		_trail.add_point(position)
+		if _trail.get_point_count() > 11:
+			_trail.remove_point(0)
+		if seek and _pull == 0.0 and velocity.y > 0.0:
+			_steer()
+		if whistle != "" and not _whistled and velocity.y > 260.0:
+			_whistled = true
+			Sfx.play(whistle, position, -7.0, randf_range(0.92, 1.08))
+		return
+	_page += 1
+	_life = float(e[2])
+	book.now = e
+	var p := Vector2(e[3], e[4])
+	match String(e[1]):
+		"g":
+			var tank: Tank = who_is.call(int(e[7][0][0]) if not e[7].is_empty() else 2)
+			_ricochet(p, Vector2(e[5], e[6]).normalized(), tank)
+		"s":
+			_done = true
+			position = p
+			_let_go_smoke()
+			split.emit(p, Vector2(e[5], e[6]))
+			queue_free()
+		"x":
+			_leave()
+		_:
+			_finish(p, who_is.call(int(e[5])))
 
 
 ## Gola khatam ho to dhuan ek dum ghayab na ho, hawa mein reh kar mite

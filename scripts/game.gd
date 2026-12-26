@@ -126,6 +126,17 @@ var stock := {"heavy": 0, "air": 0, "repair": 0}
 var settings := {"sfx": 1.0, "amb": 0.8, "shake": true, "vibrate": true, "voice": true, "quality": 0, "fullscreen": false}
 var gift_day := ""
 var gift_streak := 0
+var xp := 0                          # rank isi se banta hai
+var rank_paid := 0                   # kis rank tak ka inaam le chuke
+var callsign := ""                   # 1 vs 1 mein naam (game khud banati hai, koi likhta nahi)
+var tasks_day := ""
+var tasks: Array = []                # aaj ke 3 kaam: {id, have, paid}
+var tasks_bonus := false
+var duel_won := 0
+var duel_played := 0
+var blue_day := ""
+var blue_paid := 0
+var home_page := "home"              # menu kis page par khule
 var garage_mode := "tanks"           # garage kis page par khule
 var mobile := false
 var seen := false                    # pehli mission ho chuki (jeeta ya haara). Us se pehle koi ad nahi
@@ -167,6 +178,8 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	unlocked = OS.has_feature("unlocked") or (OS.is_debug_build() and OS.has_environment("UNLOCKED"))
 	load_game()
+	if callsign == "":
+		new_callsign()
 	if unlocked:
 		_unlock_all()
 	apply_settings.call_deferred()
@@ -400,13 +413,13 @@ func map_for(lv: int) -> Dictionary:
 const DAILY := [[2500, 0], [3500, 0], [5000, 0], [6500, 0], [8000, 0], [10000, 0], [15000, 1]]
 
 
-## Aaj ki tareekh internet se (phone ki tareekh aage karne se tohfa nahi milta)
+## Aaj ki tareekh internet se (phone ki tareekh aage karne se tohfa nahi milta: tohfa lene ke liye net on hona zaroori)
 func today() -> String:
 	return Net.today()
 
 
 func gift_ready() -> bool:
-	return gift_day == "" or today() > gift_day
+	return Net.knows_date() and (gift_day == "" or today() > gift_day)
 
 
 ## Aaj kaunsa din hai (0..6). Ek din chhoot jaye to phir day 1 se
@@ -427,6 +440,155 @@ func take_gift(double := false) -> Array:
 	gift_streak = n + 1
 	earn(g[0], g[1])
 	return g
+
+
+# ------------------------------------------------------------- RANK: SOLDIER SE GENERAL
+## xp = is rank ke liye kitna tajurba.  coins, gems = rank milne ka inaam.  bars = patti, stars = sitare (nishan)
+const RANKS := [
+	{"name": "SOLDIER", "xp": 0, "coins": 0, "gems": 0, "bars": 1, "stars": 0},
+	{"name": "CORPORAL", "xp": 120, "coins": 5000, "gems": 0, "bars": 2, "stars": 0},
+	{"name": "SERGEANT", "xp": 300, "coins": 8000, "gems": 0, "bars": 3, "stars": 0},
+	{"name": "LIEUTENANT", "xp": 600, "coins": 12000, "gems": 0, "bars": 0, "stars": 1},
+	{"name": "CAPTAIN", "xp": 1100, "coins": 20000, "gems": 0, "bars": 0, "stars": 2},
+	{"name": "MAJOR", "xp": 1800, "coins": 30000, "gems": 0, "bars": 0, "stars": 3},
+	{"name": "COLONEL", "xp": 2800, "coins": 45000, "gems": 1, "bars": 1, "stars": 3},
+	{"name": "BRIGADIER", "xp": 4200, "coins": 60000, "gems": 1, "bars": 2, "stars": 3},
+	{"name": "LT. GENERAL", "xp": 6200, "coins": 80000, "gems": 2, "bars": 3, "stars": 3},
+	{"name": "GENERAL", "xp": 9000, "coins": 120000, "gems": 3, "bars": 4, "stars": 4},
+]
+
+
+func rank() -> int:
+	var r := 0
+	for i in RANKS.size():
+		if xp >= int(RANKS[i].xp):
+			r = i
+	return r
+
+
+func gain_xp(n: int) -> void:
+	xp = clampi(xp + n, 0, 9999999)
+
+
+func rank_ready() -> bool:
+	return rank_paid < rank()
+
+
+## Agle rank ka inaam lena (ek ek karke)
+func take_rank() -> Dictionary:
+	if not rank_ready():
+		return {}
+	rank_paid += 1
+	var r: Dictionary = RANKS[rank_paid]
+	earn(r.coins, r.gems)
+	return r
+
+
+# ------------------------------------------------------------- ROZ KE 3 KAAM (DAILY MISSIONS)
+const TASKS := [
+	{"id": "win", "text": "Win 2 missions", "need": 2, "coins": 4000, "icon": "star"},
+	{"id": "tank", "text": "Destroy 5 enemy tanks", "need": 5, "coins": 3500, "icon": "skull_tank"},
+	{"id": "crit", "text": "Hit the turret 3 times", "need": 3, "coins": 3000, "icon": "target"},
+	{"id": "duel", "text": "Play 1 battle in 1 VS 1", "need": 1, "coins": 3500, "icon": "swords"},
+	{"id": "stars", "text": "Finish a mission with 3 stars", "need": 1, "coins": 4000, "icon": "star"},
+	{"id": "damage", "text": "Deal 400 damage", "need": 400, "coins": 3000, "icon": "bolt"},
+	{"id": "air", "text": "Call 1 airstrike", "need": 1, "coins": 3000, "icon": "ammo_air"},
+	{"id": "play", "text": "Finish 3 battles", "need": 3, "coins": 3000, "icon": "barrel"},
+]
+const TASKS_BONUS := 6000
+
+
+func task_info(id: String) -> Dictionary:
+	for t: Dictionary in TASKS:
+		if t.id == id:
+			return t
+	return {}
+
+
+## Naya din: 3 naye kaam (tareekh se, is liye din mein nahi badalte)
+func fresh_tasks() -> void:
+	var day := today()
+	if tasks_day == day and tasks.size() == 3 or tasks_day > day and not Net.knows_date():
+		return
+	tasks_day = day
+	tasks_bonus = false
+	tasks = []
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(day + callsign)
+	var pool := range(TASKS.size())
+	for i in 3:
+		var k: int = pool.pop_at(r.randi_range(0, pool.size() - 1))
+		tasks.append({"id": TASKS[k].id, "have": 0, "paid": false})
+	save_game()
+
+
+## Jang mein kuch kiya: agar aaj ka kaam hai to ginti barho
+func did(what: String, n := 1) -> void:
+	fresh_tasks()
+	for t: Dictionary in tasks:
+		if t.id == what:
+			t.have = mini(int(t.have) + n, int(task_info(what).need))
+
+
+func task_done(i: int) -> bool:
+	return i < tasks.size() and int(tasks[i].have) >= int(task_info(tasks[i].id).need)
+
+
+func tasks_ready() -> bool:
+	if not Net.knows_date():
+		return false
+	for i in tasks.size():
+		if task_done(i) and not tasks[i].paid:
+			return true
+	return false
+
+
+## Wapas: kitne coins mile (teeno poore hon to upar se bonus)
+func take_task(i: int) -> int:
+	if not task_done(i) or tasks[i].paid or not Net.knows_date():
+		return 0
+	tasks[i].paid = true
+	var c := int(task_info(tasks[i].id).coins)
+	if not tasks_bonus and tasks.all(func(t: Dictionary) -> bool: return t.paid):
+		tasks_bonus = true
+		c += TASKS_BONUS
+		gain_xp(40)
+	earn(c)
+	return c
+
+
+# ------------------------------------------------------------- 1 VS 1
+const NAMES_A := ["IRON", "STEEL", "DESERT", "SILENT", "BRAVE", "STORM", "GOLDEN", "SHADOW", "THUNDER", "RED", "ROYAL", "WILD", "FROZEN", "NIGHT", "SWIFT", "GRAND"]
+const NAMES_B := ["WOLF", "EAGLE", "LION", "FALCON", "HAMMER", "TIGER", "COBRA", "HUNTER", "RIDER", "GUARD", "SCOUT", "RAVEN", "HAWK", "BEAR", "ARROW", "KNIGHT"]
+## Jab koi khiladi na mile: bot ke naam, poori duniya se
+const BOTS := ["AHMED", "HAMZA", "BILAL", "USMAN", "ZAIN", "FAHAD", "SAAD", "DANISH", "KAMRAN", "IMRAN", "ALI", "HASSAN", "JACK", "RYAN", "TYLER", "ETHAN", "LOGAN", "MASON", "MIKE", "JAKE",
+	"BRANDON", "KEVIN", "OLIVER", "HARRY", "CARLOS", "DIEGO", "MATEO", "LUCAS", "RAFAEL", "LUCA", "MARCO", "HANS", "FELIX", "PIERRE", "IVAN", "DMITRI", "MEHMET", "EMRE", "OMAR", "KHALID",
+	"YOUSSEF", "ARJUN", "ROHAN", "KENJI", "HARUTO", "MINHO", "WEI", "BUDI", "KWAME", "SIPHO"]
+const DUEL_HP := 150.0
+## Barabar ki larai: HP sab ka ek, aur jis tank ka rocket zyada marta hai us ka zor thora kam
+const DUEL_POWER := {"ranger": 1.0, "dune": 1.08, "frost": 1.1, "iron": 1.0, "volt": 1.08, "inferno": 0.95, "viper": 0.55, "titan": 1.0, "tsunami": 0.98, "phantom": 0.95, "tiger": 0.78}
+
+
+func new_callsign() -> void:
+	callsign = "%s %s %d" % [NAMES_A.pick_random(), NAMES_B.pick_random(), randi_range(10, 99)]
+
+
+func duel_stats(skin: int) -> Dictionary:
+	var t: Dictionary = TANKS[skin]
+	return {"hp": DUEL_HP, "damage": float(DUEL_POWER.get(t.id, 1.0)), "speed": lerpf(1.0, t.speed, 0.4), "fuel": 1.0, "aim": 1.5, "block": 0.0, "grip": 1.0}
+
+
+## Bot ke 100 mein se kitne rocket lagte hain: naye khiladi ke liye aasan, phir 70
+func computer_aim() -> float:
+	return 0.5 if duel_played < 3 else (0.6 if duel_played < 6 else 0.7)
+
+
+## Bluetooth: roz pehle 5 match ka inaam (do phone rakh kar coins banana band)
+func blue_pays() -> bool:
+	if blue_day != today():
+		blue_day = today()
+		blue_paid = 0
+	return blue_paid < Duel.BLUE_PAID
 
 
 # ------------------------------------------------------------- ADS KE INAAM
@@ -492,7 +654,8 @@ func _key() -> String:
 
 func save_game() -> void:
 	var f := ConfigFile.new()
-	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak", "seen"]:
+	for k: String in ["coins", "diamonds", "level", "wins", "owned", "selected", "parts", "stock", "settings", "gift_day", "gift_streak", "seen",
+			"xp", "rank_paid", "callsign", "tasks_day", "tasks", "tasks_bonus", "duel_won", "duel_played", "blue_day", "blue_paid"]:
 		f.set_value("save", k, get(k))
 	var fresh := VAULT_PATH + ".new"
 	if f.save_encrypted_pass(fresh, _key()) != OK:
@@ -532,6 +695,20 @@ func load_game() -> void:
 	seen = bool(f.get_value("save", "seen", false)) or (wins > 0 or level > 1) and not OS.has_feature("emulator_test")
 	gift_day = str(f.get_value("save", "gift_day", ""))
 	gift_streak = maxi(int(f.get_value("save", "gift_streak", 0)), 0)
+	xp = maxi(int(f.get_value("save", "xp", wins * 60)), 0)            # purane khiladi: jeeti hui missions ka tajurba
+	rank_paid = clampi(int(f.get_value("save", "rank_paid", 0)), 0, RANKS.size() - 1)
+	callsign = str(f.get_value("save", "callsign", ""))
+	tasks_day = str(f.get_value("save", "tasks_day", ""))
+	tasks_bonus = bool(f.get_value("save", "tasks_bonus", false))
+	tasks = []
+	var had_tasks: Variant = f.get_value("save", "tasks", [])
+	for t: Variant in (had_tasks if had_tasks is Array else []):
+		if t is Dictionary and not task_info(str(t.get("id", ""))).is_empty() and tasks.size() < 3:
+			tasks.append({"id": str(t.id), "have": maxi(int(t.get("have", 0)), 0), "paid": bool(t.get("paid", false))})
+	duel_won = maxi(int(f.get_value("save", "duel_won", 0)), 0)
+	duel_played = maxi(int(f.get_value("save", "duel_played", 0)), 0)
+	blue_day = str(f.get_value("save", "blue_day", ""))
+	blue_paid = maxi(int(f.get_value("save", "blue_paid", 0)), 0)
 	owned = []
 	var had: Variant = f.get_value("save", "owned", [0])
 	for i: Variant in (had if had is Array else []):

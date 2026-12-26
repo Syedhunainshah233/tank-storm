@@ -43,6 +43,7 @@ var alive := true
 var explode := 0.0                  # 0 = jura hua, 1 = parts alag alag
 var limits := Vector2(-INF, INF)    # kahan se kahan tak chal sakta hai
 var engine_volume := 0.0
+var bounce := 0.6                    # TIGER: 100 mein se itne rocket takra kar mur jate hain
 var mass := 1.0                      # is tank ka wazan (1 = aam)
 var slowed := 0                     # pahiye zakhmi: itni bari tak dheema
 var cracked := false                # armour toot gaya: agla waar zyada lagta hai
@@ -758,7 +759,7 @@ func hit_zone(p: Vector2) -> String:
 ## Rocket ne sirf chhua hai? Agar aage ka raasta tank ke andar nahi jata to mur jane ka rukh, warna ZERO
 func graze(p: Vector2, dir: Vector2) -> Vector2:
 	# TIGER ki moti zirah: 100 mein se 60 rocket phatte nahi, takra kar oopar phisal jate hain
-	if Game.TANKS[skin].id == "tiger" and randf() < 0.6:
+	if Game.TANKS[skin].id == "tiger" and randf() < bounce:
 		return Vector2(signf(dir.x) * randf_range(0.5, 1.0), -randf_range(0.45, 0.95)).normalized()
 	for k: float in [17.0, 24.0, 32.0]:
 		if hit_zone(p + dir * k) != "":
@@ -814,7 +815,8 @@ func take_damage(amount: float, from: Vector2, zone := "", pierce := false) -> f
 		toss(minf(amount, 45.0) * 3.2)      # neeche dhamaka: tank uchhalta hai
 		position.y -= 0.1
 	crew.duck(1.0)
-	hurts.hit(rig.to_local(from), amount / max_hp, zone)
+	if not hurts.scripted:                # 1 vs 1: doosre phone ka hisab chalta hai
+		hurts.hit(rig.to_local(from), amount / max_hp, zone)
 	hurt.emit(real)
 	Sfx.play("armor", global_position, -2.0, randf_range(0.92, 1.08))
 	rig.modulate = Color(2.6, 2.6, 2.6)
@@ -836,7 +838,7 @@ func nick(amount: float, p: Vector2) -> void:
 	_antenna_v += randf_range(-1.5, 1.5)
 	FX.sparks(p, Vector2(-facing, -0.8).rotated(randf_range(-0.6, 0.6)) * -1.0, 5, 300.0)
 	Sfx.play("bullet", p, -8.0, randf_range(0.9, 1.15))
-	if randf() < 0.35:
+	if randf() < 0.35 and not hurts.scripted:
 		hurts.add(["hull", "turret", "skirt1", "skirt2", "skirt3"].pick_random(), 0.25, rig.to_local(p))
 	hurt.emit(real)
 	if hp <= 0.0:

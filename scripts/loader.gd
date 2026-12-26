@@ -3,11 +3,11 @@ extends CanvasLayer
 ## Tasveerein peeche se (thread mein) load hoti hain, is liye screen kabhi nahi atakti.
 ## Tank asli progress ke sath aage chalta hai. Battle se pehle VS screen.
 
-const SCENES := {"battle": "res://scenes/main.tscn", "menu": "res://scenes/menu.tscn", "garage": "res://scenes/garage.tscn"}
+const SCENES := {"battle": "res://scenes/main.tscn", "menu": "res://scenes/menu.tscn", "garage": "res://scenes/garage.tscn", "duel": "res://scenes/duel.tscn"}
 const TIPS := ["Hit the wheels to slow the enemy down.", "Turret hits deal 30% more damage.", "Wind bends your rocket. Check the arrow before you fire.",
 	"A rocket that only touches a tank can ricochet and still hurt someone.", "Repair kits fix broken wheels, tracks and barrels.",
 	"Move up and down hills to change your firing angle.", "Every tank has its own rocket. Try them all.", "Upgrade the turret to see further along the aim line.",
-	"You have 25 seconds to fire. Watch the ring around the FIRE button.", "Enemy cars explode. Hit one to hurt the soldiers near it.", "Destroy fuel tanks and drums to hit everything near them.", "A burning engine makes a tank slower every turn.", "Zoom out to scout the battlefield, then tap AIM."]
+	"Two phones, no internet: play 1 VS 1 over Bluetooth.", "Win missions and 1 VS 1 battles to rise from SOLDIER to GENERAL.", "You have 25 seconds to fire. Watch the ring around the FIRE button.", "Enemy cars explode. Hit one to hurt the soldiers near it.", "Destroy fuel tanks and drums to hit everything near them.", "A burning engine makes a tank slower every turn.", "Zoom out to scout the battlefield, then tap AIM."]
 
 var busy := false
 var booting := false                 # game abhi khul rahi hai
@@ -27,6 +27,7 @@ var _value := 0.0
 var _shown := 0.0
 var _portrait: Texture2D
 var _time := 0.0
+var _duel := false
 
 
 func _ready() -> void:
@@ -144,26 +145,33 @@ func hide_screen() -> void:
 
 ## Aap ka tank  VS  dushman (tank ya base)
 func _make_versus() -> void:
+	if _duel:
+		_draw_versus("1 VS 1", DuelBattle.map_of(Duel.match_seed).name, Game.callsign, int(Duel.rival.k), str(Duel.rival.n))
+		return
 	var lv := Game.level
 	var stages := Game.stages_for(lv)
 	var foe := Game.enemy_for(lv)
 	var map := Game.map_for(lv)
-	var t := UI.center(UI.outline(UI.label("MISSION %d" % lv, 52, UI.YELLOW), 16))
-	UI.place(_versus, t, Vector2(-400, 60), Vector2(800, 60), 0.5, 0)
-	var s := UI.center(UI.outline(UI.label(map.name, 24, UI.CREAM), 10))
-	UI.place(_versus, s, Vector2(-400, 118), Vector2(800, 32), 0.5, 0)
-	var me := UI.image("res://assets/portraits/%s.png" % Game.TANKS[Game.selected].id, Vector2(440, 220))
-	UI.place(_versus, me, Vector2(-520, -190), Vector2(440, 220), 0.5, 0.5)
-	var you := UI.center(UI.outline(UI.label(Game.TANKS[Game.selected].name, 32, Color("b9da6c")), 12))
-	UI.place(_versus, you, Vector2(-520, 34), Vector2(440, 44), 0.5, 0.5)
-	var them := UI.image("res://assets/portraits/%s.png" % Game.TANKS[foe.skin].id, Vector2(440, 220))
-	them.flip_h = true
-	UI.place(_versus, them, Vector2(80, -190), Vector2(440, 220), 0.5, 0.5)
 	var text: String = foe.name
 	if stages.size() > 1 or stages[0] != "tank":
 		text = "%d TANKS" % Game.tanks_in(lv) if Game.tanks_in(lv) > 1 else foe.name
 		if stages.has("base"):
 			text += " + BASE"
+	_draw_versus("MISSION %d" % lv, map.name, Game.TANKS[Game.selected].name, foe.skin, text)
+
+
+func _draw_versus(title: String, place_name: String, mine: String, skin: int, text: String) -> void:
+	var t := UI.center(UI.outline(UI.label(title, 52, UI.YELLOW), 16))
+	UI.place(_versus, t, Vector2(-400, 60), Vector2(800, 60), 0.5, 0)
+	var s := UI.center(UI.outline(UI.label(place_name, 24, UI.CREAM), 10))
+	UI.place(_versus, s, Vector2(-400, 118), Vector2(800, 32), 0.5, 0)
+	var me := UI.image("res://assets/portraits/%s.png" % Game.TANKS[Game.selected].id, Vector2(440, 220))
+	UI.place(_versus, me, Vector2(-520, -190), Vector2(440, 220), 0.5, 0.5)
+	var you := UI.center(UI.outline(UI.label(mine, 32, Color("b9da6c")), 12))
+	UI.place(_versus, you, Vector2(-520, 34), Vector2(440, 44), 0.5, 0.5)
+	var them := UI.image("res://assets/portraits/%s.png" % Game.TANKS[skin].id, Vector2(440, 220))
+	them.flip_h = true
+	UI.place(_versus, them, Vector2(80, -190), Vector2(440, 220), 0.5, 0.5)
 	var name_label := UI.center(UI.outline(UI.label(text, 32, Color("ff9b52")), 12))
 	UI.place(_versus, name_label, Vector2(80, 34), Vector2(440, 44), 0.5, 0.5)
 	var vs := UI.center(UI.outline(UI.label("VS", 92, Color("ffe14d")), 26))
@@ -201,6 +209,15 @@ func _needs(where: String) -> Array[String]:
 			out.append("res://assets/props/%s.png" % p)
 		if Game.stages_for(lv).has("base"):
 			out.append_array(["res://assets/bases/base_%02d.png" % (Game.base_for(lv) + 1), "res://assets/units/soldiers.png", "res://assets/units/weapons.png"])
+	elif where == "duel":
+		var map := DuelBattle.map_of(Duel.match_seed)
+		for n: String in ["sky", "hills_far", "hills_mid", "hills_near"]:
+			out.append("res://assets/map_%s/%s.png" % [map.id, n])
+		for p: String in map.props:
+			out.append("res://assets/props/%s.png" % p)
+		for i: int in [Game.selected, int(Duel.rival.k)]:
+			out.append("res://assets/tanks/%s.png" % Game.TANKS[i].id)
+			out.append("res://assets/portraits/%s.png" % Game.TANKS[i].id)
 	elif where == "garage":
 		out.append_array(["res://assets/room/room.png", "res://assets/room/lift.png", "res://assets/room/lamp.png"])
 		for t: Dictionary in Game.TANKS:
@@ -216,7 +233,8 @@ func go(where: String) -> void:
 	if busy:
 		return
 	busy = true
-	var battle := where == "battle"
+	var battle := where == "battle" or where == "duel"
+	_duel = where == "duel"
 	Sfx.ui("ui_whoosh", -6.0)
 	show_screen(battle)
 	_root.modulate.a = 0.0

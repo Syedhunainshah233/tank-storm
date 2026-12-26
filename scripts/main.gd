@@ -102,6 +102,22 @@ var _turns := 0
 @onready var units: Node2D = $Units
 
 
+## Yeh jang kaunsi hai (1 vs 1 mein duel_battle.gd yeh sab badalta hai). Wapas: maidan
+func _plan() -> Dictionary:
+	level = Game.level
+	first_run = Game.first_time()
+	stages = Game.stages_for(level)
+	return Game.map_for(level)
+
+
+func _make_ground(map: Dictionary, flats: Array[Vector2]) -> void:
+	terrain.generate(randi(), map, stages.size(), flats)
+
+
+func _my_stats() -> Dictionary:
+	return Game.stats_of(Game.selected)
+
+
 func _ready() -> void:
 	get_tree().paused = false
 	Ads.in_battle = true                  # jang ke andar koi ad nahi
@@ -109,22 +125,19 @@ func _ready() -> void:
 	FX.clear()
 	Sfx.stop_world()
 	FX.camera = camera
-	level = Game.level
-	first_run = Game.first_time()
-	stages = Game.stages_for(level)
-	var map := Game.map_for(level)
+	var map := _plan()
 	var flats: Array[Vector2] = []
 	for i in stages.size():
 		if stages[i] == "base":
 			flats.append(Vector2(3470, 4260) + Vector2.ONE * AREA * i)
-	terrain.generate(randi(), map, stages.size(), flats)
+	_make_ground(map, flats)
 	$Sky/Background.setup(map)
 	$Tint.color = Color(map.tint)
 	$Weather.setup(map.weather)
 	Sfx.ambience(map.amb, -17.0)
 
 	player.dress(Game.selected, Game.parts_on(Game.selected))
-	player.set_stats(Game.stats_of(Game.selected))
+	player.set_stats(_my_stats())
 	player.terrain = terrain
 	player.engine_volume = 1.0
 	player.hurt.connect(_we_are_hit)
@@ -321,6 +334,7 @@ func _foe_died(f: Node2D) -> void:
 	_kills += 1
 	var last := _living().is_empty()
 	if f is Tank:
+		Game.did("tank")
 		_reward(20 + level * 2)
 		FX.float_text(f.position + Vector2(0, -190), "%s DESTROYED!" % f.foe_name, Color("ff7a3c"), 40)
 	elif f is Squad:
@@ -754,6 +768,8 @@ func _fire_button() -> void:
 		return
 	state = State.FLY
 	_spend_ammo(ammo)
+	if ammo == 2:
+		Game.did("air")
 	hud.enable(false)
 	_show_ammo()
 	_drag = false
@@ -995,6 +1011,15 @@ func _tanks() -> Array[Tank]:
 	return out
 
 
+const SHOUTS := [["CRITICAL!", "ff7a3c", 36, -165], ["TIGER STRIKE!", "ff5a2e", 40, -230], ["WEAK SPOT HIT!", "ffd34d", 32, -230], ["FROZEN!", "9fe0ff", 32, -200],
+	["SYSTEMS JAMMED!", "6ff0ff", 32, -200], ["BURNING!", "ff9a4a", 32, -200], ["ARMOUR BROKEN!", "ffd34d", 32, -200], ["TRACKS CRIPPLED!", "ffb27a", 32, -200]]
+var crit_odds := 0.8
+
+
+func _shout(t: Tank, i: int) -> void:
+	FX.float_text(t.position + Vector2(0, SHOUTS[i][3]), SHOUTS[i][0], Color(SHOUTS[i][1]), SHOUTS[i][2])
+
+
 func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2D) -> void:
 	var dmg: float = spec.damage
 	var zone := ""
@@ -1002,7 +1027,7 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		zone = t.hit_zone(pos)
 		if zone == "turret":
 			dmg *= 1.3
-			FX.float_text(t.position + Vector2(0, -165), "CRITICAL!", Color("ff7a3c"), 36)
+			_shout(t, 0)
 		elif zone == "track" or zone == "barrel":
 			dmg *= 0.85
 	else:
@@ -1012,19 +1037,22 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		return
 	t.killer = spec.get("id", "ranger")
 	var fx: String = spec.get("fx", "fire")
-	if direct and spec.get("power", "") == "crit" and randf() < 0.8:      # TIGER: 5 mein se 4 nishane jaan lewa
+	if direct and spec.get("power", "") == "crit" and randf() < crit_odds:      # TIGER: 5 mein se 4 nishane jaan lewa
 		dmg *= 1.5
-		FX.float_text(t.position + Vector2(0, -230), "TIGER STRIKE!", Color("ff5a2e"), 40)
+		_shout(t, 1)
 		camera.punch(0.18)
 	if t.cracked:                         # Ranger ne armour tora tha: yeh waar zyada lagta hai
 		t.cracked = false
 		dmg *= 1.4
-		FX.float_text(t.position + Vector2(0, -230), "WEAK SPOT HIT!", Color("ffd34d"), 32)
+		_shout(t, 2)
 	var real := t.take_damage(dmg, pos, zone, fx == "plasma")
 	FX.float_text(t.position + Vector2(0, -115), "-%d" % maxi(roundi(real), 1))
 	if _side(t) == -1 and _side(by) == 1:
 		if by == player:
 			_shot_dealt += real
+			Game.did("damage", roundi(real))
+			if zone == "turret":
+				Game.did("crit")
 		_reward(roundi(real * 0.6))
 	if not t.alive:
 		return
@@ -1032,22 +1060,22 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		match fx:
 			"ice":
 				t.set_frozen(true)
-				FX.float_text(t.position + Vector2(0, -200), "FROZEN!", Color("9fe0ff"), 32)
+				_shout(t, 3)
 			"emp":
 				t.jammed = true
 				t.error = minf(t.error + 7.0, 18.0)
-				FX.float_text(t.position + Vector2(0, -200), "SYSTEMS JAMMED!", Color("6ff0ff"), 32)
+				_shout(t, 4)
 			"napalm":
 				t.burn_turns = 3
 				t.burn_damage = spec.damage * 0.28
-				FX.float_text(t.position + Vector2(0, -200), "BURNING!", Color("ff9a4a"), 32)
+				_shout(t, 5)
 		match String(spec.get("power", "")):
 			"crack":
 				t.cracked = true
-				FX.float_text(t.position + Vector2(0, -200), "ARMOUR BROKEN!", Color("ffd34d"), 32)
+				_shout(t, 6)
 			"cripple":
 				t.slowed = 2
-				FX.float_text(t.position + Vector2(0, -200), "TRACKS CRIPPLED!", Color("ffb27a"), 32)
+				_shout(t, 7)
 
 
 ## Qareeb phatne wale rocket se tank hilte hain, nuqsaan na bhi ho
@@ -1435,7 +1463,7 @@ func _player_down() -> void:
 			if seen:
 				ad_used = true
 				break
-			hud.hint("No ad available right now, try again", 2.0)
+			hud.hint(Ads.why_not(), 2.0)
 		elif choice == "gems":
 			if Game.pay(0, 5):
 				Game.save_game()
@@ -1470,6 +1498,11 @@ func _win() -> void:
 	var bonus := Game.mission_pay(level, stars, stages.size())
 	var gems := 1 if level % 5 == 0 and level >= Game.level else 0      # diamonds bohat rare: har 5th mission par ek
 	Game.wins += 1
+	Game.did("win")
+	Game.did("play")
+	if stars == 3:
+		Game.did("stars")
+	Game.gain_xp(40 + stars * 10)
 	Game.level = level + 1 if Game.unlocked else maxi(Game.level, level + 1)
 	Game.seen = true
 	Game.earn(_earned + bonus, gems)
@@ -1483,6 +1516,8 @@ func _lose() -> void:
 	state = State.OVER
 	await wait(0.4)
 	Game.seen = true
+	Game.did("play")
+	Game.gain_xp(10)
 	Game.earn(_earned + 1000, 0)
 	Sfx.ui("lose", -2.0)
 	hud.banner("DEFEATED", Color("ff8a70"))
@@ -2167,7 +2202,7 @@ func _open_help() -> void:
 				paid = await Ads.rewarded()
 				Ads.in_battle = true
 		if not paid:
-			hud.help_note("No ad available right now, try again" if pick.ends_with("ad") else "Not enough %s" % ("diamonds" if pick.ends_with("gems") else "coins"))
+			hud.help_note(Ads.why_not() if pick.ends_with("ad") else "Not enough %s" % ("diamonds" if pick.ends_with("gems") else "coins"))
 			Sfx.ui("ui_error", -4.0)
 			continue
 		hud.close_help()
@@ -2498,8 +2533,13 @@ func _notification(what: int) -> void:
 		hud.release_all()
 		_drag = false
 		_touches.clear()
-		if Game.mobile and state != State.OVER and state != State.DOWN and not hud.helping and not hud.paused:
-			hud.toggle_pause()
+		_app_left()
+
+
+## App se bahar gaye: jang ruk jati hai
+func _app_left() -> void:
+	if Game.mobile and state != State.OVER and state != State.DOWN and not hud.helping and not hud.paused:
+		hud.toggle_pause()
 
 
 func _we_are_hit(real: float) -> void:

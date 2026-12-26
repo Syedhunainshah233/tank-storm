@@ -65,6 +65,16 @@ func _ready() -> void:
 	if OS.has_feature("emulator_test"):
 		_ids = SAMPLE_IDS
 	live = Engine.has_singleton("PoingGodotAdMob") or OS.has_environment("MOCK_ADS")
+	_hook.call_deferred()
+
+
+## Net on ho to ads zaroor: net milte hi (game khulte waqt ya beech mein) ads shuru aur tayyar
+func _hook() -> void:
+	Net.back_online.connect(func() -> void:
+		if _started: reload()
+		else: start())
+	if Net.online:
+		start()
 
 
 func now() -> float:
@@ -152,13 +162,18 @@ func _load(kind: String) -> void:
 			RewardedInterstitialAdLoader.new().load(_ids.bonus, ask, c)
 
 
-## Net wapas aaya: jo ads nahi hain woh foran mango
+## Net wapas aaya: jo ads nahi hain woh foran mango, banner bhi
 func reload() -> void:
 	if not live or not _started:
 		return
 	for kind: String in ["open", "interstitial", "rewarded", "bonus"]:
 		_again[kind] = 0.0
 		_load(kind)
+	if _banner_on and not showing:
+		if _banner:
+			_banner.load_ad(AdRequest.new())
+		else:
+			banner(true)
 
 
 ## Ad tayyar hone ka intezar (parda dikha kar). true = tayyar
@@ -167,6 +182,8 @@ func _ready_soon(kind: String, patience: float) -> bool:
 		return false
 	if is_ready(kind):
 		return true
+	if not Net.online:                    # net band: intezar ka faida nahi
+		return false
 	_again[kind] = 0.0
 	_curtain(true)
 	var until := now() + patience
@@ -195,7 +212,7 @@ func _curtain(on: bool) -> void:
 
 func is_ready(kind: String) -> bool:
 	if not live:
-		return true
+		return Net.online
 	if not _ads.has(kind):
 		_load(kind)
 		return false
@@ -250,6 +267,11 @@ func _show(kind: String) -> bool:
 
 func interstitial() -> bool:
 	return await _ready_soon("interstitial", 8.0) and await _show("interstitial")
+
+
+## Ad kyun nahi chala: khiladi ko dikhane wali baat
+func why_not() -> String:
+	return "No ad available right now, try again soon" if Net.online else "Turn on the internet to watch ads"
 
 
 ## Khiladi ne khud button dabaya. Rewarded na mile to rewarded interstitial
