@@ -1,0 +1,21 @@
+12-26 01:35:13.786   905   972 D EGL_emulation: app_time_stats: avg=12004.36ms min=12004.36ms max=12004.36ms count=1
+12-26 01:35:15.467   152   152 I lowmemorykiller: lmkd data connection established
+12-26 01:35:15.524   152   152 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 01:35:15.524   152   152 I lowmemorykiller: Properties reinitilized
+12-26 01:35:15.524  5752  5752 I lowmemorykiller: lmkd updated properties successfully
+12-26 01:35:15.525   152   152 I lowmemorykiller: lmkd data connection dropped
+12-26 01:35:15.525   152   152 I lowmemorykiller: closing lmkd data connection
+12-26 01:35:15.790   905   972 D EGL_emulation: app_time_stats: avg=2004.50ms min=2004.50ms max=2004.50ms count=1
+12-26 01:35:18.367  1184  2035 D EGL_emulation: app_time_stats: avg=2739.25ms min=123.79ms max=10411.35ms count=4
+12-26 01:35:23.604   905   972 D EGL_emulation: app_time_stats: avg=7813.76ms min=7813.76ms max=7813.76ms count=1
+12-26 01:35:24.888   905   972 D EGL_emulation: app_time_stats: avg=1283.57ms min=1283.57ms max=1283.57ms count=1
+12-26 01:35:28.521  1184  2035 D EGL_emulation: app_time_stats: avg=10153.65ms min=10153.65ms max=10153.65ms count=1
+12-26 01:35:38.553  1184  2035 D EGL_emulation: app_time_stats: avg=10032.33ms min=10032.33ms max=10032.33ms count=1
+12-26 01:35:43.764   905   972 D EGL_emulation: app_time_stats: avg=18875.77ms min=18875.77ms max=18875.77ms count=1
+12-26 01:36:00.037   905   972 D EGL_emulation: app_time_stats: avg=16273.57ms min=16273.57ms max=16273.57ms count=1
+12-26 01:36:06.601   905   972 D EGL_emulation: app_time_stats: avg=6563.74ms min=6563.74ms max=6563.74ms count=1
+12-26 01:36:08.253  1184  2035 D EGL_emulation: app_time_stats: avg=29699.94ms min=29699.94ms max=29699.94ms count=1
+12-26 01:36:15.471  1184  2035 D EGL_emulation: app_time_stats: avg=7217.04ms min=7217.04ms max=7217.04ms count=1
+12-26 01:36:25.473  1184  2035 D EGL_emulation: app_time_stats: avg=10002.44ms min=10002.44ms max=10002.44ms count=1
+12-26 01:37:00.036   905   972 D EGL_emulation: app_time_stats: avg=53435.20ms min=53435.20ms max=53435.20ms count=1
+12-26 01:37:23.764   905   972 D EGL_emulation: app_time_stats: avg=23728.06ms min=23728.06ms max=23728.06ms count=1
