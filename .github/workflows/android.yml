@@ -1,13 +1,12 @@
-name: Build APK
+name: Probe
 
 on:
   push:
-    branches: [main]
-    paths-ignore: ["**.md"]
+    branches: [probe]
   workflow_dispatch:
 
 concurrency:
-  group: apk
+  group: probe
   cancel-in-progress: true
 
 permissions:
@@ -19,11 +18,31 @@ env:
 
 jobs:
   apk:
-    name: Android APK
+    name: ${{ matrix.v }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {v: d1, gpu: swiftshader_indirect}
+          - {v: d2, gpu: swangle_indirect}
+          - {v: d3, gpu: swiftshader_indirect}
+          - {v: d4, gpu: swangle_indirect}
+          - {v: d5, gpu: swiftshader_indirect}
+          - {v: d6, gpu: swangle_indirect}
+          - {v: d7, gpu: swiftshader_indirect}
+          - {v: d8, gpu: swangle_indirect}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Variant
+        run: |
+          cp ci/probe.sh /tmp/probe.sh
+          case ${{ matrix.v }} in
+            none) ;;
+          esac
+          cp /tmp/probe.sh ci/probe.sh; git status --short; git log -1 --format=%s
 
       - uses: actions/setup-java@v5
         with:
@@ -88,76 +107,20 @@ jobs:
           ~/godot-files/godot --headless --path . --import 2>&1 | tee import2.log
           if grep -qE "SCRIPT ERROR|Parse Error" import2.log; then echo "::error::Script errors"; exit 1; fi
 
-      - name: Build
-        env:
-          KEYSTORE_B64: ${{ secrets.TANK_KEYSTORE_BASE64 }}
-          KEY_USER: ${{ secrets.TANK_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.TANK_KEYSTORE_PASSWORD }}
+      - name: Build test APK
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEY_USER" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEY_PASS"
-            echo "Signed with the private release key" | tee signing.txt
-          else
-            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/ci/test.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER="androiddebugkey" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="android"
-            echo "Signed with the TEST key (no signing secrets in this repo)" | tee signing.txt
-          fi
-          ~/godot-files/godot --headless --path . --install-android-build-template --export-release "Android" build/TankStorm.apk 2>&1 | tee build.log
-          test -s build/TankStorm.apk
-          mkdir -p test; ~/godot-files/godot --headless --path . --export-debug "Android Emulator" test/TankStormTest.apk 2>&1 | tee build-test.log
-          mkdir -p unlocked; ~/godot-files/godot --headless --path . --export-release "Android Unlocked" unlocked/TankStorm-Unlocked.apk 2>&1 | tee build-unlocked.log
-          test -s unlocked/TankStorm-Unlocked.apk
-          if [ -n "$KEYSTORE_B64" ]; then
-            ~/godot-files/godot --headless --path . --export-release "Android Play Store" build/TankStorm.aab 2>&1 | tee -a build.log
-            test -s build/TankStorm.aab
-          fi
+          mkdir -p test; ~/godot-files/godot --headless --path . --install-android-build-template --export-debug "Android Emulator" test/T.apk > build.log 2>&1; ls -la test
 
-      - name: Check the APK
-        run: |
-          bt="$ANDROID_HOME/build-tools/36.1.0"
-          {
-            cat signing.txt
-            ls -la build
-            "$bt/apksigner" verify --print-certs build/TankStorm.apk | head -8
-            for f in build/TankStorm.apk unlocked/TankStorm-Unlocked.apk; do "$bt/aapt2" dump badging "$f"; done | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|native-code|launchable"
-            "$bt/aapt2" dump xmltree --file AndroidManifest.xml build/TankStorm.apk | grep -A2 -E "ads.APPLICATION_ID|plugin.v2" | head -30
-            sha256sum build/TankStorm.apk
-          } 2>&1 | tee apk-info.txt
-
-      - name: Try the game in an Android emulator
-        id: emulator
+      - name: Emulator
         continue-on-error: true
         timeout-minutes: 20
-        run: bash ci/emulator.sh
+        env: {GPU: "${{ matrix.gpu }}", TIGER: "${{ matrix.tiger }}"}
+        run: bash ci/probe.sh
 
-      - name: Put the APK in the "latest" release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          v=$(grep -oE 'config/version="[^"]+"' project.godot | cut -d'"' -f2)
-          printf 'Tank Storm %s, build %s\n\nDownload **TankStorm.apk** on your Android phone and open it to install.\n' "$v" "$GITHUB_RUN_NUMBER" > notes.md
-          gh release delete test-unlocked --yes --cleanup-tag 2>/dev/null || true
-          sleep 3
-          printf 'For testing only: all tanks, parts, missions, coins and diamonds are open. Installs next to the normal game as "Tank Storm TEST".\n' > notes-test.md
-          gh release create test-unlocked unlocked/TankStorm-Unlocked.apk --prerelease --target "$GITHUB_SHA" --title "Tank Storm TEST, everything unlocked (build $GITHUB_RUN_NUMBER)" --notes-file notes-test.md
-          if grep -q "TEST key" signing.txt; then
-            # not signed with the private key: kept apart from the public download
-            gh release delete ci-build --yes --cleanup-tag 2>/dev/null || true
-            gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-            sleep 3
-            gh release create ci-build build/TankStorm.apk --prerelease --target "$GITHUB_SHA" --title "Build $GITHUB_RUN_NUMBER, test signature" --notes "Unsigned-for-release build. Please use the download on the website."
-            exit 0
-          fi
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          sleep 3
-          gh release create latest --latest build/TankStorm.* --target "$GITHUB_SHA" --title "Tank Storm $v (build $GITHUB_RUN_NUMBER)" --notes-file notes.md
-
-      - name: Save the log in the build-log branch
+      - name: Save
         if: always()
-        env:
-          TOKEN: ${{ github.token }}
+        env: {TOKEN: "${{ github.token }}"}
         run: |
-          d=$(mktemp -d); cp -r ./*.log apk-info.txt shots "$d/" 2>/dev/null || true
-          printf 'run %s\nsha %s\nstatus %s\nemulator %s\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "${{ job.status }}" "${{ steps.emulator.outcome }}" > "$d/status.txt"
-          cd "$d"; git init -q -b build-log; git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Log of build $GITHUB_RUN_NUMBER"
-          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" build-log
+          d=$(mktemp -d); cp -r shots result.txt game.log emu.log cfg.log "$d/" 2>/dev/null || true; tail -30 build.log > "$d/build.txt"
+          cd "$d"; git init -q -b x; git add -A; git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "probe ${{ matrix.v }}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" x:probe-${{ matrix.v }}
