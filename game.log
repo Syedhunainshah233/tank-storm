@@ -1,0 +1,24 @@
+12-26 01:35:07.138   908   983 D EGL_emulation: app_time_stats: avg=3799.26ms min=3799.26ms max=3799.26ms count=1
+12-26 01:35:07.782  1183  1973 D EGL_emulation: app_time_stats: avg=2161.87ms min=122.23ms max=6040.50ms count=3
+12-26 01:35:08.850  1183  1973 D EGL_emulation: app_time_stats: avg=355.94ms min=139.55ms max=693.37ms count=3
+12-26 01:35:13.766   908   983 D EGL_emulation: app_time_stats: avg=6627.62ms min=6627.62ms max=6627.62ms count=1
+12-26 01:35:15.951  5433  5560 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-26 01:35:20.127  1183  1973 D EGL_emulation: app_time_stats: avg=11276.69ms min=11276.69ms max=11276.69ms count=1
+12-26 01:35:22.520   155   155 I lowmemorykiller: lmkd data connection established
+12-26 01:35:22.549   155   155 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 01:35:22.549   155   155 I lowmemorykiller: Properties reinitilized
+12-26 01:35:22.549  5981  5981 I lowmemorykiller: lmkd updated properties successfully
+12-26 01:35:22.549   155   155 I lowmemorykiller: lmkd data connection dropped
+12-26 01:35:22.549   155   155 I lowmemorykiller: closing lmkd data connection
+12-26 01:35:25.342  1183  1973 D EGL_emulation: app_time_stats: avg=5215.10ms min=5215.10ms max=5215.10ms count=1
+12-26 01:35:28.840   908   983 D EGL_emulation: app_time_stats: avg=15073.99ms min=15073.99ms max=15073.99ms count=1
+12-26 01:35:30.154   908   983 D EGL_emulation: app_time_stats: avg=1313.64ms min=1313.64ms max=1313.64ms count=1
+12-26 01:35:33.903  1183  1973 D EGL_emulation: app_time_stats: avg=8561.33ms min=8561.33ms max=8561.33ms count=1
+12-26 01:35:43.764   908   983 D EGL_emulation: app_time_stats: avg=13610.07ms min=13610.07ms max=13610.07ms count=1
+12-26 01:35:43.962  1183  1973 D EGL_emulation: app_time_stats: avg=10058.46ms min=10058.46ms max=10058.46ms count=1
+12-26 01:36:00.040   908   983 D EGL_emulation: app_time_stats: avg=16275.64ms min=16275.64ms max=16275.64ms count=1
+12-26 01:36:11.501   908   983 D EGL_emulation: app_time_stats: avg=11461.48ms min=11461.48ms max=11461.48ms count=1
+12-26 01:36:13.220  1183  1973 D EGL_emulation: app_time_stats: avg=29258.25ms min=29258.25ms max=29258.25ms count=1
+12-26 01:36:23.238  1183  1973 D EGL_emulation: app_time_stats: avg=10017.90ms min=10017.90ms max=10017.90ms count=1
+12-26 01:37:00.037   908   983 D EGL_emulation: app_time_stats: avg=48535.89ms min=48535.89ms max=48535.89ms count=1
+12-26 01:37:23.764   908   983 D EGL_emulation: app_time_stats: avg=23726.76ms min=23726.76ms max=23726.76ms count=1
