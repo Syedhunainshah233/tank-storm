@@ -198,6 +198,9 @@ func _found() -> void:
 		_big.text = ""
 	if is_instance_valid(_text):
 		_text.text = "OPPONENT FOUND!"
+	if is_instance_valid(_box):               # ab wapsi nahi
+		for b in _box.find_children("*", "Button", true, false):
+			b.visible = false
 	Ads.banner(false)
 	await menu.get_tree().create_timer(0.7, true, false, true).timeout
 	Loader.go("duel")
