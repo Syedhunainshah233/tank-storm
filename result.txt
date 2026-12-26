@@ -1,0 +1,6 @@
+FIRST: OTHER SCREEN
+launch 1: OTHER SCREEN
+launch 2: game running
+mission 1: game running
+shot 1: OTHER SCREEN
+shot 2: EMULATOR DEAD
