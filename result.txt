@@ -1,0 +1,97 @@
+--- internet disable
+15 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+30 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+45 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+60 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+75 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+90 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+105 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+120 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+135 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+150 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+165 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+180 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+195 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+210 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+225 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+240 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+255 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+270 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+285 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+300 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+315 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+330 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+345 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+360 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+375 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+390 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+405 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+420 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+435 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+450 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+465 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+480 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+495 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+510 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+525 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+540 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+555 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+570 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+585 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+600 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+615 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+630 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+645 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+660 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+675 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+690 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+705 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+720 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+735 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+750 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+765 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+780 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+795 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+810 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+825 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+840 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+855 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+870 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+885 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+900 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+915 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+930 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+945 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+960 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+975 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+990 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+1005 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+1020 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+1035 s: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+HTEST battle 0  fps 4.0 mem 120
+HTEST helicopter hp 57  fps 5.0 mem 125
+HTEST attack pod  fps 4.0 mem 128
+HTEST end 1 alive false downed false  fps 4.0 mem 128
+HTEST after end 1 state 1 foes 1 blasting 0  fps 4.0 mem 128
+HTEST battle 1  fps 3.0 mem 128
+HTEST helicopter hp 53  fps 5.0 mem 128
+HTEST attack gun  fps 4.0 mem 129
+HTEST end 2 alive false downed false  fps 5.0 mem 129
+HTEST after end 2 state 1 foes 1 blasting 0  fps 4.0 mem 129
+HTEST battle 2  fps 3.0 mem 129
+HTEST helicopter hp 84  fps 4.0 mem 129
+HTEST attack gun  fps 4.0 mem 129
+HTEST end 3 alive false downed false  fps 3.0 mem 129
+HTEST after end 3 state 3 foes 2 blasting 0  fps 4.0 mem 129
+HTEST battle 3  fps 4.0 mem 129
+HTEST helicopter hp 66  fps 3.0 mem 129
+HTEST attack pod  fps 4.0 mem 129
+HTEST end 4 alive false downed false  fps 5.0 mem 129
+HTEST after end 4 state 1 foes 1 blasting 0  fps 3.0 mem 129
+HTEST battle 4  fps 4.0 mem 129
+HTEST helicopter hp 75  fps 4.0 mem 129
+HTEST attack gun  fps 4.0 mem 129
+HTEST end 5 alive false downed false  fps 5.0 mem 129
+HTEST after end 5 state 1 foes 1 blasting 0  fps 4.0 mem 129
+HTEST ALL DONE  fps 4.0 mem 129
+end: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
