@@ -51,3 +51,8 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - Your turn: the hatch opens and your commander comes up; after the shot he goes in and the hatch closes. Same for every enemy and friend tank on its own turn.
 - TIGER: 80% of its direct hits are critical (+50%), 60% of direct hits on it bounce off. From level 5 it comes with the 2:30 enemy backup (70% chance, once per mission); every 10th mission it is the first enemy tank.
 - Its entrance is an 8.6 s scene (main.gd `_tiger_scene`); a tap skips it.
+
+## Enemy backup transport (1.2.1)
+- Backup with soldiers only: they arrive sitting in an open military car (4 per car), jump out, and the car stays where it stopped.
+- Backup with a tank: a few soldiers ride on that tank and jump off when it stops (also on the TIGER). No car comes.
+- A parked car stops your rockets, blows up when hit (hurts everyone near it) and is crushed when your tank drives over it.

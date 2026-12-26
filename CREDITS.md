@@ -39,3 +39,4 @@ The sounds are mixes of the free recordings below. Names marked CC BY must stay 
 - Saira Condensed font (SIL Open Font License, assets/font/OFL_LICENSE.txt)
 
 - Tiger tank, its entrance scene, sounds and the commanders in the hatches: made for this game (sounds mixed from the recordings listed above plus synthesised layers).
+- The military car: drawn for this game.

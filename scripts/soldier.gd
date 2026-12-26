@@ -31,7 +31,7 @@ var mark := Color.TRANSPARENT        # sar par chhota nishan: hara = aap ka, nar
 var prone := false                   # sniper: zameen par lait kar nishana leta hai
 var tilt := 0.0                      # pairon ke neeche ki dhalan
 var laser := Vector2.INF             # sniper ka laal laser kahan tak (duniya mein)
-var ride: Tank = null                # is tank par baitha hai
+var ride: Node2D = null              # is tank ya car par baitha hai
 var seat := 0
 var _sit := 0.0                      # 1 = baitha hua
 var _hop := 0.0                      # chhalang: 0 -> 1
@@ -74,7 +74,7 @@ func setup(uniform: String, weapon: String) -> void:
 
 # ------------------------------------------------------------- TANK PAR SAWARI
 ## Tank ki taraf daurta hai, chhalang laga kar upar baith jata hai. now = pehle se baitha hua
-func board(t: Tank, i: int, now := false) -> void:
+func board(t: Node2D, i: int, now := false) -> void:
 	ride = t
 	seat = i
 	_hop = 1.0 if now else 0.0
@@ -101,7 +101,7 @@ func _ride(delta: float) -> void:
 	if not is_instance_valid(ride) or not ride.alive:
 		leave()
 		return
-	var to := ride.seat(seat)
+	var to: Vector2 = ride.seat(seat)
 	prone = false
 	if _hop <= 0.0 and absf(position.x - to.x) > 16.0:          # tank tak daur
 		_run = move_toward(_run, 1.0, delta * 5.0)

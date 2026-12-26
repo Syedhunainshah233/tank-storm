@@ -47,6 +47,8 @@ var stages: Array = []
 var stage := 0
 var foes: Array[Node2D] = []         # is marhale ke zinda ya mare hue dushman (Tank ya EnemyBase)
 var old_foes: Array[Node2D] = []
+var cars: Array[Jeep] = []             # dushman ki khari hui military cars
+var old_cars: Array[Jeep] = []
 var allies: Array[Node2D] = []       # aap ke saathi: soldiers ka dasta aur dost tank
 var team: Squad = null               # aap ke soldiers
 var friend: Tank = null              # dost tank
@@ -225,6 +227,8 @@ func _enemy_room(e: Tank) -> void:
 func _spawn_stage() -> void:
 	old_foes = foes
 	foes = []
+	old_cars.append_array(cars)
+	cars = []
 	var shift := AREA * stage
 	match String(stages[stage]):
 		"tank":
@@ -786,6 +790,10 @@ func launch(spec: Dictionary, pos: Vector2, vel: Vector2, shooter: Node2D) -> Pr
 	for d in props.get_children():
 		if d is Prop and d.solid:
 			t.append(d)
+	if side == 1:                           # khari military car bhi gola rokti hai
+		for j in cars:
+			if is_instance_valid(j) and j.alive and j.parked:
+				t.append(j)
 	p.targets = t
 	_flying += 1
 	p.landed.connect(func(at: Vector2, who: Node2D) -> void:
@@ -908,6 +916,9 @@ func blast(pos: Vector2, spec: Dictionary, direct: Node2D, by: Node2D) -> void:
 	for p in props.get_children():
 		if p is Prop:
 			p.blast(pos, spec.radius)
+	for j in cars + old_cars:
+		if is_instance_valid(j):
+			j.blast(pos, spec.radius, spec.damage)
 	# tanks
 	for t in _tanks():
 		if t.alive and (t == by or side == 0 or _side(t) != side):       # saathi ko apna gola nahi lagta
@@ -1031,7 +1042,20 @@ func _reward(c: int) -> void:
 	Sfx.ui("coin", -6.0, randf_range(0.95, 1.08))
 
 
-## Tank ke raaste mein aane wale darakht gir jate hain
+## Military car phat gayi
+func _car_boom(j: Jeep) -> void:
+	_blasting += 1
+	await wait(0.12)
+	if is_instance_valid(j) and not j.is_queued_for_deletion():
+		var at := j.global_position + Vector2(0, -16)
+		j.burn()
+		_reward(12)
+		FX.float_text(at + Vector2(0, -60), "CAR DESTROYED!", Color("ffd34d"), 30)
+		blast(at, DRUM, null, null)
+	_blasting -= 1
+
+
+## Tank ke raaste mein aane wale darakht gir jate hain, car kuchal jati hai
 func _push_trees() -> void:
 	for t in _tanks():
 		if absf(t.speed) < 25.0 or not t.alive:
@@ -1041,6 +1065,12 @@ func _push_trees() -> void:
 		for p in props.get_children():
 			if p is Prop and absf(p.position.x - nose) < reach:
 				p.push(signf(t.speed))
+		if t == player or t in allies:
+			for j in cars + old_cars:
+				if is_instance_valid(j) and j.parked and absf(j.position.x - nose) < 34.0 + reach:
+					if j._flat < 1.0:
+						t.rock(j.position, 0.5)
+					j.crush(signf(t.speed))
 
 
 ## Jet aa kar 5 missiles girata hai
@@ -1323,6 +1353,10 @@ func _stage_clear() -> void:
 		if is_instance_valid(f):
 			f.queue_free()
 	old_foes = []
+	for j in old_cars:
+		if is_instance_valid(j):
+			j.queue_free()
+	old_cars = []
 	# samne kya hai?
 	var is_base: bool = stages[stage] == "base"
 	siren_on = is_base
@@ -1473,17 +1507,15 @@ func _backup_plan() -> Dictionary:
 	var at_base: bool = foes[0] is EnemyBase and foes[0] is not Squad and foes[0].alive
 	var t := mini(clampi(1 + level / 6, 1, 4), (2 if at_base else MAX_TANKS) - tanks)
 	var m := mini(clampi(2 + level / 3, 2, MAX_MEN), MAX_MEN - men)
-	if t > 0 and m > 0:
-		if level <= 2 or randf() < (0.75 if at_base else 0.5):
-			t = 0
-		else:
-			m = 0
+	if t > 0 and m > 0 and (level <= 2 or randf() < (0.75 if at_base else 0.5)):
+		t = 0                              # sirf soldiers: military car mein
 	# TIGER zyada tar madad ke sath aata hai: level 5 se, ek mission mein ek hi
 	var room := (2 if at_base else MAX_TANKS) - tanks
 	var tiger := level >= 5 and not _met_tiger and room > 0 and randf() < TIGER_ODDS
 	if tiger:
 		t = clampi(t, 1, mini(2, room))
-		m = 0
+	if t > 0:                             # tank ke sath thore soldiers, usi par baithe hue
+		m = mini(m, clampi(1 + level / 7, 1, 3))
 	return {"tanks": maxi(t, 0), "men": maxi(m, 0), "behind_base": at_base, "tiger": tiger}
 
 
@@ -1690,10 +1722,15 @@ func _reinforce() -> void:
 	hud.banner("ENEMY REINFORCEMENTS!", Color("ff9b52"))
 	if not plan.tiger:
 		Voice.say("backup", true)
-	hud.note("+%d ENEMY TANK%s" % [plan.tanks, "" if plan.tanks == 1 else "S"] if plan.tanks > 0 else "+%d SOLDIERS" % plan.men)
+	var note: Array[String] = []
+	if plan.tanks > 0:
+		note.append("+%d ENEMY TANK%s" % [plan.tanks, "" if plan.tanks == 1 else "S"])
+	if plan.men > 0:
+		note.append("+%d SOLDIER%s" % [plan.men, "" if plan.men == 1 else "S"])
+	hud.note("   ".join(note))
 	var lead: Node2D = null
 	var prone: Soldier = null
-	var rides: Array[Tank] = []
+	var rides: Array[Jeep] = []
 	var taken: Array[float] = []
 	for f in foes:                                 # toote hue tank ki jagah bhi khaali nahi
 		if f is Tank:
@@ -1703,16 +1740,46 @@ func _reinforce() -> void:
 		elif f is Squad:
 			for s in f.men:
 				taken.append(s.post)
+	for j in cars:
+		if is_instance_valid(j):
+			taken.append_array([j.position.x - 40.0, j.position.x + 40.0])
+	# soldiers kahan khare honge: aap ke tank se kam se kam 15 meter door, taake aap ke upar na aa jayein
+	var room := Vector2(maxf(zone.x + 50.0, _our_front() + 150.0), 0.0)
+	room.y = maxf(zone.y - 60.0, room.x + 850.0)
+	if plan.behind_base:
+		room.y = maxf(zone.x + 430.0, room.x + 520.0)      # base ke aage wali zameen
+	var want := room.x + (120.0 if plan.behind_base else 260.0)
+	var guns := Squad.guns_for(plan.men)
+	var squad: Squad = _foe_squad() if plan.men > 0 else null
+	if squad:
+		for s in squad.men:
+			if s.has_meta("new"):
+				s.remove_meta("new")
 	if plan.tanks > 0:
 		# naye tank purane tankon ke peeche qataar mein lagte hain: koi kisi ke upar se nahi guzarta
 		var last := maxf(_our_front() + GAP + NOSE + 160.0, zone.x + 420.0)
 		for f in foes:
 			if f is not Squad and f.alive:
 				last = maxf(last, _edges(f).y + NOSE + 60.0)
+		for j in cars:                         # khari car ke upar tank na ruke
+			if is_instance_valid(j) and absf(j.position.x - last) < 150.0 and j.position.x + 160.0 < Terrain.width + Terrain.PAD - 760.0:
+				last = j.position.x + 160.0
+		if plan.men > 0:
+			for i in int(plan.tanks):
+				taken.append_array([last + i * 235.0 - 56.0, last + i * 235.0, last + i * 235.0 + 56.0])
 		var edge := minf(maxf(zone.y, last) + 520.0, Terrain.width + Terrain.PAD - 260.0 - 230.0 * plan.tanks)
 		for i in int(plan.tanks):
 			var post := last + i * 235.0
 			var t := _spawn_tank(maxf(edge, post + 300.0) + i * 230.0, true, plan.tiger and i == 0)
+			for k in guns.size():                  # is tank par baithe hue soldiers
+				if k % int(plan.tanks) == i:
+					var sniper := guns[k] == "g_sniper"
+					var spot := _high_post(room, taken) if sniper else _post_near(want + k * 62.0, room, taken, 54.0)
+					taken.append(spot)
+					var man := squad.add_man(t.position.x, spot, guns[k])
+					man.pace = 285.0
+					man.board(t, k / int(plan.tanks), true)
+					prone = man if sniper else prone
 			if plan.tiger and i == 0:              # sab ruk jata hai, andhera, aur phir TIGER
 				war.pause()
 				siren_on = false
@@ -1728,31 +1795,33 @@ func _reinforce() -> void:
 			camps[1].y = maxf(camps[1].y, post + 160.0)
 		Sfx.ui("advance", -3.0)
 	else:
-		var squad := _foe_squad()
-		var guns := Squad.guns_for(plan.men)
-		# aap ke tank se kam se kam 15 meter door, taake aap ke upar na aa jayein
-		var room := Vector2(maxf(zone.x + 50.0, _our_front() + 150.0), 0.0)
-		room.y = maxf(zone.y - 60.0, room.x + 900.0)
-		if plan.behind_base:
-			room.y = maxf(zone.x + 430.0, room.x + 520.0)      # base ke aage wali zameen
-		var want := room.x + (120.0 if plan.behind_base else 260.0)
 		for i in guns.size():
 			var sniper := guns[i] == "g_sniper"
 			var post := _high_post(room, taken) if sniper else _post_near(want + i * 62.0, room, taken, 54.0)
 			taken.append(post)
 			var man := squad.add_man(post + 620.0 + i * 46.0, post, guns[i])
+			man.set_meta("new", true)
 			prone = man if sniper else prone
-		# soldiers paidal nahi aate: tank par baith kar aate hain
+		# soldiers paidal nahi aate: military car mein baith kar aate hain
 		var stop := minf(zone.y, want + 620.0)
 		for f in foes:
 			if f is not Squad and f.alive:
 				stop = maxf(stop, _edges(f).y + NOSE + 70.0)
-		var most := Terrain.width + Terrain.PAD - 260.0 - 240.0 * ceili(guns.size() / 5.0)
+		var most := Terrain.width + Terrain.PAD - 260.0 - 160.0 * ceili(guns.size() / 4.0)
 		stop = minf(stop, most - 200.0)
 		rides = _carriers(squad, clampf(maxf(zone.y, stop) + 560.0, stop + 200.0, most), stop)
 		lead = rides[0]
 		for s in squad.men:
 			s.pace = 285.0
+	var drop := func(t: Node2D) -> Soldier:       # gaari ruk gayi: us ke sab soldiers utar jate hain
+		var who: Soldier = null
+		for f in foes:
+			if f is Squad:
+				for s in f.men:
+					if s.ride == t:
+						s.leave()
+						who = s
+		return who
 	hud.set_foes(foes, false)
 	# un ke sath sath camera
 	var t0 := 0.0
@@ -1765,12 +1834,7 @@ func _reinforce() -> void:
 				elif not t.has_meta("empty"):          # ruk gaya: sab kood jate hain
 					t.set_meta("empty", true)
 					Voice.say("drop_enemy")
-					for f in foes:
-						if f is Squad:
-							for s in f.men:
-								if s.ride == t:
-									s.leave()
-									lead = s
+					lead = drop.call(t)
 					done = false
 				continue
 			t.cruise(t.position.x - t.get_meta("post"), 2.9)
@@ -1787,14 +1851,23 @@ func _reinforce() -> void:
 				done = false
 			elif f is Tank and f.alive and f.autopilot > 1.0 and absf(f.speed) > 6.0:      # ruk raha hai
 				done = false
+			elif f is Tank and f.alive and squad and not f.has_meta("empty"):
+				f.set_meta("empty", true)
+				var off: Soldier = drop.call(f)
+				if off:
+					Voice.say("drop_enemy")
+					lead = off
+					done = false
 			elif f is Squad and f.alive and not f.arrived():
 				done = false
 		if done:
 			break
 		if not is_instance_valid(lead):
 			lead = foes[-1]
-		if lead is Tank:
-			camera.look_at_point(lead.position + Vector2(150.0, -100.0), 1.0 if not rides.is_empty() else 0.85, 3.2)
+		if lead is Jeep:
+			camera.look_at_point(lead.position + Vector2(24.0, -56.0), 2.2, 4.2)
+		elif lead is Tank:
+			camera.look_at_point(lead.position + Vector2(110.0, -96.0), 1.15 if squad else 0.85, 3.2)
 		else:
 			camera.look_at_point(lead.position + Vector2(110.0, -70.0), 1.5, 3.2)
 		t0 += get_process_delta_time()
@@ -1804,13 +1877,10 @@ func _reinforce() -> void:
 			for s in f.men:
 				s.leave()
 				s.pace = Squad.RUN
-	for t in rides:                                # khaali tank wapas chale jate hain
-		t.facing = 1
-		t.autopilot = 2.9
-		t.drive = 1.0
-		var bye := t.create_tween()
-		bye.tween_interval(3.2)
-		bye.tween_callback(t.queue_free)
+	for t in rides:                                # car wahin khari rehti hai
+		if t.has_meta("post"):
+			t.remove_meta("post")
+		t.park()
 	for f in foes:
 		if f is Tank and f.alive and f.autopilot > 1.0:
 			f.drive = 0.0
@@ -1907,6 +1977,14 @@ func _tiger_scene(t: Tank) -> void:
 	lamps.add_child(beam)
 	var from := t.position.x
 	t.modulate = Color(0.1, 0.1, 0.12)            # sirf saya
+	var riders: Array[Soldier] = []
+	for f in foes:
+		if f is Squad:
+			for s in f.men:
+				if s.ride == t:
+					riders.append(s)
+					s.set_meta("lit", s.modulate)
+					s.modulate = t.modulate
 	t.autopilot = 1.25
 	t.elevation = 4.0
 	camera.jump(Vector2(from - 150.0, terrain.height_at(from - 150.0) - 90.0), 1.35)
@@ -1943,6 +2021,9 @@ func _tiger_scene(t: Tank) -> void:
 		t.crew.show_up(true)
 		camera.jump(t.position + Vector2(-70, -66), 1.7)
 	t.modulate = Color.WHITE
+	for s in riders:
+		if is_instance_valid(s):
+			s.modulate = s.get_meta("lit")
 	if not _scene_skip:
 		bolt = create_tween()
 		for c: Color in [Color(1.1, 1.15, 1.35), dark, Color(0.95, 1.0, 1.2)]:
@@ -2231,29 +2312,31 @@ func _mount_up() -> void:
 	await wait(0.35)
 
 
-## Dushman ke soldiers ko lane wale tank: soldiers upar baithe hain
-func _carriers(squad: Squad, edge: float, stop: float) -> Array[Tank]:
-	var out: Array[Tank] = []
-	var n := ceili(squad.men.size() / 5.0)
-	for c in n:
-		var t: Tank = TANK.instantiate()
-		t.facing = -1
-		units.add_child(t)
-		var info := Game.enemy_for(level, 0)
-		t.dress(info.skin, info.parts)
-		t.set_stats(info)
-		t.terrain = terrain
-		t.engine_volume = 0.7
-		t.set_dust_color(terrain.map.dust)
-		t.position.x = edge + c * 240.0
-		t.position.y = terrain.height_at(t.position.x)
-		t.limits = Vector2(-INF, INF)
-		t.autopilot = 2.9
-		t.drive = -1.0
-		t.set_meta("post", stop + c * 240.0)
-		out.append(t)
-	for i in squad.men.size():
-		squad.men[i].board(out[i / 5], i % 5, true)
+## Madad mein sirf soldiers: military car mein baith kar aate hain
+func _carriers(squad: Squad, edge: float, stop: float) -> Array[Jeep]:
+	var out: Array[Jeep] = []
+	for c in ceili(squad_riders(squad).size() / 4.0):
+		var j := Jeep.new()
+		units.add_child(j)
+		j.setup(terrain, edge + c * 150.0)
+		j.exploded.connect(_car_boom)
+		j.autopilot = 2.6
+		j.drive = -1.0
+		j.set_meta("post", stop + c * 130.0)
+		out.append(j)
+		cars.append(j)
+	var men := squad_riders(squad)
+	for i in men.size():
+		men[i].board(out[i / 4], i % 4, true)
+	return out
+
+
+## Jo abhi abhi aaye hain (pehle se khare soldiers dobara car mein nahi baithte)
+func squad_riders(squad: Squad) -> Array[Soldier]:
+	var out: Array[Soldier] = []
+	for s in squad.men:
+		if s.alive and s.has_meta("new"):
+			out.append(s)
 	return out
 
 
