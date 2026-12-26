@@ -98,8 +98,24 @@ func prewarm(pos: Vector2) -> void:
 	_flash_parts(pos, Vector2.RIGHT, 0.5, Color("ffb45a"))
 	metal_hit(pos, Vector2.UP)
 	dust(pos, 4)
+	# garam barrel aur chot ke shader bhi abhi tayyar: pehle fire ya pehli chot par atak na ho
+	var warm: Array[Sprite2D] = []
+	for i in 2:
+		var s := Sprite2D.new()
+		s.texture = TEX.glow
+		s.scale = Vector2.ONE * 0.2
+		s.position = pos
+		if i == 0:
+			s.material = ShaderMaterial.new()
+			s.material.shader = preload("res://scripts/hot.gdshader")
+		else:
+			s.material = TankDamage.new_material()
+		_layer.add_child(s)
+		warm.append(s)
 	camera = keep
 	await get_tree().create_timer(0.5).timeout
+	for s in warm:
+		s.queue_free()
 	_layer.modulate = Color.WHITE
 
 

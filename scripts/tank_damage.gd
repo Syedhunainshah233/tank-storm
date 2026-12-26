@@ -209,7 +209,7 @@ func throw(n: Sprite2D, tumble := 1.0) -> void:
 
 
 func _mat(n: Sprite2D) -> ShaderMaterial:
-	if n.material == null:
+	if n.material == null or n.material == _hot:
 		n.material = new_material()
 		spots[n] = []
 	return n.material
@@ -254,7 +254,21 @@ static func new_material() -> ShaderMaterial:
 	return m
 
 
+var _hot: ShaderMaterial = null
+
+
+## Barrel par nishan hon to wahi shader, warna halka wala; thandi hote hi hata diya jata hai
 func barrel_glow(k: float, length: float) -> void:
-	var m := _mat(tank.barrel) as ShaderMaterial
-	m.set_shader_parameter("glow", k)
-	m.set_shader_parameter("tip", length)
+	var n: Sprite2D = tank.barrel
+	if n.material == null:
+		if k <= 0.0:
+			return
+		if _hot == null:
+			_hot = ShaderMaterial.new()
+			_hot.shader = preload("res://scripts/hot.gdshader")
+		n.material = _hot
+	if k <= 0.0 and n.material == _hot:
+		n.material = null
+		return
+	n.material.set_shader_parameter("glow", k)
+	n.material.set_shader_parameter("tip", length)
