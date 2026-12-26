@@ -1,0 +1,422 @@
+== mission 1, internet off and on
+12-26 12:28:32.523  4159  4159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 12:28:32.546  4159  4159 I AndroidRuntime: Using default boot image
+12-26 12:28:32.546  4159  4159 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:28:32.848  4159  4159 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 12:28:32.955   869   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@58e4e14 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38126 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d986bd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{6da24b2 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:28:32.956   535  2313 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 12:28:33.035   535   565 I ActivityManager: Start proc 4260:com.syedtechdevelopers.tankstorm/u0a192 for next-top-activity {com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 12:28:33.358   535   552 V WindowManager: Sent Transition #8 createdAt=12-26 12:28:32.926 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38126 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b48bd96 Task{69bf335 #8 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{fc09d17 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:28:33.359  4159  4159 I AndroidRuntime: VM exiting with result code 0.
+12-26 12:28:34.616  4260  4260 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:28:34.621  4260  4260 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } with parameters []
+12-26 12:28:34.631  4260  4260 V GodotActivity: Creating new Godot fragment instance.
+12-26 12:28:34.882  4260  4260 V Godot   : Initializing Godot plugin registry
+12-26 12:28:34.920  4260  4260 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-26 12:28:34.923  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMob
+12-26 12:28:34.927  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMob
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUnityAds
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUnityAds
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdSize
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdSize
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdView
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdView
+12-26 12:28:34.936  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Initializing Godot plugin BleLinkAndroid
+12-26 12:28:34.941  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin BleLinkAndroid
+12-26 12:28:34.941  4260  4260 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:28:34.952  4260  4260 V Godot   : Godot native layer initialization completed: true
+12-26 12:28:34.952  4260  4260 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-26 12:28:35.115  4260  4260 V Godot   : Godot native layer setup completed
+12-26 12:28:35.115  4260  4260 V Godot   : OnInitRenderView: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.162  4260  4260 D Godot   : Render view should be transparent: false
+12-26 12:28:35.163  4260  4260 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-26 12:28:35.163  4260  4260 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-26 12:28:35.202  4260  4260 V Godot   : OnStart: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.208  4260  4260 V Godot   : OnResume: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.254   535  2316 D CoreBackPreview: Window{4ec187 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3bd2052, mPriority=0, mIsAnimationCallback=false}
+12-26 12:28:35.470  4260  4339 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-26 12:28:35.669   535   552 I ActivityTaskManager: Displayed com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher for user 0: +2s734ms
+12-26 12:28:36.373  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-26 12:28:36.374  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-26 12:28:36.375  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher]#0) as ready
+12-26 12:28:36.492  4260  4339 I godot   : 1: 
+12-26 12:28:36.492  4260  4339 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-26 12:28:36.492  4260  4339 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-26 12:28:36.492  4260  4339 E godot   : 
+12-26 12:28:36.492  4260  4339 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
+12-26 12:28:36.492  4260  4339 E godot   : ERROR: Method/function failed.
+12-26 12:28:36.492  4260  4339 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-26 12:28:36.520  4260  4339 I godot   : 1: 
+12-26 12:28:36.520  4260  4339 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-26 12:28:36.520  4260  4339 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-26 12:28:36.520  4260  4339 E godot   : 
+12-26 12:28:36.520  4260  4339 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
+12-26 12:28:36.520  4260  4339 E godot   : ERROR: Method/function failed.
+12-26 12:28:36.520  4260  4339 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-26 12:28:36.574  4260  4339 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-26 12:28:36.574  4260  4339 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:217)
+12-26 12:28:36.580  4260  4339 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-26 12:28:36.665  4260  4339 I godot   : 
+12-26 12:28:39.689  4260  4339 V Godot   : OnGodotSetupCompleted
+12-26 12:28:39.829  4260  4339 V Godot   : OnGodotMainLoopStarted
+12-26 12:28:39.832   535   552 I ActivityTaskManager: Fully drawn com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher: +6s916ms
+12-26 12:28:47.685  4260  4880 I GoogleMobileAds: GMA(BG) 3: Ad inspector enabled. Ad inspector can increase memory usage on test devices.
+12-26 12:28:47.763  4260  4880 I GoogleMobileAds: GMA(BG) 3: This RequestConfiguration is configured as a test device.
+12-26 12:28:50.630  4260  4260 D poing-godot-admob: loading app open ad
+12-26 12:28:50.630  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.634  4260  4260 D poing-godot-admob: loading interstitial ad
+12-26 12:28:50.634  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.635  4260  4260 D poing-godot-admob: loading rewarded ad
+12-26 12:28:50.636  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.637  4260  4260 D poing-godot-admob: loading rewarded interstitial ad
+12-26 12:28:50.637  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:29:25.968  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:25.968  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:25.969  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:25.969  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:28.389  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:28.389  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:28.389  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:28.389  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:34.471  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:34.471  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:34.471  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:34.471  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:35.987   143   143 I lowmemorykiller: lmkd data connection established
+12-26 12:29:36.021   143   143 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 12:29:36.021   143   143 I lowmemorykiller: Properties reinitilized
+12-26 12:29:36.021  6120  6120 I lowmemorykiller: lmkd updated properties successfully
+12-26 12:29:36.021   143   143 I lowmemorykiller: lmkd data connection dropped
+12-26 12:29:36.021   143   143 I lowmemorykiller: closing lmkd data connection
+12-26 12:29:40.354  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:40.354  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:40.355  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:40.355  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:46.101  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:46.102  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:46.102  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:46.102  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:51.912  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:51.912  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:51.912  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:51.912  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:57.651  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:57.651  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:57.653  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:57.653  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+== home page, ads, mission 2
+12-26 12:28:32.523  4159  4159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 12:28:32.546  4159  4159 I AndroidRuntime: Using default boot image
+12-26 12:28:32.546  4159  4159 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:28:32.848  4159  4159 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 12:28:32.955   869   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@58e4e14 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38126 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d986bd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{6da24b2 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:28:32.956   535  2313 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 12:28:33.035   535   565 I ActivityManager: Start proc 4260:com.syedtechdevelopers.tankstorm/u0a192 for next-top-activity {com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 12:28:33.358   535   552 V WindowManager: Sent Transition #8 createdAt=12-26 12:28:32.926 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38126 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b48bd96 Task{69bf335 #8 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{fc09d17 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:28:33.359  4159  4159 I AndroidRuntime: VM exiting with result code 0.
+12-26 12:28:34.616  4260  4260 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:28:34.621  4260  4260 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } with parameters []
+12-26 12:28:34.631  4260  4260 V GodotActivity: Creating new Godot fragment instance.
+12-26 12:28:34.882  4260  4260 V Godot   : Initializing Godot plugin registry
+12-26 12:28:34.920  4260  4260 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-26 12:28:34.923  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMob
+12-26 12:28:34.927  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMob
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:28:34.931  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUnityAds
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUnityAds
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:28:34.932  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:28:34.933  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdSize
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdSize
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdView
+12-26 12:28:34.934  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdView
+12-26 12:28:34.936  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:28:34.937  4260  4260 I GodotPluginRegistry: Initializing Godot plugin BleLinkAndroid
+12-26 12:28:34.941  4260  4260 I GodotPluginRegistry: Completed initialization for Godot plugin BleLinkAndroid
+12-26 12:28:34.941  4260  4260 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:28:34.952  4260  4260 V Godot   : Godot native layer initialization completed: true
+12-26 12:28:34.952  4260  4260 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-26 12:28:35.115  4260  4260 V Godot   : Godot native layer setup completed
+12-26 12:28:35.115  4260  4260 V Godot   : OnInitRenderView: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.162  4260  4260 D Godot   : Render view should be transparent: false
+12-26 12:28:35.163  4260  4260 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-26 12:28:35.163  4260  4260 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-26 12:28:35.202  4260  4260 V Godot   : OnStart: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.208  4260  4260 V Godot   : OnResume: GodotFragment{ca054e2} (0d648768-7cb6-4186-a6f2-86b042dc46f6 id=0x7f0800a7)
+12-26 12:28:35.254   535  2316 D CoreBackPreview: Window{4ec187 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3bd2052, mPriority=0, mIsAnimationCallback=false}
+12-26 12:28:35.470  4260  4339 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-26 12:28:35.669   535   552 I ActivityTaskManager: Displayed com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher for user 0: +2s734ms
+12-26 12:28:36.373  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-26 12:28:36.374  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-26 12:28:36.375  4260  4359 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher]#0) as ready
+12-26 12:28:36.492  4260  4339 I godot   : 1: 
+12-26 12:28:36.492  4260  4339 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-26 12:28:36.492  4260  4339 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-26 12:28:36.492  4260  4339 E godot   : 
+12-26 12:28:36.492  4260  4339 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
+12-26 12:28:36.492  4260  4339 E godot   : ERROR: Method/function failed.
+12-26 12:28:36.492  4260  4339 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-26 12:28:36.520  4260  4339 I godot   : 1: 
+12-26 12:28:36.520  4260  4339 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-26 12:28:36.520  4260  4339 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-26 12:28:36.520  4260  4339 E godot   : 
+12-26 12:28:36.520  4260  4339 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
+12-26 12:28:36.520  4260  4339 E godot   : ERROR: Method/function failed.
+12-26 12:28:36.520  4260  4339 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-26 12:28:36.574  4260  4339 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-26 12:28:36.574  4260  4339 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:217)
+12-26 12:28:36.580  4260  4339 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-26 12:28:36.665  4260  4339 I godot   : 
+12-26 12:28:39.689  4260  4339 V Godot   : OnGodotSetupCompleted
+12-26 12:28:39.829  4260  4339 V Godot   : OnGodotMainLoopStarted
+12-26 12:28:39.832   535   552 I ActivityTaskManager: Fully drawn com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher: +6s916ms
+12-26 12:28:47.685  4260  4880 I GoogleMobileAds: GMA(BG) 3: Ad inspector enabled. Ad inspector can increase memory usage on test devices.
+12-26 12:28:47.763  4260  4880 I GoogleMobileAds: GMA(BG) 3: This RequestConfiguration is configured as a test device.
+12-26 12:28:50.630  4260  4260 D poing-godot-admob: loading app open ad
+12-26 12:28:50.630  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.634  4260  4260 D poing-godot-admob: loading interstitial ad
+12-26 12:28:50.634  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.635  4260  4260 D poing-godot-admob: loading rewarded ad
+12-26 12:28:50.636  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:28:50.637  4260  4260 D poing-godot-admob: loading rewarded interstitial ad
+12-26 12:28:50.637  4260  4260 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:29:25.968  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:25.968  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:25.969  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:25.969  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:28.389  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:28.389  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:28.389  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:28.389  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:34.471  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:34.471  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:34.471  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:34.471  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:35.987   143   143 I lowmemorykiller: lmkd data connection established
+12-26 12:29:36.021   143   143 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 12:29:36.021   143   143 I lowmemorykiller: Properties reinitilized
+12-26 12:29:36.021  6120  6120 I lowmemorykiller: lmkd updated properties successfully
+12-26 12:29:36.021   143   143 I lowmemorykiller: lmkd data connection dropped
+12-26 12:29:36.021   143   143 I lowmemorykiller: closing lmkd data connection
+12-26 12:29:40.354  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:40.354  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:40.355  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:40.355  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:46.101  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:46.102  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:46.102  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:46.102  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:51.912  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:51.912  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:51.912  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:51.912  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:57.651  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:57.651  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:29:57.653  4260  4339 E godot   : ERROR: Connection to remote host failed!
+12-26 12:29:57.653  4260  4339 E godot   :    at: connect_to_host (core/io/stream_peer_tcp.cpp:84)
+12-26 12:30:26.250   535  2314 W ActivityTaskManager: Force removing ActivityRecord{304c429 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher t8 f}}: app died, no saved state
+12-26 12:30:26.251   869   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@bd362cb TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=null topActivity=null origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=0 lastActiveTime=38482 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@51d1aa8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:30:26.384   535  1961 I WindowManager: WIN DEATH: Window{4ec187 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 12:30:26.428   535  1961 W InputManager-JNI: Input channel object '4ec187 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher (client)' was disposed without first being removed with the input manager!
+12-26 12:30:26.887   535   552 V WindowManager: Sent Transition #10 createdAt=12-26 12:30:26.250 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=null topActivity=null origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=0 lastActiveTime=38482 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b48bd96 Task{69bf335 #8 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:30:26.986  6439  6439 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 12:30:27.006   535   556 W WindowManager: Failed to deliver inset control state change to w=Window{4ec187 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher EXITING}
+12-26 12:30:27.025  6439  6439 I AndroidRuntime: Using default boot image
+12-26 12:30:27.025  6439  6439 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:30:27.239   535  1961 W WindowManager: Exception thrown during dispatchAppVisibility Window{4ec187 u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher EXITING}
+12-26 12:30:27.573  6439  6439 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 12:30:27.699   535  1943 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 12:30:27.724   535   565 I ActivityManager: Start proc 6472:com.syedtechdevelopers.tankstorm/u0a192 for next-top-activity {com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 12:30:27.742  6439  6439 I AndroidRuntime: VM exiting with result code 0.
+12-26 12:30:29.142  6472  6472 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:30:29.143  6472  6472 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } with parameters []
+12-26 12:30:29.165  6472  6472 V GodotActivity: Creating new Godot fragment instance.
+12-26 12:30:29.406  6472  6472 V Godot   : Initializing Godot plugin registry
+12-26 12:30:29.421  6472  6472 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-26 12:30:29.441  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMob
+12-26 12:30:29.444  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMob
+12-26 12:30:29.446  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:30:29.447  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:30:29.447  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUnityAds
+12-26 12:30:29.447  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUnityAds
+12-26 12:30:29.447  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:30:29.448  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:30:29.448  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:30:29.451  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:30:29.451  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:30:29.452  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:30:29.452  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:30:29.452  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:30:29.452  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdSize
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdSize
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdView
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdView
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:30:29.453  6472  6472 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:30:29.454  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:30:29.454  6472  6472 I GodotPluginRegistry: Initializing Godot plugin BleLinkAndroid
+12-26 12:30:29.482  6472  6472 I GodotPluginRegistry: Completed initialization for Godot plugin BleLinkAndroid
+12-26 12:30:29.483  6472  6472 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:30:29.676  6472  6472 V Godot   : Godot native layer initialization completed: true
+12-26 12:30:29.676  6472  6472 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-26 12:30:29.853  6472  6472 V Godot   : Godot native layer setup completed
+12-26 12:30:29.853  6472  6472 V Godot   : OnInitRenderView: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:30:29.902  6472  6472 D Godot   : Render view should be transparent: false
+12-26 12:30:29.903  6472  6472 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-26 12:30:29.903  6472  6472 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-26 12:30:29.922  6472  6472 V Godot   : OnStart: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:30:29.925  6472  6472 V Godot   : OnResume: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:30:29.947   535  1566 D CoreBackPreview: Window{2de63a u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6dc86e1, mPriority=0, mIsAnimationCallback=false}
+12-26 12:30:30.157  6472  6530 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-26 12:30:30.308   535   552 I ActivityTaskManager: Displayed com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher for user 0: +2s618ms
+12-26 12:30:31.016  6472  6534 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-26 12:30:31.019  6472  6534 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-26 12:30:31.019  6472  6534 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher]#0) as ready
+12-26 12:30:31.210  6472  6530 I godot   : 1: 
+12-26 12:30:31.210  6472  6530 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-26 12:30:31.210  6472  6530 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-26 12:30:31.210  6472  6530 E godot   : 
+12-26 12:30:31.210  6472  6530 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
+12-26 12:30:31.210  6472  6530 E godot   : ERROR: Method/function failed.
+12-26 12:30:31.210  6472  6530 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-26 12:30:31.211  6472  6530 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-26 12:30:31.211  6472  6530 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:217)
+12-26 12:30:31.226  6472  6530 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-26 12:30:31.235  6472  6530 I godot   : 
+12-26 12:30:32.372  6472  6530 V Godot   : OnGodotSetupCompleted
+12-26 12:30:32.475  6472  6530 V Godot   : OnGodotMainLoopStarted
+12-26 12:30:32.476   535   552 I ActivityTaskManager: Fully drawn com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher: +4s788ms
+12-26 12:30:38.071  6472  6613 I GoogleMobileAds: GMA(BG) 3: Ad inspector enabled. Ad inspector can increase memory usage on test devices.
+12-26 12:30:38.101  6472  6613 I GoogleMobileAds: GMA(BG) 3: This RequestConfiguration is configured as a test device.
+12-26 12:30:38.257  6472  6472 D poing-godot-admob: loading app open ad
+12-26 12:30:38.296  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:30:38.304  6472  6472 D poing-godot-admob: loading interstitial ad
+12-26 12:30:38.306  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:30:38.310  6472  6472 D poing-godot-admob: loading rewarded ad
+12-26 12:30:38.310  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:30:38.311  6472  6472 D poing-godot-admob: loading rewarded interstitial ad
+12-26 12:30:38.311  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:30:42.652  6472  6472 V Godot   : OnPause: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:30:42.682   869   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@75c28b6 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=2 lastActiveTime=167813 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@968f9b7} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{8524524 com.google.android.libraries.ads.mobile.sdk.common.AdActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:30:42.735  6472  6610 D poing-godot-admob: Ad showed fullscreen content.
+12-26 12:30:43.509   535   552 V WindowManager: Sent Transition #13 createdAt=12-26 12:30:42.637 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=2 lastActiveTime=167813 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fc4221d Task{a8d637 #9 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{38101bc com.google.android.libraries.ads.mobile.sdk.common.AdActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:30:43.661  6472  6613 D poing-godot-admob: Ad recorded an impression.
+12-26 12:31:03.579  6472  6472 V Godot   : OnResume: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:31:03.580  6472  6611 D poing-godot-admob: Ad dismissed fullscreen content.
+12-26 12:31:03.629  6472  6530 D poing-godot-admob: DESTROYING PoingGodotAdMobAppOpenAd
+12-26 12:31:03.682  6472  6472 D poing-godot-admob: loading app open ad
+12-26 12:31:03.682  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:31:03.945  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:31:14.881  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:31:44.704   869   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@d23f752 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=2 lastActiveTime=229873 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9177a23} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{47db20 com.google.android.libraries.ads.mobile.sdk.common.AdActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:31:44.711  6472  6472 V Godot   : OnPause: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:31:44.760  6472  6613 D poing-godot-admob: Ad showed fullscreen content.
+12-26 12:31:45.097   535   552 V WindowManager: Sent Transition #15 createdAt=12-26 12:31:44.698 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=2 lastActiveTime=229873 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fc4221d Task{a8d637 #9 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{8ab74b8 com.google.android.libraries.ads.mobile.sdk.common.AdActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:31:45.325  6472  6611 D poing-godot-admob: Ad recorded an impression.
+12-26 12:31:57.614  6472  6611 D poing-godot-admob: Ad dismissed fullscreen content.
+12-26 12:31:57.661  6472  6530 D poing-godot-admob: DESTROYING PoingGodotAdMobInterstitialAd
+12-26 12:31:57.689  6472  6472 V Godot   : OnResume: GodotFragment{2ed3073} (e67d4e80-28dd-4840-a7c9-edf19b16d00b id=0x7f0800a7)
+12-26 12:31:57.754  6472  6472 D poing-godot-admob: loading interstitial ad
+12-26 12:31:57.754  6472  6472 D poing-godot-admob: Godot-PoingStudios-5.2.0
+== firing, swiftshader
+EMULATOR ITSELF STOPPED after: firing, swiftshader
+               total        used        free      shared  buff/cache   available
+Mem:           15983         996       10691          50        4690       14986
+Swap:           3071           0        3071
+== firing, swangle
+12-26 12:37:34.161  4014  4014 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 12:37:34.174  4014  4014 I AndroidRuntime: Using default boot image
+12-26 12:37:34.174  4014  4014 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:37:34.311  4014  4014 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 12:37:34.360   748   786 V WindowManagerShell: Transition requested: android.os.BinderProxy@d0847b9 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=32468 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@47717fe} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c78cb5f com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:37:34.361   538  2380 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 12:37:34.505   538   567 I ActivityManager: Start proc 4061:com.syedtechdevelopers.tankstorm/u0a192 for next-top-activity {com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}
+12-26 12:37:34.605  4014  4014 I AndroidRuntime: VM exiting with result code 0.
+12-26 12:37:34.938   538   555 V WindowManager: Sent Transition #6 createdAt=12-26 12:37:34.356 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} topActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} origActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.syedtechdevelopers.tankstorm/com.godot.game.GodotApp} numActivities=1 lastActiveTime=32468 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ad1231f Task{7ffdeaa #11 type=standard A=10192:com.syedtechdevelopers.tankstorm}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{cb9966c com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:37:36.316  4061  4061 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:37:36.316  4061  4061 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher } with parameters []
+12-26 12:37:36.345  4061  4061 V GodotActivity: Creating new Godot fragment instance.
+12-26 12:37:36.386  4061  4061 V Godot   : Initializing Godot plugin registry
+12-26 12:37:36.411  4061  4061 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-26 12:37:36.411  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMob
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMob
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobNativeOverlayAd
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUnityAds
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUnityAds
+12-26 12:37:36.412  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:37:36.413  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAppOpenAd
+12-26 12:37:36.413  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:37:36.422  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedAd
+12-26 12:37:36.422  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:37:36.422  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobUserMessagingPlatform
+12-26 12:37:36.422  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobRewardedInterstitialAd
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdSize
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdSize
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobAdView
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobAdView
+12-26 12:37:36.423  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:37:36.424  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobConsentInformation
+12-26 12:37:36.424  4061  4061 I GodotPluginRegistry: Initializing Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:37:36.424  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin PoingGodotAdMobInterstitialAd
+12-26 12:37:36.424  4061  4061 I GodotPluginRegistry: Initializing Godot plugin BleLinkAndroid
+12-26 12:37:36.426  4061  4061 I GodotPluginRegistry: Completed initialization for Godot plugin BleLinkAndroid
+12-26 12:37:36.426  4061  4061 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-26 12:37:36.607  4061  4061 V Godot   : Godot native layer initialization completed: true
+12-26 12:37:36.609  4061  4061 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-26 12:37:36.926  4061  4061 V Godot   : Godot native layer setup completed
+12-26 12:37:36.927  4061  4061 V Godot   : OnInitRenderView: GodotFragment{a8519f5} (b7de19db-356f-44ef-a4ee-9dd6bce19bf3 id=0x7f0800a7)
+12-26 12:37:36.985  4061  4061 D Godot   : Render view should be transparent: false
+12-26 12:37:36.997  4061  4061 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-26 12:37:36.997  4061  4061 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-26 12:37:37.043  4061  4061 V Godot   : OnStart: GodotFragment{a8519f5} (b7de19db-356f-44ef-a4ee-9dd6bce19bf3 id=0x7f0800a7)
+12-26 12:37:37.072  4061  4061 V Godot   : OnResume: GodotFragment{a8519f5} (b7de19db-356f-44ef-a4ee-9dd6bce19bf3 id=0x7f0800a7)
+12-26 12:37:37.111   538  1739 D CoreBackPreview: Window{85653fd u0 com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@44455c0, mPriority=0, mIsAnimationCallback=false}
+12-26 12:37:37.613  4061  4132 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-26 12:37:37.829   538   555 I ActivityTaskManager: Displayed com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher for user 0: +3s467ms
+12-26 12:37:38.209  4061  4136 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-26 12:37:38.209  4061  4136 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-26 12:37:38.213  4061  4136 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher]#0) as ready
+12-26 12:37:39.607  4061  4132 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-26 12:37:39.643  4061  4132 I godot   : 
+12-26 12:37:41.036  4061  4132 V Godot   : OnGodotSetupCompleted
+12-26 12:37:41.264  4061  4132 V Godot   : OnGodotMainLoopStarted
+12-26 12:37:41.267   538   555 I ActivityTaskManager: Fully drawn com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher: +6s933ms
+12-26 12:37:46.074  4061  4388 I GoogleMobileAds: GMA(BG) 3: Ad inspector enabled. Ad inspector can increase memory usage on test devices.
+12-26 12:37:46.197  4061  4388 I GoogleMobileAds: GMA(BG) 3: This RequestConfiguration is configured as a test device.
+12-26 12:37:48.274  4061  4061 D poing-godot-admob: loading app open ad
+12-26 12:37:48.275  4061  4061 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:37:48.278  4061  4061 D poing-godot-admob: loading interstitial ad
+12-26 12:37:48.279  4061  4061 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:37:48.281  4061  4061 D poing-godot-admob: loading rewarded ad
+12-26 12:37:48.281  4061  4061 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:37:48.284  4061  4061 D poing-godot-admob: loading rewarded interstitial ad
+12-26 12:37:48.285  4061  4061 D poing-godot-admob: Godot-PoingStudios-5.2.0
+12-26 12:37:50.324  4061  4132 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-26 12:37:50.325  4061  4132 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
