@@ -65,7 +65,6 @@ jobs:
         run: |
           t=~/.local/share/godot/export_templates/$GODOT_DIR; mkdir -p "$t" ~/.config/godot build
           cp ~/godot-files/{android_source.zip,version.txt,icudt_godot.dat} "$t/"
-          python3 ci/template.py "$t/android_source.zip"
           chmod +x ~/godot-files/godot
           cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
           [gd_resource type="EditorSettings" format=3]

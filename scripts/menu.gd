@@ -656,7 +656,7 @@ func _make_help(c: Control) -> void:
 		["zoom_in", "LOOK", "Pinch or use the zoom buttons to look around. Tap the blue button to go back to aiming."],
 		["repair", "REPAIR", "A repair kit gives 35% HP and fixes every broken part."],
 		["base", "MISSION", "Destroy the tanks, drive forward, then destroy the enemy base."],
-		["clock", "TIMER", "Clear each area in 2:30, or enemy tanks and soldiers arrive as backup."],
+		["clock", "TIMER", "Fire within 25 seconds, or you lose the turn. Clear each area in 2:30, or enemy backup arrives."],
 		["help", "CALL HELP", "Call a soldier or a friend tank with coins, diamonds or an ad. They fire after your shot."]]
 	if not Game.mobile:
 		rows[2][2] = "A / D to move, W / S angle, Q / E power, Space to fire, 1 2 3 to change rocket."

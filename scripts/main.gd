@@ -58,6 +58,8 @@ var _met_tiger := false               # is mission mein TIGER aa chuka?
 var _scene_on := false               # TIGER ki entry chal rahi hai
 var _scene_skip := false             # screen chhui: manzar jaldi khatam
 const TIGER_ODDS := 0.7
+const TURN := 25.0                    # itne second mein fire karo, warna bari dushman ki
+var turn_left := TURN
 var waves := 0                       # is ilaqe mein kitni dafa madad aa chuki
 var camps: Array[Vector2] = []
 var _hold := false                   # bari ruki hui hai: time khatam, dushman ki madad aa rahi hai
@@ -423,6 +425,7 @@ func _start_player_turn() -> void:
 	_new_wind()
 	player.fuel = player.max_fuel
 	hud.tidy_foes(foes)
+	turn_left = TURN
 	_take_aim()
 	if ammo != 0 and _ammo_count(ammo) == 0:
 		ammo = 0
@@ -473,11 +476,48 @@ func _run_clock(delta: float) -> void:
 		_reinforce_now()
 
 
+## Aap ki bari ke 25 second. Sirf nishana lagate waqt chalte hain (HELP, ad, pause aur madad ke manzar mein ruke rehte hain)
+func _run_turn(delta: float) -> void:
+	if state != State.AIM or not player.alive:
+		return
+	var was := ceili(turn_left)
+	turn_left = maxf(turn_left - minf(delta, 0.1), 0.0)
+	var now := ceili(turn_left)
+	if now != was:
+		if now == 10:
+			hud.hint("10 seconds left! Fire, or you lose this turn", 3.0)
+		if now <= 5 and now > 0:
+			Sfx.ui("ui_beep", -6.0, 1.0 if now > 1 else 1.25)
+			Game.vibrate(25)
+	hud.show_turn(turn_left, TURN)
+	if turn_left <= 0.0:
+		_time_out()
+
+
+func _time_out() -> void:
+	state = State.FLY
+	if viewing:
+		_aim_view()
+	hud.enable(false)
+	_show_ammo()
+	_drag = false
+	_touches.clear()
+	player.drive = 0.0
+	_shot_dealt = 0.0
+	hud.banner("TIME OUT!", Color("ff5a3c"))
+	hud.hint("Fire within 25 seconds, or the enemy takes the turn", 3.0)
+	Sfx.ui("ui_error", -2.0)
+	Game.vibrate(120)
+	await wait(1.4)
+	await _end_turn()
+
+
 func _process(delta: float) -> void:
 	film.emit()
 	if not _hold:
 		tick.emit()
 	_run_clock(delta)
+	_run_turn(delta)
 	# tank hamesha dushman ki taraf munh rakhte hain
 	var foe := _target()
 	if player.alive and foe and state != State.ADVANCE:
@@ -731,6 +771,11 @@ func _fire_button() -> void:
 			Voice.say("hit", false, 0.7)
 		else:
 			Voice.say("miss", false, 0.6)
+	await _end_turn()
+
+
+## Aap ki bari khatam (fire kiya ya waqt nikal gaya): saathi fire karte hain, phir dushman
+func _end_turn() -> void:
 	if player.frozen:
 		player.set_frozen(false)
 	player.slowed = maxi(player.slowed - 1, 0)
@@ -1322,7 +1367,6 @@ func _stage_clear() -> void:
 	var goal := PLAYER_START + AREA * stage
 	await _mount_up()
 	hud.advance(true)
-	Sfx.ui("advance", -2.0)
 	_allies_follow(goal)
 	player.limits = Vector2(-INF, INF)
 	player.fuel = player.max_fuel
@@ -1478,6 +1522,7 @@ func _go(where: String) -> void:
 func _reinforce_now() -> void:
 	if state == State.AIM:
 		await _reinforce()
+		turn_left = maxf(turn_left, 10.0)       # manzar ke baad sambhalne ka waqt
 		_take_aim()
 		_show_ammo()
 		return
@@ -1793,7 +1838,6 @@ func _reinforce() -> void:
 			t.power = 60.0
 			lead = t if lead == null else lead
 			camps[1].y = maxf(camps[1].y, post + 160.0)
-		Sfx.ui("advance", -3.0)
 	else:
 		for i in guns.size():
 			var sniper := guns[i] == "g_sniper"
@@ -2133,6 +2177,7 @@ func _open_help() -> void:
 			await _call_soldier()
 		else:
 			await _call_tank()
+		turn_left = maxf(turn_left, 10.0)
 		_take_aim()
 		_show_ammo()
 		return
@@ -2201,7 +2246,6 @@ func _call_tank() -> void:
 	t.position.y = terrain.height_at(t.position.x)
 	t.elevation = 14.0
 	Sfx.ui("radio", -4.0)
-	Sfx.ui("advance", -4.0)
 	hud.cinema(true)
 	hud.banner("FRIEND TANK INCOMING!", Color("9be36a"))
 	await _drive_to(t, post, func() -> void: camera.look_at_point(t.position + Vector2(150, -100), 0.9, 3.4))

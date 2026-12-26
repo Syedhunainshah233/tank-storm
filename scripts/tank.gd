@@ -46,6 +46,7 @@ var engine_volume := 0.0
 var mass := 1.0                      # is tank ka wazan (1 = aam)
 var slowed := 0                     # pahiye zakhmi: itni bari tak dheema
 var cracked := false                # armour toot gaya: agla waar zyada lagta hai
+var _note := Vector2(0.82, 0.75)      # engine aur chain ka sur (pitch)
 var _heard := 0.0                   # engine ki awaz ki raftaar (ahista badalti hai)
 var crew: Crew                      # turret ka commander
 var hot := 0.0                      # barrel ki garmi: fire par 1, phir ahista thandi
@@ -588,16 +589,18 @@ func _cool(delta: float) -> void:
 
 func _sounds(delta: float, run: float) -> void:
 	_cool(delta)
-	if autopilot > 1.0:                       # agle ilaqe ka safar: raftaar zyada, engine ki awaz aam
-		run = minf(run, 1.0)
-	_heard = lerpf(_heard, run, 1.0 - exp(-3.5 * delta))
+	# KHUD SAFAR (agla stage, dost tank ka aana, madad): raftaar badalti hai magar engine ki awaz ek hi level par rehti hai
+	var travel := autopilot > 1.0 and absf(speed) > 12.0
+	if autopilot > 1.0:
+		run = 0.0
+	_heard = 0.0 if travel else lerpf(_heard, run, 1.0 - exp(-3.5 * delta))
 	run = _heard
 	var live := alive and engine_volume > 0.0
 	var gas := clampf(run * 1.3, 0.0, 1.0)
 	var vol := linear_to_db(maxf(engine_volume, 0.001))
 	var turning := absf(elevation - _last_elev) / maxf(delta, 0.001)
 	_last_elev = elevation
-	_servo = lerpf(_servo, clampf(turning / 25.0, 0.0, 1.0), 1.0 - exp(-14.0 * delta))
+	_servo = lerpf(_servo, 0.0 if autopilot > 1.0 else clampf(turning / 25.0, 0.0, 1.0), 1.0 - exp(-14.0 * delta))
 	var sick := hurts.at("engine")
 	if live and sick >= 5.0:                 # kharab engine: misfire ke patakhe
 		_pop_wait -= delta * (0.5 + gas)
@@ -610,17 +613,28 @@ func _sounds(delta: float, run: float) -> void:
 		lerpf(-32.0, -6.0, gas) + vol if live and gas > 0.03 else -60.0,
 		lerpf(-34.0, -10.0, gas) + vol if live and gas > 0.03 else -60.0,
 		-15.0 if live and _servo > 0.12 else -60.0]
+	if travel and live:
+		want[0] = -13.0 + vol                 # khara engine jitna: ye level safar mein bilkul nahi badalta
+		want[1] = -12.0 + vol
+		want[2] = -15.0 + vol
 	for i in 4:
-		_db[i] = lerpf(_db[i], want[i], 1.0 - exp(-(18.0 if i == 3 else 9.0) * delta))
+		_db[i] = lerpf(_db[i], want[i], 1.0 - exp(-(18.0 if i == 3 else (5.0 if autopilot > 1.0 else 9.0)) * delta))
 	_sound_wait -= delta
 	if _sound_wait > 0.0:
 		return
 	_sound_wait = 0.05
 	var deep: float = {"iron": 0.86, "titan": 0.8, "dune": 1.12, "phantom": 1.08, "tiger": 0.76}.get(Game.TANKS[skin].id, 1.0)
-	deep *= 1.0 - sick * 0.018 + sin(_time * 13.0) * sick * 0.006
-	Sfx.tune(_idle, _db[0], (0.95 + gas * 0.25) * deep, global_position)
-	Sfx.tune(_drive_snd, _db[1], (0.82 + run * 0.28) * deep, global_position)
-	Sfx.tune(_track_snd, _db[2], 0.75 + run * 0.35, global_position)
+	deep *= 1.0 - sick * 0.018 + (0.0 if autopilot > 1.0 else sin(_time * 13.0) * sick * 0.006)
+	if travel:
+		_note = Vector2(0.95, 0.90)
+	elif gas > 0.03:                          # aam chalana. Rukne par sur neeche nahi girta, sirf awaz halki hoti hai
+		_note = Vector2(0.82 + run * 0.28, 0.75 + run * 0.35)
+	var ear := global_position
+	if travel and facing > 0 and get_viewport().get_camera_2d():      # aap ki fauj: camera door ho to bhi level wahi
+		ear = get_viewport().get_camera_2d().global_position
+	Sfx.tune(_idle, _db[0], (0.95 + gas * 0.25) * deep, ear)
+	Sfx.tune(_drive_snd, _db[1], _note.x * deep, ear)
+	Sfx.tune(_track_snd, _db[2], _note.y, ear)
 	Sfx.tune(_servo_snd, _db[3], 0.85 + _servo * 0.2, global_position)
 	if _fire.emitting and _fire_snd == null:
 		_fire_snd = Sfx.looped("fire_loop", self)

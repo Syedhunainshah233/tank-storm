@@ -28,6 +28,7 @@ var _bob := 0.0
 var _bob_v := 0.0
 var _dust := 0.0
 var _seen := -1
+var _db := -40.0
 var _flat := 0.0
 var _parts := {}
 var _snd: AudioStreamPlayer
@@ -127,7 +128,8 @@ func _process(delta: float) -> void:
 	if absf(speed) > 60.0 and _dust <= 0.0:
 		_dust = 0.10
 		FX.dust(position + Vector2(REAR * S * facing, -2), 3, terrain.map.dust)
-	Sfx.tune(_snd, -80.0 if parked or not alive else -11.0, 1.35 + absf(speed) / 500.0, global_position)
+	_db = lerpf(_db, -12.0 if alive and not parked and absf(speed) > 12.0 else -60.0, 1.0 - exp(-5.0 * delta))
+	Sfx.tune(_snd, _db, 1.5, global_position)          # raftaar kuch bhi ho, awaz ek level par
 
 
 func _draw_parts() -> void:

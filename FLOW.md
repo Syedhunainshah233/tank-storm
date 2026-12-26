@@ -56,3 +56,8 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - Backup with soldiers only: they arrive sitting in an open military car (4 per car), jump out, and the car stays where it stopped.
 - Backup with a tank: a few soldiers ride on that tank and jump off when it stops (also on the TIGER). No car comes.
 - A parked car stops your rockets, blows up when hit (hurts everyone near it) and is crushed when your tank drives over it.
+
+## Turn timer and travel sound (1.2.2)
+- Your turn lasts 25 seconds (`TURN` in main.gd). The ring around FIRE shows it: green, yellow at 10, red with beeps at 5. No shot in time -> "TIME OUT!", friends fire, then the enemy turn. No ammo is spent.
+- The timer stops during pause, HELP, ads and the backup scene. After a help or backup scene at least 10 seconds are left.
+- Scripted travel (next stage, friend tank, enemy backup, military car): engine and track sound keep one pitch and one volume, whatever the speed. The old "advance" rev sound is gone.

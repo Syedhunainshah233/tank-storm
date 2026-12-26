@@ -18,7 +18,7 @@ mediation/unity_ads=true
 
 config/name="Tank Game"
 config/description="Tank Storm - 2D artillery tank battles"
-config/version="1.2.1"
+config/version="1.2.2"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=240

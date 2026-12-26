@@ -19,6 +19,9 @@ var player_bar: HealthBar
 var foe_bars: Array[HealthBar] = []
 var map: MiniMap
 var fire_button: TouchBtn
+var _turn_ring: Control
+var _turn := 25.0
+var _turn_all := 25.0
 var repair_button: TouchBtn
 var ammo_buttons: Array[TouchBtn] = []
 var controls: Array[TouchBtn] = []   # sirf aap ki bari mein chalte hain
@@ -253,6 +256,26 @@ func _draw_parts() -> void:
 
 
 ## Baaqi waqt. Manfi = ghari ghayab
+## Aap ki bari mein kitne second baaqi hain
+func show_turn(left: float, all: float) -> void:
+	_turn = left
+	_turn_all = all
+	_turn_ring.queue_redraw()
+
+
+func _draw_turn() -> void:
+	var k := clampf(_turn / _turn_all, 0.0, 1.0)
+	var mid := Vector2(72.0, 112.0)          # FIRE button ka markaz
+	var beat := (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.014)) if _turn <= 5.0 else 0.0
+	var c := Color("8fe05a") if _turn > 10.0 else (Color("ffc83c") if _turn > 5.0 else Color("ff4a30").lerp(Color("ffd0c0"), beat * 0.6))
+	_turn_ring.draw_arc(mid, 67.0, 0.0, TAU, 56, Color(0.03, 0.04, 0.04, 0.72), 11.0, true)
+	if k > 0.0:
+		_turn_ring.draw_arc(mid, 67.0, -PI * 0.5, -PI * 0.5 + TAU * k, 56, c, 7.0, true)
+	var box := Rect2(38, 0, 68, 34)
+	_turn_ring.draw_style_box(UI.box(Color(0.62, 0.1, 0.06, 0.92) if _turn <= 5.0 else UI.PANEL, 10), box)
+	_turn_ring.draw_string(UI.F8, Vector2(box.position.x, 26), str(ceili(_turn)), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 25 + int(beat * 3.0), Color("fff4dc") if _turn <= 5.0 else c)
+
+
 func show_clock(t: float) -> void:
 	_clock_box.visible = t >= 0.0
 	if ceili(t) != ceili(_clock) or t < 31.0:
@@ -349,6 +372,10 @@ func _make_controls() -> void:
 	q.position = Vector2(82, 51)
 	q.size = Vector2(84, 22)
 	# daayan angutha: FIRE, us ke barabar rockets aur repair
+	_turn_ring = Control.new()             # FIRE button ke gird 25 second ka ghera
+	_turn_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(_fire_box, _turn_ring, Vector2(-148, -186), Vector2(144, 184), 1, 1)
+	_turn_ring.draw.connect(_draw_turn)
 	fire_button = _btn(_fire_box, "fire", Vector2(-138, -136), 124, 1, 1, "round_red")
 	fire_button.down.connect(func() -> void: fire_pressed.emit())
 	for i in 3:
