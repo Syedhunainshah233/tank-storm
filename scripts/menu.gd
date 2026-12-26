@@ -290,7 +290,8 @@ func _page(c: Control, title: String, size: Vector2, y := 0.0) -> Panel:
 	var b := UI.icon_button("back", "steel", func() -> void: _open("home"))
 	UI.place(c, b, Vector2(20, 16), Vector2(80, 80), 0, 0)
 	var t := UI.outline(UI.label(title, 46), 14)
-	UI.place(c, t, Vector2(116, 24), Vector2(500, 60), 0, 0)
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER      # teer ke bilkul barabar
+	UI.place(c, t, Vector2(116, 14), Vector2(500, 70), 0, 0)
 	return p
 
 

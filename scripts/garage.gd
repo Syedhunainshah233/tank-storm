@@ -80,7 +80,8 @@ func _build() -> void:
 	var back := UI.icon_button("back", "steel", _leave)
 	UI.place(_root, back, Vector2(16, 12), Vector2(76, 76), 0, 0)
 	_ui.title = UI.outline(UI.label("", 44), 14)
-	UI.place(_root, _ui.title, Vector2(108, 18), Vector2(420, 60), 0, 0)
+	_ui.title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER      # teer ke barabar
+	UI.place(_root, _ui.title, Vector2(108, 9), Vector2(420, 70), 0, 0)
 	UI.money(_root, Vector2(-318, 18), 1, 0)
 	# mode badalna aur parts khol kar dekhna
 	_ui.swap = UI.button("", 26, "green", func() -> void:
