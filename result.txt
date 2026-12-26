@@ -1,0 +1,10 @@
+--- internet enable
+net off at 130.47 73.00
+offline: com.syedtechdevelopers.tankstorm/com.godot.game.GodotAppLauncher | crashes 0 | 0 not-responding | net Active default network: none
+net on
+12-26 20:30:31.098  4629  4763 I godot   : HTEST BATTLE OPEN  net true sees_ip true no_address false t 53.934
+12-26 20:30:45.579  4629  4763 I godot   : HTEST OFFLINE SCREEN  net false sees_ip true no_address false t 68.415
+12-26 20:31:18.514  4629  4763 I godot   : HTEST DEFEATED  net true sees_ip true no_address false t 101.35
+12-26 20:31:23.168  4629  4763 I godot   : HTEST record 0/1  net true sees_ip true no_address false t 106.004
+12-26 20:31:23.168  4629  4763 I godot   : HTEST ALL DONE  net true sees_ip true no_address false t 106.004
+end: com.syedtechdevelopers.tankstorm/com.google.android.libraries.ads.mobile.sdk.common.AdActivity | crashes 0 | 0 not-responding | net Active default network: 103

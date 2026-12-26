@@ -1,0 +1,8 @@
+12-26 20:29:21.641   548   601 I ActivityManager: Killing 3830:com.android.intentresolver/u0a92 (adj 0): change com.android.intentresolver
+12-26 20:29:22.562   548   601 I ActivityManager: Killing 3896:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-26 20:29:24.574   548   601 I ActivityManager: Killing 3154:com.google.android.gm/u0a140 (adj 0): change com.google.android.gm
+12-26 20:29:26.350   548   601 I ActivityManager: Killing 4206:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 20:30:14.751   548   601 I ActivityManager: Killing 4285:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-26 20:30:55.531   548   990 I ActivityManager: Process com.google.android.gms.persistent (pid 1524) has died: fg  BTOP
+12-26 20:30:55.584   548  1514 I ActivityManager: Process com.google.android.gms (pid 1583) has died: fg  BTOP
+12-26 20:30:58.817   548  2787 I ActivityManager: Process com.google.android.gms.ui (pid 4502) has died: fg  SVC 
