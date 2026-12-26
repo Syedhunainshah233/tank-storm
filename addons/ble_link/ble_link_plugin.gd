@@ -27,3 +27,10 @@ class AndroidExport extends EditorExportPlugin:
 		if not FileAccess.file_exists("res://addons/ble_link/bin/ble_link.aar"):
 			push_error("BLE Link: Android AAR missing. Run plugin/gradlew :ble_link:copyToAddon before exporting.")
 		return PackedStringArray(["ble_link/bin/ble_link.aar"])
+
+	## Tank Storm: phones without Bluetooth or GPS must still find the game in Google Play
+	func _get_android_manifest_element_contents(_platform: EditorExportPlatform, _debug: bool) -> String:
+		var out := ""
+		for f: String in ["bluetooth", "location", "location.gps", "location.network"]:
+			out += "    <uses-feature android:name=\"android.hardware.%s\" android:required=\"false\" />\n" % f
+		return out
