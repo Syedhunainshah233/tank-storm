@@ -36,7 +36,7 @@ W=2400; H=1080
 shot() { ADB exec-out screencap -p > "shots/$1.png"; [ -s "shots/$1.png" ] || rm -f "shots/$1.png"; }
 tap() { ADB shell input tap $(( W * $1 / 1000 )) $(( H * $2 / 1000 )); }
 run() { ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; }
-alive() { ADB shell pidof $PKG > /dev/null && echo "GAME RUNNING: $1" | tee -a shots/alive.txt; }
+alive() { ADB shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $PKG && echo "GAME RUNNING: $1" | tee -a shots/alive.txt; }
 # 1. first launch: no ad, straight into mission 1
 run; sleep 12; shot a1; sleep 24; shot a2; sleep 8; shot a3
 # 2. internet off and on again

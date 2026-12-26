@@ -656,7 +656,13 @@ var _hazes := 0
 
 ## Garam hawa jo peeche ki tasveer lehrati hai. Ek waqt mein 3 se zyada nahi (phone par halka)
 func heat(pos: Vector2, size: float, seconds: float) -> void:
-	if _hazes >= 3 or Game.quality() < 0.6:
+	if Game.quality() < 0.6:
+		return
+	if Game.mobile and int(Game.settings.quality) != 2:     # phone par AUTO: halki garam lehar. Screen ko mor dene wala effect sirf HIGH par
+		for i in 2:
+			_pop("glow", pos + Vector2(randf_range(-0.2, 0.2), -0.15 * i) * size, size / 420.0, size / 210.0, seconds * (0.35 + 0.2 * i), Color(1.0, 0.45, 0.16, 0.16), true)
+		return
+	if _hazes >= 3:
 		return
 	if _haze_shader == null:
 		_haze_shader = Shader.new()
