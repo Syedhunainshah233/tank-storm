@@ -1,0 +1,106 @@
+12-26 03:42:01.698  4243  4323 D EGL_emulation: app_time_stats: avg=217.28ms min=83.63ms max=409.83ms count=4
+12-26 03:42:02.856  4243  4323 D EGL_emulation: app_time_stats: avg=219.22ms min=191.42ms max=256.92ms count=3
+12-26 03:42:04.176  4243  4323 D EGL_emulation: app_time_stats: avg=438.88ms min=377.18ms max=554.11ms count=3
+12-26 03:42:05.432  4243  4323 D EGL_emulation: app_time_stats: avg=251.91ms min=184.14ms max=364.76ms count=4
+12-26 03:42:06.455  4243  4323 D EGL_emulation: app_time_stats: avg=168.10ms min=70.65ms max=236.42ms count=3
+12-26 03:42:07.697  4243  4323 D EGL_emulation: app_time_stats: avg=413.78ms min=359.19ms max=520.92ms count=3
+12-26 03:42:08.904  4243  4323 D EGL_emulation: app_time_stats: avg=301.47ms min=145.99ms max=370.15ms count=4
+12-26 03:42:10.169  4243  4323 D EGL_emulation: app_time_stats: avg=311.79ms min=249.02ms max=435.07ms count=3
+12-26 03:42:11.201  4243  4323 D EGL_emulation: app_time_stats: avg=248.81ms min=209.35ms max=309.42ms count=3
+12-26 03:42:12.431  4243  4323 D EGL_emulation: app_time_stats: avg=409.79ms min=308.66ms max=528.29ms count=3
+12-26 03:42:13.528  4243  4323 D EGL_emulation: app_time_stats: avg=365.37ms min=222.20ms max=553.47ms count=3
+12-26 03:42:14.545  4243  4323 D EGL_emulation: app_time_stats: avg=388.12ms min=233.05ms max=543.20ms count=2
+12-26 03:42:15.779  4243  4323 D EGL_emulation: app_time_stats: avg=411.55ms min=356.07ms max=488.62ms count=3
+12-26 03:42:17.125  4243  4323 D EGL_emulation: app_time_stats: avg=448.39ms min=352.83ms max=632.62ms count=3
+12-26 03:42:19.513  4243  4323 D EGL_emulation: app_time_stats: avg=796.07ms min=210.33ms max=1594.84ms count=3
+12-26 03:42:21.118  4243  4323 D EGL_emulation: app_time_stats: avg=802.22ms min=684.03ms max=920.41ms count=2
+12-26 03:42:22.070  4243  4323 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-26 03:42:22.070  4243  4323 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
+12-26 03:42:22.627  4243  4323 D EGL_emulation: app_time_stats: avg=1509.51ms min=1509.51ms max=1509.51ms count=1
+12-26 03:42:23.833   910   997 D EGL_emulation: app_time_stats: avg=11790.52ms min=11.03ms max=23570.01ms count=2
+12-26 03:42:23.994  4243  4323 D EGL_emulation: app_time_stats: avg=683.45ms min=635.27ms max=731.63ms count=2
+12-26 03:42:25.294  4243  4323 D EGL_emulation: app_time_stats: avg=649.77ms min=635.59ms max=663.95ms count=2
+12-26 03:42:26.672  4243  4323 D EGL_emulation: app_time_stats: avg=689.23ms min=660.15ms max=718.30ms count=2
+12-26 03:42:27.942  4243  4323 D EGL_emulation: app_time_stats: avg=635.06ms min=623.80ms max=646.31ms count=2
+12-26 03:42:29.159  4243  4323 D EGL_emulation: app_time_stats: avg=608.41ms min=528.83ms max=688.00ms count=2
+12-26 03:42:29.869   910   997 D EGL_emulation: app_time_stats: avg=6035.49ms min=6035.49ms max=6035.49ms count=1
+12-26 03:42:30.475  4243  4323 D EGL_emulation: app_time_stats: avg=1315.89ms min=1315.89ms max=1315.89ms count=1
+12-26 03:42:32.107  4243  4323 D EGL_emulation: app_time_stats: avg=543.94ms min=236.07ms max=702.94ms count=3
+12-26 03:42:33.486  4243  4323 D EGL_emulation: app_time_stats: avg=689.34ms min=665.18ms max=713.49ms count=2
+12-26 03:42:35.007  4243  4323 D EGL_emulation: app_time_stats: avg=760.56ms min=732.54ms max=788.58ms count=2
+12-26 03:42:35.655   910   997 D EGL_emulation: app_time_stats: avg=5785.49ms min=5785.49ms max=5785.49ms count=1
+12-26 03:42:36.489  4243  4323 D EGL_emulation: app_time_stats: avg=739.36ms min=627.62ms max=851.10ms count=2
+12-26 03:42:38.056  4243  4323 D EGL_emulation: app_time_stats: avg=783.46ms min=702.65ms max=864.26ms count=2
+12-26 03:42:39.912  4243  4323 D EGL_emulation: app_time_stats: avg=928.01ms min=839.69ms max=1016.33ms count=2
+12-26 03:42:42.587  4243  4323 D EGL_emulation: app_time_stats: avg=1337.01ms min=704.58ms max=1969.43ms count=2
+12-26 03:42:43.655  4243  4323 D EGL_emulation: app_time_stats: avg=528.20ms min=397.87ms max=658.52ms count=2
+12-26 03:42:45.270  4243  4323 D EGL_emulation: app_time_stats: avg=807.82ms min=735.21ms max=880.43ms count=2
+12-26 03:42:46.861  4243  4323 D EGL_emulation: app_time_stats: avg=795.30ms min=731.49ms max=859.11ms count=2
+12-26 03:42:48.391   153   153 I lowmemorykiller: lmkd data connection established
+12-26 03:42:48.454   153   153 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 03:42:48.454   153   153 I lowmemorykiller: Properties reinitilized
+12-26 03:42:48.455  5804  5804 I lowmemorykiller: lmkd updated properties successfully
+12-26 03:42:48.455   153   153 I lowmemorykiller: lmkd data connection dropped
+12-26 03:42:48.455   153   153 I lowmemorykiller: closing lmkd data connection
+12-26 03:42:48.547  4243  4323 D EGL_emulation: app_time_stats: avg=842.98ms min=741.02ms max=944.94ms count=2
+12-26 03:42:50.161  4243  4323 D EGL_emulation: app_time_stats: avg=807.11ms min=775.01ms max=839.21ms count=2
+12-26 03:42:51.497  4243  4323 D EGL_emulation: app_time_stats: avg=666.66ms min=639.51ms max=693.80ms count=2
+12-26 03:42:53.339  4243  4323 D EGL_emulation: app_time_stats: avg=920.51ms min=843.03ms max=997.99ms count=2
+12-26 03:42:54.700  4243  4323 D EGL_emulation: app_time_stats: avg=680.27ms min=641.70ms max=718.85ms count=2
+12-26 03:42:55.922  4243  4323 D EGL_emulation: app_time_stats: avg=608.22ms min=579.00ms max=637.44ms count=2
+12-26 03:42:57.291  4243  4323 D EGL_emulation: app_time_stats: avg=684.33ms min=634.05ms max=734.61ms count=2
+12-26 03:42:58.688  4243  4323 D EGL_emulation: app_time_stats: avg=698.10ms min=635.27ms max=760.94ms count=2
+12-26 03:42:59.721  4243  4323 D EGL_emulation: app_time_stats: avg=516.32ms min=479.50ms max=553.14ms count=2
+12-26 03:43:00.104   910   997 D EGL_emulation: app_time_stats: avg=24449.34ms min=24449.34ms max=24449.34ms count=1
+12-26 03:43:00.884  4243  4323 D EGL_emulation: app_time_stats: avg=581.75ms min=561.80ms max=601.71ms count=2
+12-26 03:43:02.440  4243  4323 D EGL_emulation: app_time_stats: avg=518.38ms min=476.64ms max=560.57ms count=3
+12-26 03:43:03.565  4243  4323 D EGL_emulation: app_time_stats: avg=562.59ms min=152.54ms max=972.65ms count=2
+12-26 03:43:04.580  4243  4323 D EGL_emulation: app_time_stats: avg=506.94ms min=495.94ms max=517.93ms count=2
+12-26 03:43:06.203  4243  4323 D EGL_emulation: app_time_stats: avg=540.35ms min=442.57ms max=624.51ms count=3
+12-26 03:43:07.409  4243  4323 D EGL_emulation: app_time_stats: avg=602.53ms min=559.24ms max=645.83ms count=2
+12-26 03:43:08.573   910   997 D EGL_emulation: app_time_stats: avg=8469.07ms min=8469.07ms max=8469.07ms count=1
+12-26 03:43:08.902  4243  4323 D EGL_emulation: app_time_stats: avg=746.79ms min=674.87ms max=818.72ms count=2
+12-26 03:43:10.336  4243  4323 D EGL_emulation: app_time_stats: avg=716.71ms min=678.46ms max=754.96ms count=2
+12-26 03:43:11.600  4243  4323 D EGL_emulation: app_time_stats: avg=632.00ms min=628.83ms max=635.17ms count=2
+12-26 03:43:12.934  4243  4323 D EGL_emulation: app_time_stats: avg=667.13ms min=637.51ms max=696.75ms count=2
+12-26 03:43:14.357  4243  4323 D EGL_emulation: app_time_stats: avg=711.25ms min=707.62ms max=714.87ms count=2
+12-26 03:43:15.599  4243  4323 D EGL_emulation: app_time_stats: avg=620.86ms min=591.02ms max=650.69ms count=2
+12-26 03:43:16.908  4243  4323 D EGL_emulation: app_time_stats: avg=652.06ms min=593.35ms max=710.76ms count=2
+12-26 03:43:18.115  4243  4323 D EGL_emulation: app_time_stats: avg=603.41ms min=544.95ms max=661.88ms count=2
+12-26 03:43:19.426  6018  6070 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-26 03:43:19.521  4243  4323 D EGL_emulation: app_time_stats: avg=702.86ms min=658.01ms max=747.71ms count=2
+12-26 03:43:20.791  4243  4323 D EGL_emulation: app_time_stats: avg=635.04ms min=317.34ms max=952.73ms count=2
+12-26 03:43:21.841  4243  4323 D EGL_emulation: app_time_stats: avg=1049.75ms min=1049.75ms max=1049.75ms count=1
+12-26 03:43:22.873  4243  4323 D EGL_emulation: app_time_stats: avg=515.80ms min=454.57ms max=577.03ms count=2
+12-26 03:43:24.153  4243  4323 D EGL_emulation: app_time_stats: avg=639.80ms min=635.69ms max=643.92ms count=2
+12-26 03:43:25.305  4243  4323 D EGL_emulation: app_time_stats: avg=575.96ms min=549.84ms max=602.09ms count=2
+12-26 03:43:26.518  4243  4323 D EGL_emulation: app_time_stats: avg=606.37ms min=596.59ms max=616.15ms count=2
+12-26 03:43:27.862  4243  4323 D EGL_emulation: app_time_stats: avg=671.76ms min=627.10ms max=716.42ms count=2
+12-26 03:43:29.049  4243  4323 D EGL_emulation: app_time_stats: avg=593.56ms min=580.11ms max=607.02ms count=2
+12-26 03:43:30.189  4243  4323 D EGL_emulation: app_time_stats: avg=570.00ms min=544.18ms max=595.81ms count=2
+12-26 03:43:31.418  4243  4323 D EGL_emulation: app_time_stats: avg=614.40ms min=524.07ms max=704.72ms count=2
+12-26 03:43:32.924  4243  4323 D EGL_emulation: app_time_stats: avg=751.72ms min=696.88ms max=806.55ms count=2
+12-26 03:43:33.490   910   997 D EGL_emulation: app_time_stats: avg=24916.99ms min=24916.99ms max=24916.99ms count=1
+12-26 03:43:35.124  4243  4323 D EGL_emulation: app_time_stats: avg=1098.17ms min=815.31ms max=1381.04ms count=2
+12-26 03:43:36.261  4243  4323 D EGL_emulation: app_time_stats: avg=568.76ms min=326.27ms max=811.25ms count=2
+12-26 03:43:37.673  4243  4323 D EGL_emulation: app_time_stats: avg=705.64ms min=680.37ms max=730.92ms count=2
+12-26 03:43:38.906   910   997 D EGL_emulation: app_time_stats: avg=5415.80ms min=5415.80ms max=5415.80ms count=1
+12-26 03:43:39.491  4243  4323 D EGL_emulation: app_time_stats: avg=909.23ms min=610.11ms max=1208.35ms count=2
+12-26 03:43:40.943  4243  4323 D EGL_emulation: app_time_stats: avg=483.91ms min=242.28ms max=673.04ms count=3
+12-26 03:43:42.028  4243  4323 D EGL_emulation: app_time_stats: avg=542.22ms min=520.99ms max=563.45ms count=2
+12-26 03:43:43.053  4243  4323 D EGL_emulation: app_time_stats: avg=512.65ms min=511.45ms max=513.85ms count=2
+12-26 03:43:44.481  4243  4323 D EGL_emulation: app_time_stats: avg=475.81ms min=208.21ms max=746.19ms count=3
+12-26 03:43:45.495  4243  4323 D EGL_emulation: app_time_stats: avg=506.27ms min=493.46ms max=519.08ms count=2
+12-26 03:43:47.002  4243  4323 D EGL_emulation: app_time_stats: avg=502.03ms min=470.04ms max=530.85ms count=3
+12-26 03:43:48.463  4243  4323 D EGL_emulation: app_time_stats: avg=486.28ms min=455.56ms max=527.54ms count=3
+12-26 03:43:49.614  4243  4323 D EGL_emulation: app_time_stats: avg=575.03ms min=481.41ms max=668.65ms count=2
+12-26 03:43:50.701  4243  4323 D EGL_emulation: app_time_stats: avg=543.12ms min=473.71ms max=612.53ms count=2
+12-26 03:43:51.738  4243  4323 D EGL_emulation: app_time_stats: avg=518.56ms min=515.99ms max=521.12ms count=2
+12-26 03:43:52.786  4243  4323 D EGL_emulation: app_time_stats: avg=524.07ms min=500.43ms max=547.71ms count=2
+12-26 03:43:53.816  4243  4323 D EGL_emulation: app_time_stats: avg=514.80ms min=508.84ms max=520.76ms count=2
+12-26 03:43:55.062  4243  4323 D EGL_emulation: app_time_stats: avg=623.26ms min=459.74ms max=786.78ms count=2
+12-26 03:43:56.510  4243  4323 D EGL_emulation: app_time_stats: avg=482.46ms min=210.80ms max=636.75ms count=3
+12-26 03:43:57.552  4243  4323 D EGL_emulation: app_time_stats: avg=519.28ms min=496.39ms max=542.17ms count=2
+12-26 03:43:58.658  4243  4323 D EGL_emulation: app_time_stats: avg=551.87ms min=476.88ms max=626.87ms count=2
+12-26 03:43:59.682  4243  4323 D EGL_emulation: app_time_stats: avg=511.24ms min=493.77ms max=528.71ms count=2
+12-26 03:44:00.092   910   997 D EGL_emulation: app_time_stats: avg=21185.80ms min=21185.80ms max=21185.80ms count=1
