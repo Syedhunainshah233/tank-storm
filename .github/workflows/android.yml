@@ -65,6 +65,7 @@ jobs:
         run: |
           t=~/.local/share/godot/export_templates/$GODOT_DIR; mkdir -p "$t" ~/.config/godot build
           cp ~/godot-files/{android_source.zip,version.txt,icudt_godot.dat} "$t/"
+          python3 ci/template.py "$t/android_source.zip"
           chmod +x ~/godot-files/godot
           cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -119,8 +120,11 @@ jobs:
             "$bt/apksigner" verify --print-certs build/TankStorm.apk | head -8
             for f in build/TankStorm.apk unlocked/TankStorm-Unlocked.apk; do "$bt/aapt2" dump badging "$f"; done | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|native-code|launchable"
             "$bt/aapt2" dump xmltree --file AndroidManifest.xml build/TankStorm.apk | grep -A2 -E "ads.APPLICATION_ID|plugin.v2" | head -30
+            "$bt/aapt2" dump xmltree --file AndroidManifest.xml build/TankStorm.apk | grep -i configChanges
             sha256sum build/TankStorm.apk
           } 2>&1 | tee apk-info.txt
+          # without the full list Android restarts the screen while the game opens, and the game closes (ci/template.py)
+          grep -iqE "configChanges.*0xd000ffff" apk-info.txt || { echo "::error::The phone setting list is not complete"; exit 1; }
 
       - name: Try the game in an Android emulator
         id: emulator
