@@ -25,12 +25,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: d1, gpu: swiftshader_indirect, t: offmission}
-          - {v: d2, gpu: swiftshader_indirect, t: offblue}
-          - {v: d3, gpu: swiftshader_indirect, t: offshop}
+          - {v: d1, gpu: swiftshader_indirect, t: start3}
+          - {v: d2, gpu: swiftshader_indirect, t: host}
+          - {v: d3, gpu: swiftshader_indirect, t: watch}
           - {v: d4, gpu: swiftshader_indirect, t: onoff}
           - {v: d5, gpu: swiftshader_indirect, t: slow}
-          - {v: d6, gpu: swiftshader_indirect, t: offfirst}
+          - {v: d6, gpu: swiftshader_indirect, t: slowads}
+          - {v: d7, gpu: swiftshader_indirect, t: firstoff}
+          - {v: d8, gpu: swiftshader_indirect, t: daily}
     steps:
       - uses: actions/checkout@v5
 
@@ -116,6 +118,6 @@ jobs:
         if: always()
         env: {TOKEN: "${{ github.token }}"}
         run: |
-          d=$(mktemp -d); cp -r shots result.txt game.log emu.log crash.log "$d/" 2>/dev/null || true; tail -30 build.log > "$d/build.txt"
+          d=$(mktemp -d); cp -r shots result.txt game.log emu.log crash.log live.log.gz "$d/" 2>/dev/null || true; tail -30 build.log > "$d/build.txt"
           cd "$d"; git init -q -b x; git add -A; git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "probe ${{ matrix.v }}"
           git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" x:probe-${{ matrix.v }}

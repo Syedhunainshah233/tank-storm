@@ -16,19 +16,24 @@ ADB logcat -G 16M; ADB logcat -c; "$A" logcat > live.log 2>&1 &
 ADB install -r test/T.apk
 shot() { ADB exec-out screencap -p > shots/$1.png; [ -s shots/$1.png ] || rm -f shots/$1.png; }
 crashes() { grep -c "FATAL EXCEPTION" live.log; }
-st() { if ! kill -0 $EMU 2>/dev/null; then echo "$1: EMULATOR DEAD"; elif ADB shell dumpsys window | grep -q "Not Responding"; then echo "$1: NOT RESPONDING"; elif ADB shell dumpsys activity activities | grep ResumedActivity | grep -q $PKG; then echo "$1: game running (crashes so far: $(crashes))"; else echo "$1: GAME CLOSED (crashes so far: $(crashes))"; fi | tee -a result.txt; }
+top() { ADB shell dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity" | sed 's/.* u0 //; s/ t[0-9]*.*//'; }
+st() { kill -0 $EMU 2>/dev/null || { echo "$1: EMULATOR DEAD" | tee -a result.txt; return; }; echo "$1: $(top) | crashes $(crashes) | $(ADB shell dumpsys window | grep -c 'Not Responding') not-responding | net $(ADB shell dumpsys connectivity | grep -m1 'Active default network')" | tee -a result.txt; }
 go() { ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; }
 tap() { ADB shell input tap $((24*$1/10)) $((108*$2/100)); }
-net() { ADB shell svc wifi $1; ADB shell svc data $1; sleep 6; echo "internet $1: $(ADB shell ping -c1 -W3 8.8.8.8 2>&1 | grep -c '1 received')" | tee -a result.txt; }
+net() { ADB shell svc wifi $1; ADB shell svc data $1; sleep 6; echo "--- internet $1" | tee -a result.txt; }
 save() { ADB shell am force-stop $PKG; printf '[save]\n\ncoins=1200\ndiamonds=6\nlevel=%s\nwins=1\nseen=true\ngift_day="%s"\n' "$1" "$(ADB shell date +%Y-%m-%d | tr -d '\r')" > save.cfg; ADB push save.cfg /data/local/tmp/save.cfg; ADB shell "run-as $PKG sh -c 'cat /data/local/tmp/save.cfg > files/tank_game_save.cfg'"; }
-# the app has to be opened once so its folder exists
-if [ "$T" != offfirst ]; then [ "$T" = slow ] || net disable; go; sleep 25; ADB shell am force-stop $PKG; sleep 2; save 2; fi
+# the app has to be opened once so its folder exists; HOME makes the game save itself
+if [ "$T" != firstoff ]; then net disable; go; sleep 25; ADB shell am force-stop $PKG; sleep 2; save 2; go; sleep 24; ADB shell input keyevent 3; sleep 3; fi
+again() { ADB shell am force-stop $PKG; sleep 2; go; sleep 24; }
 case "$T" in
-  offmission) for n in 1 2 3; do go; sleep 26; st "try $n: home page, internet off"; shot h$n; tap 190 560; sleep 6; shot b$n; st "try $n: briefing"; tap 640 760; sleep 4; st "try $n: 4 s after START"; shot s$n; sleep 22; st "try $n: battle"; shot w$n; done ;;
-  offblue) go; sleep 26; st "home page, internet off"; tap 453 568; sleep 5; shot p1; st "1 VS 1 page"; tap 640 700; sleep 5; shot p2; st "after Bluetooth HOST"; sleep 10; shot p3; st "10 s later" ;;
-  offshop) go; sleep 26; st "home page, internet off"; tap 296 874; sleep 5; shot q1; st "shop"; for x in 200 420 640 860; do for y in 420 620 780; do tap $x $y; sleep 2; done; st "shop taps x=$x"; done; shot q2 ;;
-  onoff) net enable; go; sleep 45; shot o1; st "home page, internet on"; tap 60 60; sleep 3; tap 975 57; sleep 5; net disable; sleep 40; shot o2; st "internet off for 40 s"; tap 190 560; sleep 6; tap 640 760; sleep 5; shot o3; st "START without internet"; tap 60 60; tap 975 57; sleep 25; shot o4; st "battle without internet"; sleep 60; st "one minute later" ;;
-  slow) go; for i in 1 2 3 4 5 6 7 8; do sleep 5; st "slow internet, $((i*5)) s"; done; shot l1; tap 190 560; sleep 6; shot l2; tap 640 760; sleep 5; shot l3; st "START on slow internet"; sleep 25; shot l4; st "battle on slow internet" ;;
-  offfirst) net disable; go; sleep 45; shot f1; st "first launch, internet off"; for r in 1 2 3 4; do tap 953 900; sleep 28; st "shot $r"; done; shot f2; sleep 60; shot f3; st "3 minutes in mission 1" ;;
+  start3) for n in 1 2 3; do again; shot a$n; st "try $n: home"; tap 217 560; sleep 5; tap 640 760; sleep 4; st "try $n: START dabaya"; shot b$n; sleep 6; ADB shell input keyevent 4; done ;;
+  host) again; tap 415 560; sleep 5; shot a1; st "1 VS 1 page"; tap 620 785; sleep 5; shot a2; st "HOST dabaya"; again; tap 415 560; sleep 5; tap 795 785; sleep 5; shot a3; st "JOIN dabaya" ;;
+  watch) again; tap 337 866; sleep 5; shot a1; st "shop"; tap 286 333; sleep 5; shot a2; st "WATCH dabaya" ;;
+  daily) net enable; again; sleep 20; net disable; again; tap 429 866; sleep 5; shot a1; st "daily"; tap 415 560; sleep 3; shot a2; tap 217 560; sleep 5; shot a3; tap 480 760; sleep 4; shot a4; st "briefing ka ad button"; ;;
+  onoff) net enable; again; sleep 25; shot a1; st "home, net on"; net disable; sleep 30; shot a2; st "net band 36 s"; tap 217 560; sleep 5; shot a3; tap 640 760; sleep 6; shot a4; st "START"; sleep 8; tap 975 57; sleep 3; shot a5; st "ad band"; sleep 25; shot a6; st "battle"; for r in 1 2 3; do tap 953 900; sleep 28; st "shot $r"; done; shot a7 ;;
+  slow) net enable; again; for i in 1 2 3 4 5 6 7 8; do sleep 5; st "slow net $((24+i*5)) s"; done; shot a1; tap 217 560; sleep 5; tap 640 760; sleep 5; shot a2; st "START" ;;
+  slowads) net enable; ADB root; sleep 6; "$A" wait-for-device; ADB shell iptables -I OUTPUT -p tcp --dport 443 -m string --string fundingchoices --algo bm -j DROP 2>&1 | tee -a result.txt; ADB shell ip6tables -I OUTPUT -p tcp --dport 443 -m string --string fundingchoices --algo bm -j DROP; ADB shell iptables -I OUTPUT -p udp --dport 443 -j DROP
+    ADB shell am force-stop $PKG; go; for i in 1 2 3 4 5 6 7; do sleep 3; st "$((i*3)) s"; shot k$i; done; tap 217 560; sleep 3; shot a2; tap 640 760; sleep 4; shot a3; st "START (Google ki ijazat wali jaanch slow)"; sleep 10; shot a4; st "10 s baad" ;;
+  firstoff) net disable; go; sleep 45; shot a1; st "pehli dafa, net band"; for r in 1 2 3 4 5 6; do tap 953 900; sleep 28; st "shot $r"; done; shot a2 ;;
 esac
-grep -A45 -E "FATAL EXCEPTION|Fatal signal" live.log | cut -c1-260 | head -220 > crash.log; tail -c 3000000 live.log | grep -E " godot|FATAL|AndroidRuntime|DEBUG  |ANR|lowmemory" | tail -250 > game.log; tail -40 emulator.log > emu.log; [ -f result.txt ]
+grep -A45 -E "FATAL EXCEPTION|Fatal signal" live.log | cut -c1-260 | head -220 > crash.log; grep -E "FATAL|has died|Killing|ANR in|Force finishing|am_crash|Fatal signal|WIN DEATH|Force stopping" live.log | cut -c1-240 > game.log; gzip -kf live.log; tail -40 emulator.log > emu.log; [ -f result.txt ]
