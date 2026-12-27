@@ -1,0 +1,7 @@
+GAME RUNNING: offline
+GAME RUNNING: online again
+GAME RUNNING: home page
+GAME RUNNING: mission 2
+EMULATOR ITSELF STOPPED after: firing, swiftshader
+GAME RUNNING: mission 1, swangle
+GAME RUNNING: after firing, swangle
