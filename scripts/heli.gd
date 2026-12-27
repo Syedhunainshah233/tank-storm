@@ -279,9 +279,9 @@ func blast(pos: Vector2, damage: float, radius: float, spec: Dictionary) -> floa
 		var b: Rect2 = BOXES[0]
 		var far := q.distance_to(Vector2(clampf(q.x, b.position.x, b.end.x), clampf(q.y, b.position.y, b.end.y))) * S
 		k = 0.8 * clampf(1.0 - far / radius, 0.0, 1.0)
-	var real := minf(damage * k, hp)
-	if real < 1.0:
+	if damage * k < 1.0:                      # dhamaka bohat door (HP se mat naapo: 0.7 HP bacha ho to har rocket bekaar ho jata tha)
 		return 0.0
+	var real := minf(damage * k, hp)
 	_mark("scorch_big", q, 1.2)
 	_mark("hole_big", q, 0.8)
 	_mark("crack", q + Vector2(35, 15), 0.9)
@@ -325,7 +325,7 @@ func _lose(real: float, from: Vector2) -> void:
 	_burnt((1.0 - hp / max_hp) * 0.4)
 	hurt_level = 0 if hp > max_hp * 0.65 else (1 if hp > max_hp * 0.3 else 2)
 	hurt.emit(real)
-	if hp < 0.5:
+	if hp < 1.0:                              # 1 se kam HP nahi bachta
 		hp = 0.0
 		_go_down(from)
 
