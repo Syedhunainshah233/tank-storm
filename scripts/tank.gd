@@ -15,7 +15,7 @@ signal limit_hit
 # ---- yeh numbers badal kar tank ka feel badlein ----
 const BASE_SPEED := 125.0
 const ACCEL := 175.0                 # bhaari: raftaar ahista banti hai
-const WEIGHT := {"ranger": 1.0, "dune": 0.78, "frost": 1.05, "iron": 1.32, "volt": 1.05, "inferno": 1.1, "viper": 0.92, "titan": 1.45, "tsunami": 1.15, "phantom": 1.0, "tiger": 1.6}
+const WEIGHT := {"storm": 1.7, "ranger": 1.0, "dune": 0.78, "frost": 1.05, "iron": 1.32, "volt": 1.05, "inferno": 1.1, "viper": 0.92, "titan": 1.45, "tsunami": 1.15, "phantom": 1.0, "tiger": 1.6}
 const MIN_ELEV := -4.0
 const MAX_ELEV := 80.0
 const GRAVITY := 470.0
@@ -23,7 +23,7 @@ const BRAKE := 380.0                 # drive chhorne par kitni jaldi rukta hai
 const TRACK := 50.0                  # chain zameen par kitni door tak lagi hai (/ 2)
 const SPRING := 900.0                # suspension ka zor
 const DAMP := 58.0
-const GUN := Vector2(100.0, -344.0) # barrel ka jor (rig ke andar)
+var GUN := Vector2(100.0, -344.0)    # barrel ka jor (rig ke andar)
 
 var terrain: Terrain = null         # null = seedha farsh (garage)
 var treadmill := false              # true = jagah par khare khare chale
@@ -43,7 +43,7 @@ var alive := true
 var explode := 0.0                  # 0 = jura hua, 1 = parts alag alag
 var limits := Vector2(-INF, INF)    # kahan se kahan tak chal sakta hai
 var engine_volume := 0.0
-var bounce := 0.6                    # TIGER: 100 mein se itne rocket takra kar mur jate hain
+var bounce := 0.0                    # 100 mein se itne rocket takra kar mur jate hain (TIGER 60, STORM MARK 1 90)
 var mass := 1.0                      # is tank ka wazan (1 = aam)
 var slowed := 0                     # pahiye zakhmi: itni bari tak dheema
 var cracked := false                # armour toot gaya: agla waar zyada lagta hai
@@ -56,6 +56,7 @@ var hurts: TankDamage
 var error := 9.0                    # dushman: nishane ki ghalti (har bari kam)
 var foe_name := ""
 var killer := "ranger"              # kis rocket ne maara: tabahi ki awaz usi ki
+var end: TankEnd = null             # tabahi ka lamba manzar chal raha hai (ya us ka malba para hai)
 var airborne := false               # parachute par: zameen se nahi chipakta
 var bend := 0.0                     # barrel kitna mura hua (degree)
 var burn_turns := 0                 # napalm: kitni bari aur jalega
@@ -88,6 +89,10 @@ var _kick := 1.0
 var _flip := 1.0
 var _roll := 0.0
 var _base := {}
+var _stock := {}                     # har hisse ki aam jagah
+var lay := {}                        # is tank ka apna dhancha (LAY), khaali = aam
+var _sixth: Sprite2D                 # STORM MARK 1 ka chhata pahiya
+var _shaped := ""
 var _last_elev := 25.0
 var _servo := 0.0
 var _at_limit := false
@@ -96,6 +101,7 @@ var _sound_wait := 0.0
 var _spark_wait := 0.0
 var _pop_wait := 3.0
 var _tint := Color.WHITE
+var _flash: Tween = null            # goli lagne par chamak
 var _art := {}
 var _parts := {}                    # naam -> Sprite2D
 var _exhaust: CPUParticles2D
@@ -136,6 +142,14 @@ const ART := {
 const HINGE := {"MudR": Vector2(-464, -220), "MudF": Vector2(420, -220), "Engine": Vector2(-360, -284), "Fuel": Vector2(-500, -200), "Nose": Vector2(200, -276),
 	"Skirt1": Vector2(-392, -194), "Skirt2": Vector2(-228, -194), "Skirt3": Vector2(-64, -194), "Skirt4": Vector2(100, -194), "Skirt5": Vector2(264, -194)}
 const FUEL_ART := "res://assets/tanks/fuel.png"
+## Jis tank ka dhancha alag hai: pahiye, barrel ka jor, commander ka darwaza, soldiers ki seat, chot ki jagahein
+const LAY := {"storm": {"GunPivot": Vector2(268, 1), "Antenna": Vector2(-193, -95), "Idler": Vector2(409, -121), "Sprocket": Vector2(-402, -123), "Dish": Vector2(-108, -148),
+	"wheels": [-290.0, -179.0, -68.0, 43.0, 153.0, 290.0], "wy": -62.0, "r": 47.5, "ri": 45.0, "rs": 57.0, "top": -181.0, "crew": Vector2(69, 87), "fuel": Vector2(-44, 12),
+	"seats": [Vector2(-348, -243), Vector2(290, -205), Vector2(-430, -243), Vector2(376, -197), Vector2(-186, -347), Vector2(180, -322)],
+	"exhaust": [Vector2(-505, -72), Vector2(-522, -52), Vector2(-528, -50), Vector2(-538, -56), Vector2(-556, -100), Vector2(-538, -62)],
+	"zones": [Rect2(-56, -64, 98, 26), Rect2(-86, -46, 40, 20), Rect2(-83, -43, 170, 25), Rect2(-72, -21, 142, 23)],
+	"eyes": [Vector2(462, -188), Vector2(66, -372)]}}
+const ZONES := [Rect2(-48, -74, 82, 30), Rect2(-90, -52, 44, 26), Rect2(-84, -50, 168, 28), Rect2(-74, -23, 148, 25)]
 const EXHAUST := [Vector2(-490, -96), Vector2(-520, -90), Vector2(-522, -92), Vector2(-534, -98), Vector2(-552, -150), Vector2(-534, -108)]
 ## Garage ke "exploded view" mein har hissa kis taraf khulega
 const EXPLODE_DIR := {
@@ -152,6 +166,7 @@ func _ready() -> void:
 		_base[n] = (n as Node2D).position
 		if n is Sprite2D:
 			_parts[String(n.name)] = n
+	_stock = _base.duplicate()
 	hurts = TankDamage.new(self)
 	_flip = facing
 	_time = randf() * 10.0
@@ -180,6 +195,7 @@ func dress(which: int, with_parts: Dictionary) -> void:
 	var id: String = Game.TANKS[which].id
 	var atlas: Texture2D = load("res://assets/tanks/%s.png" % id)
 	_art = TankArt.PARTS[id]
+	_shape(id)
 	hurts.reset()
 	bend = 0.0
 	for n: String in ART:
@@ -190,18 +206,27 @@ func dress(which: int, with_parts: Dictionary) -> void:
 		if key.contains("%d"):
 			key = key % tier
 		var art: Dictionary = TankArt.FUEL if slot == "fuel" else _art       # fuel ke hisse sab tanks ke ek hi hain
-		s.visible = art.has(key) and not (n == "Dish" and int(on.get("turret", 0)) != 3)
+		s.visible = art.has(key) and not (n == "Fuel" and tier == 0 and not lay.is_empty()) and not (n == "Dish" and int(on.get("turret", 0)) != 3)
 		if not s.visible:
 			continue
 		var r: Array = art[key]
 		var hinge: Vector2 = HINGE.get(n, Vector2.ZERO)
 		s.texture = load(FUEL_ART) if slot == "fuel" else atlas
 		s.region_rect = Rect2(r[0], r[1], r[2], r[3])
-		s.offset = Vector2(r[4], r[5]) - hinge
+		s.offset = Vector2(r[4], r[5]) - hinge + (lay.get("fuel", Vector2.ZERO) if slot == "fuel" else Vector2.ZERO)
 		s.rotation = 0.0
 		s.scale = Vector2.ONE
 	muzzle.position.x = TankArt.MUZZLE[id][int(on.get("barrel", 0))]
-	exhaust_point.position = EXHAUST[int(on.get("engine", 0))]
+	exhaust_point.position = lay.get("exhaust", EXHAUST)[int(on.get("engine", 0))]
+	if _sixth and not lay.is_empty():
+		var w := road_wheels[4]
+		_sixth.visible = true
+		_sixth.texture = w.texture
+		_sixth.region_rect = w.region_rect
+		_sixth.offset = w.offset
+		_sixth.rotation = 0.0
+		_sixth.scale = Vector2.ONE
+		_sixth.material = null
 	var l: Array = _art["link_%d" % int(on.get("tracks", 0))]
 	tracks.atlas = atlas
 	tracks.region = Rect2(l[0], l[1], l[2], l[3])
@@ -212,6 +237,33 @@ func dress(which: int, with_parts: Dictionary) -> void:
 		_jet.visible = tier >= 4
 		var glow := Color("ff9a3c") if tier == 4 else Color(Game.ROCKETS[id].glow)
 		_jet.color_ramp = FX.cached_ramp("enginejet" + glow.to_html(), [Color(glow.lightened(0.5), 0.9), Color(glow, 0.6), Color(glow, 0)])
+
+
+## Tank ka dhancha: aam tank ka, ya LAY mein likha hua
+func _shape(id: String) -> void:
+	lay = LAY.get(id, {})
+	if _shaped != id:                       # repair par nahi: 1 VS 1 mein yeh number alag hai
+		bounce = {"tiger": 0.6, "storm": 0.9}.get(id, 0.0)
+		_shaped = id
+	for n: Node2D in _stock:
+		_base[n] = _stock[n]
+	for n: String in ["GunPivot", "Antenna", "Idler", "Sprocket", "Dish"]:
+		if lay.has(n):
+			_base[gun if n == "GunPivot" else _parts[n]] = lay[n]
+	if _sixth == null and not lay.is_empty():
+		_sixth = road_wheels[4].duplicate()
+		road_wheels[4].add_sibling(_sixth)
+	if _sixth:
+		road_wheels.resize(5)
+		_sixth.visible = false
+		if not lay.is_empty():
+			road_wheels.append(_sixth)
+			for i in 6:
+				_base[road_wheels[i]] = Vector2(lay.wheels[i], lay.wy)
+	for n: Node2D in [gun, antenna, idler, sprocket, _parts["Dish"]] + road_wheels:
+		n.position = _base[n]
+	GUN = Vector2(-40, -280) + _base[gun]
+	crew.position = lay.get("crew", Vector2.ZERO)
 
 
 func set_stats(s: Dictionary) -> void:
@@ -483,19 +535,20 @@ func _animate(delta: float) -> void:
 	_dust.emitting = run > 0.25 and explode < 0.05 and alive and terrain != null
 	_dust.position = Vector2(-signf(speed) * 52.0, -4.0)
 	_dust.direction = Vector2(-signf(speed), -0.7)
-	_smoke.emitting = sick >= 0.4 or hurts.at("hull") >= 8.0 or not alive
-	_fire.emitting = not alive or sick >= 0.8 or burn_turns > 0
-	_smoke.position = rig.transform * Vector2(-380, -290)
-	_fire.position = rig.transform * (Vector2(-380, -280) if burn_turns <= 0 and alive else Vector2(-60, -290))
+	_smoke.emitting = (sick >= 0.4 or hurts.at("hull") >= 8.0 or not alive) and _smoke.modulate.a > 0.0
+	_fire.emitting = end == null and (not alive or sick >= 0.8 or burn_turns > 0)
+	_smoke.position = rig.transform * (Vector2(-380, -290) if lay.is_empty() else Vector2(-410, -252))
+	_fire.position = rig.transform * ((Vector2(-380, -280) if lay.is_empty() else Vector2(-410, -245)) if burn_turns <= 0 and alive else Vector2(-60, -290))
 	_sounds(delta, run)
 
 
 ## Pahiye: ghoomna, suspension, aur nuqsaan par lachakna / terha hona
 func _wheels(delta: float, px: float, s: float, run: float) -> void:
-	for i in 5:
+	var wr: float = lay.get("r", 60.0)
+	for i in road_wheels.size():
 		var w := road_wheels[i]
-		var bad := hurts.at("wheel%d" % i)
-		w.rotation = px / 60.0
+		var bad := hurts.at("wheel%d" % mini(i, 4))
+		w.rotation = px / wr
 		var base: Vector2 = _base[w]
 		var lift := 0.0
 		if airborne or in_air > 0.04:
@@ -507,7 +560,7 @@ func _wheels(delta: float, px: float, s: float, run: float) -> void:
 		w.position.x = base.x
 		if bad >= 4.0:                        # wobble: beech se hat kar ghoomta hai
 			var k := (bad - 3.0) / 7.0
-			var off := Vector2(cos(px / 60.0), sin(px / 60.0)) * 8.0 * k
+			var off := Vector2(cos(px / wr), sin(px / wr)) * 8.0 * k
 			w.position.x = base.x + off.x + (7.0 if bad >= 9.0 else 0.0)
 			w.position.y += off.y * minf(run * 2.0, 1.0) * 0.5
 			w.scale = Vector2(1.0 - (0.13 * k if bad >= 5.0 else 0.0), 1.0)
@@ -515,20 +568,20 @@ func _wheels(delta: float, px: float, s: float, run: float) -> void:
 		else:
 			w.scale = Vector2.ONE
 			w.skew = 0.0
-	sprocket.rotation = px / 48.0
-	idler.rotation = px / 46.0
+	sprocket.rotation = px / float(lay.get("rs", 48.0))
+	idler.rotation = px / float(lay.get("ri", 46.0))
 	# chain
 	var t := hurts.at("track")
 	var rattle := run * (4.0 + t * 1.3)
-	var c: Array[Vector3] = [Vector3(idler.position.x, idler.position.y, 50.0)]
-	for i in range(4, -1, -1):
+	var c: Array[Vector3] = [Vector3(idler.position.x, idler.position.y, lay.get("ri", 43.0) + 7.0)]
+	for i in range(road_wheels.size() - 1, -1, -1):
 		var w := road_wheels[i]
 		if w.visible:
-			c.append(Vector3(w.position.x, w.position.y, 67.0))
-	c.append(Vector3(sprocket.position.x, sprocket.position.y, 52.0))
+			c.append(Vector3(w.position.x, w.position.y, wr + 7.0))
+	c.append(Vector3(sprocket.position.x, sprocket.position.y, lay.get("rs", 52.0)))
 	var sag := 22.0 if t >= 4.0 else 0.0
-	c.append(Vector3(-130, -176 + sag + sin(_time * 30.0) * rattle, 2.0))
-	c.append(Vector3(130, -176 + sag * 0.7 - sin(_time * 30.0) * rattle, 2.0))
+	c.append(Vector3(-130, lay.get("top", -176.0) + sag + sin(_time * 30.0) * rattle, 2.0))
+	c.append(Vector3(130, lay.get("top", -176.0) + sag * 0.7 - sin(_time * 30.0) * rattle, 2.0))
 	tracks.circles = c
 	if not tracks.snapped:
 		tracks.travel = px
@@ -626,7 +679,7 @@ func _sounds(delta: float, run: float) -> void:
 	if _sound_wait > 0.0:
 		return
 	_sound_wait = 0.05
-	var deep: float = {"iron": 0.86, "titan": 0.8, "dune": 1.12, "phantom": 1.08, "tiger": 0.76}.get(Game.TANKS[skin].id, 1.0)
+	var deep: float = {"iron": 0.86, "titan": 0.8, "dune": 1.12, "phantom": 1.08, "tiger": 0.76, "storm": 0.78}.get(Game.TANKS[skin].id, 1.0)
 	deep *= 1.0 - sick * 0.018 + (0.0 if autopilot > 1.0 else sin(_time * 13.0) * sick * 0.006)
 	if travel:
 		_note = Vector2(0.95, 0.90)
@@ -639,10 +692,11 @@ func _sounds(delta: float, run: float) -> void:
 	Sfx.tune(_drive_snd, _db[1], _note.x * deep, ear)
 	Sfx.tune(_track_snd, _db[2], _note.y, ear)
 	Sfx.tune(_servo_snd, _db[3], 0.85 + _servo * 0.2, global_position)
-	if _fire.emitting and _fire_snd == null:
+	var blaze := _fire.emitting or end != null and end.burning
+	if blaze and _fire_snd == null:
 		_fire_snd = Sfx.looped("fire_loop", self)
 	if _fire_snd:
-		Sfx.tune(_fire_snd, (-7.0 if not alive else -13.0) if _fire.emitting else -60.0, 1.0, global_position)
+		Sfx.tune(_fire_snd, (-7.0 if not alive else -13.0) if blaze else -60.0, 1.0, global_position)
 
 
 func _make_particles() -> void:
@@ -690,7 +744,7 @@ const SEATS := [Vector2(-318, -300), Vector2(262, -266), Vector2(-408, -300), Ve
 
 
 func seat(i: int) -> Vector2:
-	return (rig.global_transform * body.transform) * (SEATS[i % SEATS.size()] - Vector2(_base.get(body, Vector2.ZERO)))
+	return (rig.global_transform * body.transform) * (Vector2(lay.get("seats", SEATS)[i % SEATS.size()]) - Vector2(_base.get(body, Vector2.ZERO)))
 
 
 ## Tank ka jhukao (baitha soldier us ke sath jhukta hai)
@@ -741,13 +795,14 @@ func hit_test(p: Vector2) -> bool:
 func hit_zone(p: Vector2) -> String:
 	var l := to_local(p)
 	l.x *= facing
-	if Rect2(-48, -74, 82, 30).has_point(l):
+	var z: Array = lay.get("zones", ZONES)
+	if z[0].has_point(l):
 		return "turret"
-	if Rect2(-90, -52, 44, 26).has_point(l):
+	if z[1].has_point(l):
 		return "engine"
-	if Rect2(-84, -50, 168, 28).has_point(l):
+	if z[2].has_point(l):
 		return "hull"
-	if Rect2(-74, -23, 148, 25).has_point(l):
+	if z[3].has_point(l):
 		return "track"
 	if not alive:
 		return ""
@@ -760,8 +815,8 @@ func hit_zone(p: Vector2) -> String:
 
 ## Rocket ne sirf chhua hai? Agar aage ka raasta tank ke andar nahi jata to mur jane ka rukh, warna ZERO
 func graze(p: Vector2, dir: Vector2) -> Vector2:
-	# TIGER ki moti zirah: 100 mein se 60 rocket phatte nahi, takra kar oopar phisal jate hain
-	if Game.TANKS[skin].id == "tiger" and randf() < bounce:
+	# moti zirah: TIGER 100 mein se 60, STORM MARK 1 100 mein se 90 rocket phatte nahi, takra kar oopar phisal jate hain
+	if bounce > 0.0 and randf() < bounce:
 		return Vector2(signf(dir.x) * randf_range(0.5, 1.0), -randf_range(0.45, 0.95)).normalized()
 	for k: float in [17.0, 24.0, 32.0]:
 		if hit_zone(p + dir * k) != "":
@@ -793,9 +848,7 @@ func scrape(p: Vector2, dir: Vector2) -> void:
 	_pitch_v += dir.x * facing * 0.5
 	_bob_v += 60.0
 	_antenna_v += dir.x * facing * 5.0
-	var tw := create_tween()
-	rig.modulate = Color(1.9, 1.7, 1.4)
-	tw.tween_property(rig, "modulate", _tint, 0.25)
+	_shine([Color(1.9, 1.7, 1.4)], 0.25)
 
 
 ## pierce = plasma: armour ka koi faida nahi.  Wapas: asal mein kitna HP gaya
@@ -821,14 +874,21 @@ func take_damage(amount: float, from: Vector2, zone := "", pierce := false) -> f
 		hurts.hit(rig.to_local(from), amount / max_hp, zone)
 	hurt.emit(real)
 	Sfx.play("armor", global_position, -2.0, randf_range(0.92, 1.08))
-	rig.modulate = Color(2.6, 2.6, 2.6)
-	var tw := create_tween()
-	tw.tween_property(rig, "modulate", Color(1.7, 0.75, 0.65), 0.07)
-	tw.tween_property(rig, "modulate", _tint, 0.3)
+	_shine([Color(2.6, 2.6, 2.6), Color(1.7, 0.75, 0.65)], 0.3)
 	if hp <= 0.0:
-		tw.kill()
 		_break_apart(last_side)
 	return real
+
+
+## Chamak: pehle rang se shuru, aakhir mein tank ka apna rang. Ek waqt mein ek hi
+func _shine(colors: Array, time: float) -> void:
+	if _flash:
+		_flash.kill()
+	rig.modulate = colors[0]
+	_flash = create_tween()
+	for i in range(1, colors.size()):
+		_flash.tween_property(rig, "modulate", colors[i], 0.07)
+	_flash.tween_property(rig, "modulate", _tint, time)
 
 
 ## Goliyan: chhota nuqsaan, sirf kharonch aur chingari
@@ -866,7 +926,7 @@ func burn_tick() -> float:
 func set_frozen(yes: bool) -> void:
 	frozen = yes
 	_tint = Color(0.66, 0.92, 1.25) if yes else Color.WHITE
-	create_tween().tween_property(rig, "modulate", _tint, 0.4)
+	_shine([rig.modulate], 0.4)
 
 
 ## Repair kit: HP + saare parts wapas naye
@@ -884,6 +944,8 @@ func repair(amount: float) -> void:
 
 ## Parachute se naya tank: sab kuch dobara naya
 func revive() -> void:
+	if end:
+		end.clear()
 	alive = true
 	hp = max_hp
 	fuel = max_fuel
@@ -894,6 +956,8 @@ func revive() -> void:
 	_spin = 0.0
 	_rush = 0.0
 	_vx = 0.0
+	if _flash:
+		_flash.kill()
 	rig.modulate = Color.WHITE
 	_tint = Color.WHITE
 	frozen = false
@@ -931,8 +995,27 @@ func throw_link(at: Vector2) -> void:
 		FX.scrap(tracks.atlas, tracks.region, rig.to_global(at), absf(rig.scale.y), terrain)
 
 
-## Tank tabah: turret, barrel aur pahiye alag alag ud jate hain (5 alag dhamake ki awazein)
+## Tank tabah: 5 qism ke manzar (TankEnd). died tab nikalta hai jab waqai phatta hai
 func _break_apart(side: float) -> void:
+	alive = false
+	hp = 0.0
+	drive = 0.0
+	burn_turns = 0
+	last_side = side
+	crew.out = false
+	if _flash:
+		_flash.kill()
+	_tint = Color.WHITE
+	var kind := TankEnd.pick(self)
+	if kind == 1:
+		_blow_up(side)
+	else:
+		_shine([Color(1.8, 1.5, 1.3)], 0.2)
+		end = TankEnd.start(self, kind)
+
+
+## Pehli qism: foran turret, barrel aur pahiye alag alag ud jate hain (har rocket ki apni awaz)
+func _blow_up(side: float) -> void:
 	alive = false
 	hp = 0.0
 	drive = 0.0

@@ -24,6 +24,8 @@ func run(main: Node2D, t: Tank, x: float) -> void:
 	terrain = t.terrain
 	var ground := terrain.height_at(x)
 	# 1. purana malba hatao, hara dhuan nishan ke liye
+	if t.end:
+		t.end.clear()
 	for n: String in ["Hull", "Chassis", "Skirt2", "Skirt5", "MudR"]:
 		t.hurts.throw(t.part(n))
 	t.visible = false

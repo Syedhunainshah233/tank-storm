@@ -18,7 +18,7 @@ const RENEW := "https://securetoken.googleapis.com/v1/token"
 ## Yeh Firebase ka khula pata hai, raaz nahi (hifazat database ke rules karte hain)
 const KEY := "AIza" + "SyDFr5knBkqlAc2JpRtiGpAjajFAAdRDtzg"
 const SLOTS := 45
-const RULES := "r1"                      # is version ke khiladi sirf isi version walon se milte hain
+const RULES := "r2"                      # is version ke khiladi sirf isi version walon se milte hain
 const SALAM := 8.0                       # itne second baad "main yahan hun"
 const PATIENCE := 26.0                   # itni der khamoshi = chala gaya
 const PASS_FILE := "user://storm.net"
@@ -186,8 +186,9 @@ func _until(c: HTTPClient, good: Array, end: float, cut := -1) -> bool:
 
 
 # ------------------------------------------------------------- KHILADI DHOONDNA
+## "old" = naye version wale mojood hain, yeh game purani hai.
 ## "found" = asli khiladi mil gaya, "none" = koi nahi mila, "full" = 45 match pehle se, "net" = server tak nahi pohanche, "stop" = cancel
-func find(info: Dictionary, seconds: float) -> String:
+func find(info: Dictionary, seconds: float, tell_old := false) -> String:
 	_reset()
 	var me := _run
 	if not await sign_in():
@@ -214,6 +215,9 @@ func find(info: Dictionary, seconds: float) -> String:
 		if not met[0].is_empty():
 			break
 		var all: Dictionary = r[1] if r[1] is Dictionary else {}
+		if tell_old and _newer(all):
+			out = "old"
+			break
 		var host := _pick(_waiting(all, RULES), looks)
 		if slot != "":
 			looks += 1
@@ -300,6 +304,18 @@ func _waiting(all: Dictionary, code: String) -> Array[String]:
 				and _server_ms() - float(s.get("t", 0)) < 20000.0 and JSON.parse_string(str(s.get("i", ""))) is Dictionary:
 			out.append(k)
 	return out
+
+
+## Kisi kamre mein is se naya version? (agle 40 version tak: ulti seedhi likhi hui cheez par bharosa nahi)
+static func _newer(all: Dictionary) -> bool:
+	var mine := int(RULES.substr(1))
+	for k: String in all:
+		var s: Variant = all[k]
+		if s is Dictionary:
+			var c := str(s.get("c", ""))
+			if c.begins_with("r") and c.substr(1).is_valid_int() and int(c.substr(1)) > mine and int(c.substr(1)) <= mine + 40:
+				return true
+	return false
 
 
 ## Kis ke paas baithna hai ("" = intezar). 1000 log ek sath aayen to sab ek hi seat ke peeche na bhagein:

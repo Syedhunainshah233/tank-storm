@@ -91,14 +91,15 @@ func stop() -> void:
 		link.stop()
 
 
-## Naam 22 byte mein: [version, tank, rank, naam...]
+## Naam 22 byte mein: [version, tank, rank, naam...]. 10 se aage ke tank rank wale byte ke khaali hisse mein,
+## warna purane version wala phone (jo unhein nahi jaanta) is phone ko dekhta hi nahi aur update ka paigham nahi aata
 static func write_card(c: Dictionary) -> PackedByteArray:
-	var b := PackedByteArray([1, int(c.k), int(c.r)])
+	var b := PackedByteArray([1, mini(int(c.k), 10), (int(c.r) & 31) | (maxi(int(c.k) - 10, 0) << 5)])
 	b.append_array(String(c.n).to_ascii_buffer().slice(0, 19))
 	return b
 
 
 static func read_card(b: PackedByteArray) -> Dictionary:
-	if b.size() < 4 or b[0] != 1 or b[1] >= Game.TANKS.size():
+	if b.size() < 4 or b[0] != 1:
 		return {}
-	return {"k": b[1], "r": b[2], "n": b.slice(3).get_string_from_ascii()}
+	return {"k": mini(b[1] + (b[2] >> 5), Game.TANKS.size() - 1), "r": b[2] & 31, "n": b.slice(3).get_string_from_ascii()}

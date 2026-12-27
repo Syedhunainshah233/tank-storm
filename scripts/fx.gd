@@ -100,7 +100,7 @@ func prewarm(pos: Vector2) -> void:
 	dust(pos, 4)
 	# garam barrel aur chot ke shader bhi abhi tayyar: pehle fire ya pehli chot par atak na ho
 	var warm: Array[Sprite2D] = []
-	for i in 2:
+	for i in 5:                              # 2 se 4: tank ki tabahi (dararein, shola, gola)
 		var s := Sprite2D.new()
 		s.texture = TEX.glow
 		s.scale = Vector2.ONE * 0.2
@@ -108,6 +108,11 @@ func prewarm(pos: Vector2) -> void:
 		if i == 0:
 			s.material = ShaderMaterial.new()
 			s.material.shader = preload("res://scripts/hot.gdshader")
+		elif i > 1:
+			s.material = ShaderMaterial.new()
+			s.material.shader = [TankEnd.SH, TankEnd.JET, TankEnd.BALL][i - 2]
+			s.material.set_shader_parameter("noise", TankEnd.NOISE)
+			s.material.set_shader_parameter("plates", TankEnd.PLATES)
 		else:
 			s.material = TankDamage.new_material()
 		_layer.add_child(s)

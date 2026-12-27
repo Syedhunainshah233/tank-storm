@@ -181,10 +181,29 @@ func _failed(why: String) -> void:
 	Sfx.ui("ui_error", -5.0)
 	if menu.page != "pvp":
 		return
+	if why == Duel.OLD:
+		_ask_update()
+		return
 	var off := why == Duel.OFFLINE
 	var p := _open("YOU ARE OFFLINE" if off else "SORRY", Vector2(620, 300))
 	_line(p, 78, 25, UI.CREAM, 100).text = "Online battles need internet.\nTurn on Wi-Fi or mobile data" if off else why
 	_cancel_button(p, 196, "OK")
+
+
+## Game purani hai: naya version lo. Online mein PLAY ANYWAY bhi (apne jaise version walon ke sath)
+func _ask_update() -> void:
+	var online := Duel.mode == "online"
+	var p := _open("UPDATE THE GAME", Vector2(680, 320))
+	_line(p, 82, 27, UI.CREAM, 100).text = "Please update your version.\nOther players have a newer version of the game"
+	var get_it := UI.button("UPDATE", 28, "green", func() -> void: OS.shell_open(Duel.STORE))
+	p.add_child(get_it)
+	get_it.position = Vector2(60, 212)
+	get_it.size = Vector2(270, 78)
+	var no := _cancel_button(p, 212, "PLAY ANYWAY" if online else "CLOSE")
+	no.position.x = 350
+	no.size.x = 270
+	if online:
+		no.pressed.connect(func() -> void: Duel.old_ok = true)
 
 
 func _found() -> void:

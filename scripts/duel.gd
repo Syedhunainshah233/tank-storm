@@ -10,13 +10,15 @@ signal failed(text: String)              # nahi ho saka, wajah
 signal lost(why: String)                 # match ke beech raabta toota: "left" / "net"
 signal came_back(away: float)            # phone par dobara game khuli, itne second bahar rahe
 
-const VERSION := 1
+const VERSION := 2                       # 1 VS 1 ka version: dono phone par ek hona zaroori hai
 const SEARCH := 15.0                     # itne second khiladi dhoondna, phir computer
 const WIN_ONLINE := 6000
 const LOSE_ONLINE := 1500
 const WIN_BLUE := 2000
 const LOSE_BLUE := 800
 const OFFLINE := "You are offline"
+const OLD := "Please update your version"
+const STORE := "https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tankstorm"
 const AWAY_MOST := 20.0                  # online match mein itne second se zyada bahar = haar (doosre phone ko 26 second mein pata chalta hai)
 const BLUE_PAID := 5                     # Bluetooth ke itne match roz inaam dete hain
 
@@ -32,6 +34,7 @@ var blue: Blue
 var _away := 0.0
 var _away_date := 0.0
 var _busy := 0
+var old_ok := false                      # khiladi ko bata diya ke naya version aa chuka hai, woh phir bhi khelna chahta hai
 
 
 func _ready() -> void:
@@ -97,6 +100,10 @@ func search() -> void:
 	if got[0] == "found":
 		_begin(cloud.rival, cloud.match_seed, cloud.side == "h")
 		return
+	if got[0] == "old":                      # naye version wale khel rahe hain: is phone ki game purani hai
+		Net.fast = false
+		failed.emit(OLD)
+		return
 	if got[0] == "":
 		cloud.give_up()
 	# koi khiladi nahi mila. Bot sirf tab jab net waqai chal raha ho
@@ -111,12 +118,14 @@ func search() -> void:
 
 
 func _look_for(got: Array) -> void:
-	got[0] = await _net().find(card(), SEARCH)
+	got[0] = await _net().find(card(), SEARCH, not old_ok)
 
 
 func _versus_computer() -> void:
 	computer = true
-	var skin := (Game.selected + randi_range(1, Game.TANKS.size() - 2)) % (Game.TANKS.size() - 1)
+	var skin := (Game.selected + randi_range(1, Game.TIGER - 1)) % Game.TIGER       # aam tank
+	if randf() < 0.14:                          # kabhi kabhi bara tank
+		skin = [Game.TIGER, Game.STORM].pick_random()
 	var p := []
 	for s: Dictionary in Game.SLOTS:
 		p.append(clampi(Game.part_on(Game.selected, s.id) + randi_range(-1, 1), 0, Game.MAX_TIER))
@@ -166,9 +175,14 @@ func _blue_linked(_as_host: bool) -> void:
 	while me == _busy and Cloud.now() < end:
 		var m := take(["hi"])
 		if not m.is_empty():
-			if int(m.get("v", 0)) != VERSION:
+			var v := int(m.get("v", 0))
+			if v != VERSION:
+				blue.send(JSON.stringify(hi))     # doosra phone bhi hamara version dekh le
+				await get_tree().create_timer(1.0, true, false, true).timeout
+				if me != _busy:
+					return
 				blue.stop()
-				failed.emit("Both phones need the same version of the game")
+				failed.emit(OLD if v > VERSION else "The other phone has an old version. Please update the game on that phone")
 				return
 			_begin(m, match_seed if host else int(m.get("s", 0)), host)
 			return
@@ -202,6 +216,11 @@ func send(m: Dictionary) -> void:
 		blue.send(text)
 	else:
 		cloud.send(text)
+
+
+## Hamare saare paigham doosre tak pohanch gaye
+func delivered() -> bool:
+	return computer or mode == "blue" or cloud.sending == 0
 
 
 ## Pichla paigham pohanch chuka hai (chalne ki khabar tabhi bhejo, warna slow net par jama hoti jati hain)

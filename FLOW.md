@@ -91,3 +91,10 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - 1 VS 1 stays equal: everybody has the same fuel there (`Game.duel_stats`), the part is only for looks.
 - Net jana (1.4.0): online 1 VS 1 (asli khiladi ya bot) mein net jaye to jang ruk jati hai, "YOU ARE OFFLINE". Net wapas aate hi doosra jeetta hai aur aap ki haar likhi jati hai. 20 second se zyada app se bahar (`Duel.AWAY_MOST`), ya game band kar di (`Game.duel_open`): haar.
   Bot sirf tab milta hai jab isi lamhe ki nayi jaanch kamyab ho (`Net.check_now`). `Net.fast` = online match ke dauran har 3 second jaanch; 2.5 second lagataar net na ho tab offline.
+
+## STORM MARK 1 and tank endings (1.5.0)
+- STORM MARK 1 (`Game.STORM`, 5,000,000 coins): 90% of direct hits bounce off in missions, 40% in 1 VS 1 (TIGER 60% and 20%). Its hull has six wheels and its own layout (`Tank.LAY`: hinges, wheels, seats, hit zones); all other tanks use the shared layout. As an enemy it comes first in missions 15, 25, 35... with half HP (`Game.STORM_HP`), and in 40% of the TIGER backups from level 15. A hit on the ground next to it always does damage; a tip says so after the first bounce.
+- Entrance scene: `main.gd _king_scene`, for TIGER and STORM MARK 1. In 1 VS 1 each phone shows the opponent's tank if he has one of the two; if only one player has one, both phones show that tank.
+- A tank dies in one of 5 ways (`tank_end.gd`, shuffled bag, the same one on both phones in 1 VS 1): 1 blows up at once, 2 a flame grows out of the hatch and then it explodes, 3 the turret flies off, 4 it breaks in two, 5 the crew runs away and it blows up piece by piece. The turn waits for the scene (`_blasting`). `died` comes with the big explosion. `TankEnd.clear()` puts everything back for a revive.
+- 1 VS 1 version check: `Duel.VERSION` (Bluetooth) and `Cloud.RULES` (online room code). Raise both together when battles change. A phone with the lower version sees "Please update your version" with a button to the Play Store.
+- 1 VS 1: once a tank is destroyed and the other phone knows it, the result is final (`_settled`), even if the internet goes or a player leaves during the scene.

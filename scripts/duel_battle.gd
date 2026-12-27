@@ -24,6 +24,7 @@ var _pose := Vector2(-1, -1)
 var _pose_go := 0.0                      # aakhri khabar mein tank kis taraf chal raha tha
 var _foe_kits := 1
 var _gone := ""                          # raabta khatam ho chuka: jo paigham aa chuke hain pehle woh poore dikhao
+var _sure := false                    # nateeja pakka ho chuka
 var _gone_for := 0.0
 var _foe_ammo := {"heavy": 2, "air": 1}
 var _offline := false                    # net gaya: jang ruki hui hai. Wapas aate hi doosra khiladi jeet jata hai
@@ -40,6 +41,7 @@ func _plan() -> Dictionary:
 	base_ammo = {"heavy": 2, "air": 1}
 	crit_odds = 0.4
 	hud.duel = true
+	_can_skip = false
 	Duel.lost.connect(_on_lost)
 	Duel.came_back.connect(_came_back)
 	if Duel.mode == "online":
@@ -101,8 +103,8 @@ func _spawn_stage() -> void:
 	_label(t)
 	foe = t
 	foes = [t]
-	for k: Tank in [player, foe]:
-		k.bounce = 0.2
+	for k: Tank in [player, foe]:              # barabar ki larai: aam tank se koi rocket nahi murta, bare tank se kam
+		k.bounce = {Game.TIGER: 0.2, Game.STORM: 0.4}.get(k.skin, 0.0)
 	siren_on = false
 	hud.set_foes(foes)
 	hud.duel_setup(Game.callsign)
@@ -127,8 +129,17 @@ func _intro() -> void:
 	foe.position.y = terrain.height_at(foe.position.x)
 	camera.jump(Vector2(W - PLAYER_START - 160.0, terrain.height_at(W - PLAYER_START) - 90.0), 1.0)
 	FX.prewarm(foe.position + Vector2(0, -700))
-	Duel.send({"t": "rd"})
+	# TIGER ya STORM MARK 1 ki entry: dono ke paas ho to saamne wale ki, sirf ek ke paas ho to dono phone par usi ki
+	if Game.is_king(foe.skin):
+		await _king_scene(foe, foe.foe_name)
+	elif Game.is_king(player.skin):
+		await _king_scene(player, Game.callsign, String(Game.TANKS[player.skin].id) + "_own")
+	if _over:
+		return
+	for t: Tank in [player, foe]:
+		t.autopilot = 1.0
 	_drive_to(foe, W - PLAYER_START, nothing, 1.7)
+	camera.look_at_point(Vector2(W - PLAYER_START - 160.0, terrain.height_at(W - PLAYER_START) - 90.0), 1.0, 5.0)
 	await wait(0.4)
 	hud.duel_card(Duel.card(), Duel.rival, terrain.map.name)
 	await wait(1.8)
@@ -136,11 +147,12 @@ func _intro() -> void:
 	await _drive_to(player, PLAYER_START, nothing, 1.9)
 	_set_zones()
 	await wait(0.5)
-	if not Duel.computer:                      # doosre phone par jang khulne tak
-		var left := 35.0
+	Duel.send({"t": "rd"})
+	if not Duel.computer:                      # doosre phone par bhi yahan tak pohanchne ka intezar: dono sath shuru
+		var left := 45.0
 		while not _over and Duel.take(["rd"]).is_empty():
 			left -= get_process_delta_time()
-			if left < 33.0:
+			if left < 43.0:
 				hud.hint("Waiting for %s" % Duel.rival.n, 0.5)
 			if left <= 0.0:
 				_quit_by_rival()
@@ -165,13 +177,13 @@ func _process(delta: float) -> void:
 	_clock_was = t
 	if _over or Duel.computer:
 		return
-	if not Duel.take(["by"]).is_empty():
+	if not _settled() and not Duel.take(["by"]).is_empty():
 		_quit_by_rival()
 		return
-	if not Duel.take(["ov"]).is_empty():
+	if not _settled() and not Duel.take(["ov"]).is_empty():
 		_finish_duel("lose", "You were away too long")
 		return
-	if _gone != "":
+	if _gone != "" and not _settled():
 		_gone_for += delta
 		if _gone_for > 1.5 and (book == null and state != State.FLY and state != State.DOWN and not Duel.has(["fr", "rd"]) or _gone_for > 25.0):
 			_end_lost(_gone)
@@ -669,20 +681,36 @@ func _stage_clear() -> void:
 func _decide() -> void:
 	if _over:
 		return
-	state = State.DOWN
 	hud.enable(false)
+	while busy() and not _over:                # tabahi ka manzar poora ho
+		await tick
+	if _over:
+		return
+	state = State.DOWN
 	if player.alive and foe.alive:             # 10 round poore: jis ka HP zyada
 		var d := player.hp - foe.hp
 		_finish_duel("draw" if absf(d) < 1.0 else ("win" if d > 0.0 else "lose"), "%d ROUNDS OVER: more HP wins" % ROUNDS)
 		return
 	camera.look_at_point((foe if player.alive else player).position + Vector2(0, -80), 1.1, 2.0)
 	await wait(1.8)
+	_say_result()
+
+
+func _say_result() -> void:
 	if player.alive:
 		_finish_duel("win", "%s is destroyed" % foe.foe_name)
 	elif foe.alive:
 		_finish_duel("lose", "Your tank is destroyed")
 	else:
 		_finish_duel("draw", "Both tanks are destroyed")
+
+
+## Ek tank tabah ho chuka: faisla ho gaya, sirf manzar baqi hai. Ab net jaye ya doosra nikal jaye, nateeja wohi
+## (apna waar doosre phone tak pohanch chuka ho, warna net jane par haar wala asool hi chalta hai)
+func _settled() -> bool:
+	if not _sure and foe != null and not (player.alive and foe.alive):
+		_sure = Duel.delivered() and (book == null or book.reading or book.sent >= book.events.size())
+	return _sure
 
 
 func _quit_by_rival() -> void:
@@ -719,7 +747,7 @@ func _net_changed() -> void:
 
 ## Jang wahin ruk jati hai aur screen par likha aata hai. LEAVE dabaya to bhi haar
 func _go_offline() -> void:
-	if _over or _offline or _leaving:
+	if _over or _offline or _leaving or _settled():
 		return
 	_offline = true
 	hud.close_leave()
@@ -739,7 +767,7 @@ func _back_online() -> void:
 
 ## Online match mein app chhor kar 20 second se zyada bahar rahe: haar. Doosre phone ko foran jeet milti hai
 func _came_back(away: float) -> void:
-	if _over or Duel.mode != "online" or away < Duel.AWAY_MOST:
+	if _over or Duel.mode != "online" or away < Duel.AWAY_MOST or _settled():
 		return
 	if _offline:
 		return                                    # net bhi band hai: wapas aane par _back_online() faisla karta hai
@@ -805,6 +833,9 @@ func _open_help() -> void:
 
 func _go(where: String) -> void:
 	if _leaving:
+		return
+	if where == "leave" and not _over and _settled():      # tank tabah ho chuka tha: jo nateeja bana wohi
+		_say_result()
 		return
 	if where == "leave":                       # beech mein chhora: haar
 		if not _over:

@@ -54,7 +54,8 @@ var team: Squad = null               # aap ke soldiers
 var friend: Tank = null              # dost tank
 var clock := TIME
 var _warm := {}
-var _met_tiger := false               # is mission mein TIGER aa chuka?
+var _met_tiger := false               # is mission mein TIGER ya STORM MARK 1 aa chuka?
+var _can_skip := true                 # entry chhune se aage barhti hai (1 VS 1 mein nahi: dono phone sath chalte hain)
 var _scene_on := false               # TIGER ki entry chal rahi hai
 var _scene_skip := false             # screen chhui: manzar jaldi khatam
 const TIGER_ODDS := 0.7
@@ -86,6 +87,7 @@ var _drag_power := 0.0
 var _hold_time := 0.0
 var _shot_dealt := 0.0
 var _last_hit := Vector2.INF
+var _told_storm := false
 var _alarmed := false
 var _leaving := false
 var _flying := 0                     # hawa mein kitne rocket
@@ -277,11 +279,11 @@ func _spawn_stage() -> void:
 
 
 ## backup = madad wala tank: HP kam, level ke sath nuqsaan zyada
-func _spawn_tank(x: float, backup := false, tiger := false) -> Tank:
-	var info := Game.enemy_for(level, _tank_count, tiger)
+func _spawn_tank(x: float, backup := false, king := false) -> Tank:
+	var info := Game.enemy_for(level, _tank_count, king)
 	_tank_count += 1
 	if backup:
-		info.hp = roundf(info.hp * (0.8 if tiger else 0.55))
+		info.hp = roundf(info.hp * (0.8 if king else 0.55))
 	var t: Tank = TANK.instantiate()
 	t.facing = -1
 	units.add_child(t)
@@ -447,8 +449,8 @@ func _intro() -> void:
 		var post: float = first.position.x
 		first.position.x += 260.0
 		first.position.y = terrain.height_at(first.position.x)
-		if _is_tiger(first):
-			await _tiger_scene(first)
+		if _is_king(first):
+			await _king_scene(first)
 		_drive_to(first, post, nothing, 1.7)
 	siren_on = first is EnemyBase
 	await wait(0.4)
@@ -469,9 +471,9 @@ func _start_player_turn() -> void:
 		await _player_down()
 		return
 	for f in foes:                         # agle ilaqe mein TIGER khara mila
-		if _is_tiger(f) and f.alive and not f.has_meta("seen"):
+		if _is_king(f) and f.alive and not f.has_meta("seen"):
 			state = State.EVENT
-			await _tiger_scene(f)
+			await _king_scene(f)
 			f.autopilot = 1.0
 	if clock <= 0.0 and waves < WAVES:       # waqt khatam: pehle dushman ki madad pohanchti hai
 		await _reinforce()
@@ -623,7 +625,7 @@ func _axis(neg: String, pos: String, neg_keys: Array, pos_keys: Array) -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _scene_on:                          # TIGER ka manzar: chhune se aage barh jata hai
+	if _scene_on and _can_skip:            # TIGER ka manzar: chhune se aage barh jata hai
 		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 			_scene_skip = true
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -855,6 +857,8 @@ func _end_turn() -> void:
 		return
 	player.crew.show_up(false)            # commander andar, darwaza band: ab dushman ki bari
 	await _ally_turns()
+	while busy():                         # girte hue tank ka manzar poora hone do
+		await tick
 	if not player.alive:                  # paas ka drum phat gaya
 		await _player_down()
 	elif _living().is_empty():
@@ -963,10 +967,19 @@ func _on_graze(pos: Vector2, t: Tank, out: Vector2, spec: Dictionary, shooter: N
 	t.scrape(pos, out)
 	FX.float_text(pos + Vector2(0, -60), "RICOCHET!", Color("ffe08a"), 40)
 	t.nick(spec.damage * 0.12, pos)
-	if t != player and Game.TANKS[t.skin].id == "tiger":
+	if t != player and Game.is_king(t.skin):
 		Voice.say("bounce", false, 0.6)
+	if shooter == player and t.skin == Game.STORM and not _told_storm and not Game.duel_open:
+		_told_storm = true
+		_storm_tip()
 	if shooter == player:
 		_shot_dealt += spec.damage * 0.12
+
+
+## Pehli dafa STORM MARK 1 se rocket mura: khiladi ko tareeqa batana
+func _storm_tip() -> void:
+	await wait(1.0)
+	hud.hint("Rockets bounce off STORM MARK 1. Hit the ground next to it", 4.0)
 
 
 ## Tank ka fire: rocket(s) chala kar un ke phatne tak intezar
@@ -1075,7 +1088,8 @@ func _tanks() -> Array[Tank]:
 
 
 const SHOUTS := [["CRITICAL!", "ff7a3c", 36, -165], ["TIGER STRIKE!", "ff5a2e", 40, -230], ["WEAK SPOT HIT!", "ffd34d", 32, -230], ["FROZEN!", "9fe0ff", 32, -200],
-	["SYSTEMS JAMMED!", "6ff0ff", 32, -200], ["BURNING!", "ff9a4a", 32, -200], ["ARMOUR BROKEN!", "ffd34d", 32, -200], ["TRACKS CRIPPLED!", "ffb27a", 32, -200]]
+	["SYSTEMS JAMMED!", "6ff0ff", 32, -200], ["BURNING!", "ff9a4a", 32, -200], ["ARMOUR BROKEN!", "ffd34d", 32, -200], ["TRACKS CRIPPLED!", "ffb27a", 32, -200],
+	["STORM STRIKE!", "ff5a2e", 40, -230]]
 var crit_odds := 0.8
 
 
@@ -1100,9 +1114,9 @@ func _hurt_tank(t: Tank, pos: Vector2, spec: Dictionary, direct: bool, by: Node2
 		return
 	t.killer = spec.get("id", "ranger")
 	var fx: String = spec.get("fx", "fire")
-	if direct and spec.get("power", "") == "crit" and randf() < crit_odds:      # TIGER: 5 mein se 4 nishane jaan lewa
+	if direct and spec.get("power", "") == "crit" and randf() < crit_odds:      # TIGER aur STORM MARK 1: 5 mein se 4 nishane jaan lewa
 		dmg *= 1.5
-		_shout(t, 1)
+		_shout(t, 8 if spec.get("id", "") == "storm" else 1)
 		camera.punch(0.18)
 	if t.cracked:                         # Ranger ne armour tora tha: yeh waar zyada lagta hai
 		t.cracked = false
@@ -1285,7 +1299,8 @@ func _enemy_turns() -> void:
 			await _player_down()
 			return
 		if not f.alive:
-			await wait(1.4)
+			if not (f is Tank and f.end):    # us ka manzar pehle hi poora ho chuka
+				await wait(1.4)
 			continue
 		if f is Tank and not guns.has(f):
 			f.set_frozen(false)
@@ -1464,8 +1479,10 @@ func _miss(start: Vector2, v: Vector2, goal: Vector2, w: float) -> float:
 
 # ------------------------------------------------------------- 5. ILAQA SAAF: AAGE BARHO
 func _stage_clear() -> void:
-	state = State.ADVANCE
 	hud.enable(false)
+	while busy():
+		await tick
+	state = State.ADVANCE
 	watching = null
 	await wait(1.9)
 	if not player.alive:                  # aakhri dhamake ke baad drum phata aur aap bhi gaye
@@ -1545,8 +1562,10 @@ func _stage_clear() -> void:
 
 # ------------------------------------------------------------- 6. TANK TABAH: AD / DIAMONDS SE WAPSI
 func _player_down() -> void:
-	state = State.DOWN
 	hud.enable(false)
+	while busy():                         # aap ke tank ki tabahi ka manzar
+		await tick
+	state = State.DOWN
 	watching = null
 	camera.look_at_point(player.position + Vector2(0, -80), 1.1, 2.0)
 	await wait(1.8)
@@ -1844,8 +1863,8 @@ func _fly_over(x: float, y: float, dir: float) -> void:
 
 ## 30 second pehle: agle tankon ki tasveerein chupke se load, taake manzar mein game na atke
 func _warm_up() -> void:
-	for i in 5:
-		var id: String = "tiger" if i == 4 else String(Game.TANKS[Game.enemy_for(level, _tank_count + i).skin].id)
+	for i in 6:
+		var id: String = ["tiger", "storm" if level >= 15 else "tiger"][i - 4] if i >= 4 else String(Game.TANKS[Game.enemy_for(level, _tank_count + i).skin].id)
 		for path: String in ["res://assets/tanks/%s.png" % id, "res://assets/portraits/%s.png" % id]:
 			if not _warm.has(path):
 				_warm[path] = null
@@ -1980,7 +1999,7 @@ func _reinforce() -> void:
 			if plan.tiger and i == 0:              # sab ruk jata hai, andhera, aur phir TIGER
 				war.pause()
 				siren_on = false
-				await _tiger_scene(t)
+				await _king_scene(t)
 				siren_on = true
 				war.play()
 			t.set_meta("post", post)
@@ -2100,8 +2119,8 @@ func _reinforce() -> void:
 
 
 # ------------------------------------------------------------- 8. APNE SAATHI
-func _is_tiger(f: Node2D) -> bool:
-	return is_instance_valid(f) and f is Tank and Game.TANKS[f.skin].id == "tiger"
+func _is_king(f: Node2D) -> bool:
+	return is_instance_valid(f) and f is Tank and Game.is_king(f.skin)
 
 
 ## Manzar ka intezar: screen chhui ho to foran khatam
@@ -2113,9 +2132,12 @@ func _beat(t: float, each := Callable()) -> void:
 		await film
 
 
-## TIGER KI ENTRY (8.6 second): andhera, zameen kaanpti hai, dhund mein do aankhein jalti hain,
+## TIGER aur STORM MARK 1 KI ENTRY (8.6 second): andhera, zameen kaanpti hai, dhund mein do aankhein jalti hain,
 ## bijli mein poora tank nazar aata hai, aur woh hawa mein fire karta hai.
-func _tiger_scene(t: Tank) -> void:
+## below = naam ke neeche ki line, line = commander kya bolta hai. Tank jis taraf dekhta hai camera bhi usi taraf
+func _king_scene(t: Tank, below := "", line := "") -> void:
+	var d := float(t.facing)
+	var id: String = Game.TANKS[t.skin].id
 	t.set_meta("seen", true)
 	_met_tiger = true
 	_scene_on = true
@@ -2148,11 +2170,11 @@ func _tiger_scene(t: Tank) -> void:
 	fog.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	fog.emission_rect_extents = Vector2(330, 12)
 	fog.preprocess = 2.5
-	fog.position = t.position + Vector2(-120, -10)
+	fog.position = t.position + Vector2(120.0 * d, -10)
 	fog.z_index = 4
 	_film.add_child(fog)
 	things.append(fog)
-	var fire := _light(_film, t.position + Vector2(40, -60), 5.2, Color(3.2, 0.7, 0.25, 0.0))
+	var fire := _light(_film, t.position + Vector2(-40.0 * d, -60), 5.2, Color(3.2, 0.7, 0.25, 0.0))
 	fire.z_index = -1
 	things.append(fire)
 	create_tween().tween_property(fire, "modulate:a", 0.75, 2.4)
@@ -2164,12 +2186,14 @@ func _tiger_scene(t: Tank) -> void:
 		lamps.global_transform = t.rig.global_transform
 	follow.call()
 	film.connect(follow)
-	var eyes: Array[Sprite2D] = [_light(lamps, Vector2(322, -262), 0.0, Color(8.0, 5.4, 2.4)), _light(lamps, Vector2(152, -352), 0.0, Color(8.0, 1.0, 0.4))]
+	var spots: Array = t.lay.get("eyes", [Vector2(322, -262), Vector2(152, -352)])
+	var eyes: Array[Sprite2D] = [_light(lamps, spots[0], 0.0, Color(8.0, 5.4, 2.4)), _light(lamps, spots[1], 0.0, Color(8.0, 1.0, 0.4))]
 	var beam := Polygon2D.new()
 	beam.polygon = PackedVector2Array([Vector2(330, -268), Vector2(2300, -640), Vector2(2300, 60), Vector2(330, -254)])
 	beam.vertex_colors = PackedColorArray([Color(3.4, 2.4, 1.1, 0.6), Color(3.4, 2.4, 1.1, 0.0), Color(3.4, 2.4, 1.1, 0.0), Color(3.4, 2.4, 1.1, 0.6)])
 	beam.material = FX.add_material
 	beam.modulate.a = 0.0
+	beam.position = spots[0] - Vector2(322, -262)
 	lamps.add_child(beam)
 	var from := t.position.x
 	t.modulate = Color(0.1, 0.1, 0.12)            # sirf saya
@@ -2183,18 +2207,18 @@ func _tiger_scene(t: Tank) -> void:
 					s.modulate = t.modulate
 	t.autopilot = 1.25
 	t.elevation = 4.0
-	camera.jump(Vector2(from - 150.0, terrain.height_at(from - 150.0) - 90.0), 1.35)
-	camera.look_at_point(Vector2(from - 130.0, terrain.height_at(from - 130.0) - 84.0), 1.75, 0.5)
+	camera.jump(Vector2(from + 150.0 * d, terrain.height_at(from + 150.0 * d) - 90.0), 1.35)
+	camera.look_at_point(Vector2(from + 130.0 * d, terrain.height_at(from + 130.0 * d) - 84.0), 1.75, 0.5)
 	var crawl := func() -> void:
-		t.drive = -1.0 if from - t.position.x < 150.0 else 0.0
+		t.drive = d if (t.position.x - from) * d < 150.0 else 0.0
 	await _beat(0.9)
 	for i in 3:                                   # zameen kaanpti hai
 		if not _scene_skip:
 			FX.shake(0.34 + i * 0.12)
 			Game.vibrate(50 + i * 30)
-			_rock_all(t.position + Vector2(-60, 0), 1.0)
+			_rock_all(t.position + Vector2(60.0 * d, 0), 1.0)
 			for k in 4:
-				var x := t.position.x - 260.0 + k * 90.0
+				var x := t.position.x + d * (260.0 - k * 90.0)
 				FX.dust(Vector2(x, terrain.height_at(x) - 3.0), 5, terrain.map.dust)
 		await _beat(0.8 if i < 2 else 0.7, crawl if i > 0 else Callable())
 	# aankhein jalti hain, gurrahat
@@ -2202,12 +2226,12 @@ func _tiger_scene(t: Tank) -> void:
 		for i in 2:
 			create_tween().tween_property(eyes[i], "scale", Vector2.ONE * [2.6, 1.5][i], 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		create_tween().tween_property(beam, "modulate:a", 1.0, 0.25)
-		camera.jump(t.position + Vector2(-46, -46), 2.9)
+		camera.jump(t.position + Vector2(46.0 * d, -46), 2.9)
 	var push := [2.9]
 	await _beat(2.0, func() -> void:
 		crawl.call()
 		push[0] += get_process_delta_time() * 0.3
-		camera.look_at_point(t.position + Vector2(-46, -46), push[0], 9.0)
+		camera.look_at_point(t.position + Vector2(46.0 * d, -46), push[0], 9.0)
 		FX.shake(get_process_delta_time() * 1.6))
 	# bijli: poora TIGER saamne, commander bahar, barrel uthti hai
 	t.drive = 0.0
@@ -2215,7 +2239,7 @@ func _tiger_scene(t: Tank) -> void:
 		FX.screen_flash(Color(0.85, 0.92, 1.0, 0.85), 0.5)
 		Game.vibrate(120)
 		t.crew.show_up(true)
-		camera.jump(t.position + Vector2(-70, -66), 1.7)
+		camera.jump(t.position + Vector2(70.0 * d, -66), 1.7)
 	t.modulate = Color.WHITE
 	for s in riders:
 		if is_instance_valid(s):
@@ -2228,19 +2252,19 @@ func _tiger_scene(t: Tank) -> void:
 		create_tween().tween_property(lamps, "modulate", Color(0.4, 0.4, 0.4), 0.3)
 	await _beat(1.35, func() -> void:
 		t.elevation = move_toward(t.elevation, 27.0, get_process_delta_time() * 26.0)
-		camera.look_at_point(t.position + Vector2(-84, -70), 1.85, 1.2))
+		camera.look_at_point(t.position + Vector2(84.0 * d, -70), 1.85, 1.2))
 	if not _scene_skip:
 		t.fire_kick(1.4, true)
 		FX.shake(0.9)
 		FX.screen_flash(Color(1.0, 0.75, 0.4, 0.5), 0.4)
 		Game.vibrate(260)
-		_rock_all(t.position + Vector2(-60, 0), 1.6)
+		_rock_all(t.position + Vector2(60.0 * d, 0), 1.6)
 	await _beat(0.3)
 	if not _scene_skip:
-		hud.big_title("TIGER", "THE KING OF TANKS")
+		hud.big_title(Game.TANKS[t.skin].name, below if below != "" else ("90% OF ROCKETS BOUNCE OFF" if id == "storm" else "THE KING OF TANKS"))
 	await _beat(0.9)
 	if not _scene_skip:
-		Voice.say("tiger", true)
+		Voice.say(line if line != "" else id, true)
 	await _beat(1.6)
 	# roshni wapas, sab saaf
 	hud.big_title("", "")

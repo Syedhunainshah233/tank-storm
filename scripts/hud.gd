@@ -630,6 +630,7 @@ func big_title(text: String, below: String) -> void:
 		tw.tween_property(_huge, "modulate:a", 0.0, 0.25)
 		return
 	_huge.get_child(0).text = text
+	_huge.get_child(0).add_theme_font_size_override("font_size", 190 if text.length() < 8 else 138)
 	_huge.get_child(1).text = below
 	_huge.scale = Vector2.ONE * 3.2
 	_huge.modulate.a = 0.0
