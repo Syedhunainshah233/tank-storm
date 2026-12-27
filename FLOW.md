@@ -6,7 +6,7 @@ Loading (internet ki jaanch sath sath; net na ho to bhi game khulti hai, bas ads
 - **Us ke baad:** app open ad -> HOME
 
 ## Har mission
-HOME -> BATTLE -> briefing (maqsad, ad dekh kar extra rocket) -> START -> **1 ad** -> loading -> jang -> **1 ad** -> nateeja
+HOME -> BATTLE -> briefing (maqsad, ad dekh kar extra rocket) -> START -> loading -> jang -> **1 ad** -> nateeja
 Nateeja: DOUBLE REWARD (ad), NEXT MISSION ya TRY AGAIN, UPGRADE (Modify Room), HOME
 
 ## Jang (`scripts/main.gd`)
@@ -30,7 +30,7 @@ INTRO -> AIM (aap) -> FLY (rocket) -> ENEMY (har dushman baari baari) ... -> ADV
 | Kahan | Qism |
 |---|---|
 | App khulna | app open |
-| Match start | interstitial |
+| Match start | no ad (Google Play does not allow a full screen ad at the start of a level) |
 | Mission complete / fail | interstitial |
 | Double reward, revive, apna soldier, friend tank, +1 rocket, 2,500 coins, 1 diamond, daily x2 | rewarded |
 | Home | banner |
@@ -76,7 +76,7 @@ Preset "Android Unlocked" (feature `unlocked`): sab tanks, parts, coins, diamond
 - BLUETOOTH: `blue.gd` with the BLE Link addon, HOST and JOIN.
 - Both phones build the same ground, trees and wind from the match seed; the guest sees the field mirrored, so everybody is on the left. The phone whose turn it is does the sums and sends a "book" of the shot (`shot_book.gd`), the other phone replays it, then both take the same state.
 - Everybody has 150 HP, 2 heavy rounds, 1 airstrike and 1 repair kit. 10 rounds, then more HP wins. 3 turns without a shot, or leaving, loses. A lost connection does not count.
-- Ads: one before the search, one after the battle, DOUBLE REWARD on the result. Never inside the battle.
+- Ads: none before the search or the battle (Google Play rule), one after the battle, DOUBLE REWARD on the result. Never inside the battle.
 
 - During the opponent's turn the camera stays on his tank until he fires (`trailing` in main.gd, also for enemy tanks in missions). The moving phone sends place and speed 4 times a second (`_tell_pose`), and start and stop at once.
 - The friend code battle was removed in 1.3.1.

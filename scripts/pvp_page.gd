@@ -225,9 +225,9 @@ func _found() -> void:
 	Loader.go("duel")
 
 
-## Match se pehle ek ad (net on ho to), phir dhoondna. false = khiladi ne page chhor diya
-func _ad_first() -> bool:
-	await Ads.interstitial()
+## Dhoondna shuru: ab match khatam hone tak koi ad nahi. Match ke shuru mein full screen ad MANA hai (Google Play).
+## false = khiladi ne page chhor diya
+func _begin_search() -> bool:
 	Ads.in_battle = true
 	return is_instance_valid(menu) and menu.is_inside_tree() and menu.page == "pvp" and not Loader.busy
 
@@ -236,7 +236,7 @@ var _pressed := false
 
 
 # ------------------------------------------------------------- ONLINE
-## Pehle isi lamhe net ki nayi jaanch (purani khabar par bharosa nahi), phir ek ad, phir khiladi ki talash
+## Pehle isi lamhe net ki nayi jaanch (purani khabar par bharosa nahi), phir khiladi ki talash
 func _find() -> void:
 	if _pressed or _going:
 		return
@@ -256,7 +256,7 @@ func _find() -> void:
 		_pressed = false
 		_failed(Duel.OFFLINE)
 		return
-	ok = await _ad_first()
+	ok = _begin_search()
 	_pressed = false
 	if not ok or not here.call():
 		Ads.in_battle = false
@@ -272,7 +272,7 @@ func _radio(as_host: bool) -> void:
 	if _pressed or _going:
 		return
 	_pressed = true
-	var ok := await _ad_first()
+	var ok := _begin_search()
 	_pressed = false
 	if not ok:
 		Ads.in_battle = false

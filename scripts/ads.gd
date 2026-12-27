@@ -3,7 +3,7 @@ extends CanvasLayer
 ##
 ##   PEHLI DAFA game khuli .. koi ad nahi, pehli mission khatam hone tak
 ##   App khulna ............. app open          (Ads.app_open)
-##   Match shuru ............ interstitial      (Ads.interstitial)
+##   Match shuru ............ KOI AD NAHI (Google Play: level ke shuru mein full screen ad mana hai)
 ##   Mission complete / fail  interstitial, phir nateeje par "DOUBLE REWARD" (Ads.double)
 ##   Revive, +1 rocket, +1 diamond, +100 coins ... rewarded (Ads.rewarded)
 ##   Home ................... banner            Shop ... native

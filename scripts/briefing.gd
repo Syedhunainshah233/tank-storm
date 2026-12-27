@@ -1,7 +1,7 @@
 class_name Briefing
 extends CanvasLayer
 ## MATCH SE PEHLE: mission ka maqsad, dushman, aur ad dekh kar extra rocket.
-## START dabane par ek ad (interstitial), phir loading screen aur jang.
+## START dabane par seedha loading screen aur jang. Yahan full screen ad MANA hai (Google Play: match ke shuru mein ad nahi).
 
 var _labels := {}
 var _going := false
@@ -149,7 +149,6 @@ func _start() -> void:
 	if _going:
 		return
 	_going = true
-	await Ads.interstitial()
 	Loader.go("battle")
 	await get_tree().create_timer(0.35, true, false, true).timeout
 	queue_free()
