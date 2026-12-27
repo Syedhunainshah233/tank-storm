@@ -92,6 +92,7 @@ var _flying := 0                     # hawa mein kitne rocket
 var _blasting := 0
 var _tank_count := 0
 var _kills := 0
+var _fell: Array[String] = []            # is fire se kaun kaun gaya: commander usi ka naam leta hai
 var _turns := 0
 
 @onready var player: Tank = $Player
@@ -363,6 +364,10 @@ func _victim() -> Node2D:
 
 func _foe_died(f: Node2D) -> void:
 	_kills += 1
+	if f is Heli:
+		_fell.append("heli_down" if f.mode == "still" else "kill_heli")
+	else:
+		_fell.append("kill" if f is Tank else ("kill_men" if f is Squad else "kill_base"))
 	var last := _living().is_empty()
 	if f is Tank:
 		Game.did("tank")
@@ -818,16 +823,25 @@ func _fire_button() -> void:
 	_shot_dealt = 0.0
 	Voice.say("air" if ammo == 2 else "fire", false, 0.75)
 	var had := _kills
+	_fell.clear()
 	await _shoot(player, ammo)
 	if player.alive:
 		if _kills > had:
 			if not _living().is_empty():
-				Voice.say("kill", true)
+				Voice.say(_who_fell(), true)
 		elif _shot_dealt >= 6.0:
 			Voice.say("hit", false, 0.7)
 		else:
 			Voice.say("miss", false, 0.6)
 	await _end_turn()
+
+
+## Ek hi rocket se kai gaye to sab se baray ka naam
+func _who_fell() -> String:
+	for w: String in ["kill_heli", "heli_down", "kill_base", "kill"]:
+		if _fell.has(w):
+			return w
+	return "kill_men"
 
 
 ## Aap ki bari khatam (fire kiya ya waqt nikal gaya): saathi fire karte hain, phir dushman
